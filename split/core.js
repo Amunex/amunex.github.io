@@ -24,7 +24,17 @@ export function cleanCode(s) {
   const c = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   return c.length === CODE_LEN && [...c].every(ch => CODE_CHARS.includes(ch)) ? c : null;
 }
-export const fmtCode = c => (c ? c.slice(0, 4) + '-' + c.slice(4) : '');
+export const fmtCode = c => (!c ? '' : cleanCode(c) === c ? c.slice(0, 4) + '-' + c.slice(4) : c);
+
+/* A code a group picks for itself, like LANCERS: 5 to 16 letters and numbers, any of them. It sits next to the trip's
+   own code as a signpost to it, so links and keys made before keep working. */
+export const ALIAS_MIN = 5, ALIAS_MAX = 16;
+export function cleanAlias(s) {
+  let a = String(s == null ? '' : s);
+  try { a = a.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); } catch (_) { /* very old browsers */ }
+  a = a.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return a.length >= ALIAS_MIN && a.length <= ALIAS_MAX ? a : null;
+}
 
 /* Characters people mix up when they read a code off a screen. O and 0 are never in a code,
    so a typed one stands for the round letter it was mistaken for. */
@@ -52,13 +62,15 @@ function nearCodes(raw, max = 80) {
    Best guess first; after it come the codes that differ only by look-alike characters. Empty when there is no code in it. */
 export function codeGuesses(text, max = 80) {
   let s = String(text == null ? '' : text);
-  try { s = s.normalize('NFKC'); } catch (_) { /* very old browsers */ }
+  try { s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); } catch (_) { /* very old browsers */ }
   s = s.toUpperCase();
-  const raws = [];
+  const raws = [], own = [];                                  // own: a code the group picked for itself, taken exactly as typed
+  const addOwn = r => { const a = cleanAlias(r); if (a && !cleanCode(a) && !own.includes(a)) own.push(a); };
   const push = r => { r = r.replace(/[^A-Z0-9]/g, ''); if (r.length === CODE_LEN && !raws.includes(r)) raws.push(r); };
   const link = /[?&]T=([^&#\s]*)/.exec(s);
-  if (link) push(link[1]);
+  if (link) { push(link[1]); addOwn(link[1]); }
   push(s);
+  if (/^[A-Z0-9]+(?:[-_.][A-Z0-9]+)*$/.test(s.trim())) addOwn(s);        // one word, nothing else around it
   const parts = s.split(/([^A-Z0-9]+)/);                     // words at even places, what stands between them at odd ones
   const dashed = [], whole = [], spaced = [];
   for (let i = 0; i < parts.length; i += 2) {
@@ -69,7 +81,7 @@ export function codeGuesses(text, max = 80) {
   const all = [];
   raws.forEach((r, pri) => { for (const g of nearCodes(r)) all.push({ ...g, pri }); });
   all.sort((a, b) => a.cost - b.cost || a.pri - b.pri);
-  const out = [];
+  const out = own.slice();
   for (const g of all) if (!out.includes(g.code)) out.push(g.code);
   return out.slice(0, max);
 }
@@ -116,11 +128,12 @@ export function sha256(text) {
 /* The fingerprint of a key, as it is written on the log. Tied to the trip, so the same key means nothing elsewhere. */
 export const keyHash = (code, key) => sha256(`split|${code}|${key}`).slice(0, 32);
 const isKeyHash = s => typeof s === 'string' && /^[0-9a-f]{32}$/.test(s);
-/* What a link says besides the trip code: someone's own key (me=…), or the name an invite is meant for (as=…). */
+/* What a link says besides the trip code: someone's own key (me=…), the name an invite is meant for (as=…),
+   or the friend who asks to be let back in (help=…). */
 export function linkParts(text) {
-  const s = String(text == null ? '' : text);
-  const me = /[?&#]me=([A-Za-z0-9-]+)/i.exec(s), as = /[?&#]as=([A-Za-z0-9_-]{1,40})(?![A-Za-z0-9_-])/i.exec(s);
-  return { me: me ? cleanKey(me[1]) : null, as: as ? as[1] : null };
+  const s = String(text == null ? '' : text), id = n => new RegExp('[?&#]' + n + '=([A-Za-z0-9_-]{1,40})(?![A-Za-z0-9_-])', 'i').exec(s);
+  const me = /[?&#]me=([A-Za-z0-9-]+)/i.exec(s), as = id('as'), help = id('help');
+  return { me: me ? cleanKey(me[1]) : null, as: as ? as[1] : null, help: help ? help[1] : null };
 }
 
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
@@ -233,7 +246,7 @@ export function expenseShares(x, tripDec) {
 }
 
 /* ---------- replaying the entries ---------- */
-export const TYPES = ['member.add', 'member.rename', 'member.remove', 'claim', 'key.set', 'expense.add', 'expense.edit',
+export const TYPES = ['member.add', 'member.rename', 'member.remove', 'claim', 'key.set', 'trip.code', 'expense.add', 'expense.edit',
   'expense.delete', 'expense.restore', 'pay.add', 'pay.delete', 'trip.rename', 'trip.color', 'trip.policy', 'trip.final', 'group.set', 'group.remove'];
 export const COLORS = ['night', 'pine', 'royal', 'plum', 'ember', 'coal'];
 /* Trips started before the colours were redone keep working: each old colour maps to a new one. */
@@ -347,6 +360,7 @@ export function replay(meta, entries) {
     dec: [0, 2, 3].includes(meta && meta.dec) ? meta.dec : 2, color: colorOf(meta && meta.color) || COLORS[0],
     members: new Map(), expenses: new Map(), payments: new Map(), devices: new Map(), groups: new Map(), accounts: new Map(), log: [],
     signin: 'any',                                         // 'google': new people must sign in with Google to join
+    alias: '',                                             // the code the group picked for itself, if it did
     final: null,                                           // { by, at } once someone has finalized the trip
     newer: false,                                          // an entry this version of the app doesn't know: time to reload
   };
@@ -502,6 +516,13 @@ export function replay(meta, entries) {
         line.ref = p.id; line.snap = pick(p, ['id', ...PAY_FIELDS]);
         p.gone = true; p.goneBy = e.by; p.goneAt = at; delLines.set(p.id, line);
         if (at - ((p.first && p.first.at) || p.at) > LATE_MS) line.flags.push('late');
+        break;
+      }
+      case 'trip.code': {
+        // The group picks its own code (or, with an empty one, goes back to the first). What invites show from here on.
+        const a = d.code === '' ? '' : cleanAlias(d.code);
+        if (a == null || a === st.alias) { line.ok = false; break; }
+        line.changes.push({ f: 'code', from: st.alias, to: a }); st.alias = a;
         break;
       }
       case 'trip.rename': {

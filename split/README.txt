@@ -11,14 +11,24 @@ What it does
 - Start a trip, then send the invite link, the 8-character code or the QR square. Friends open it and
   pick their name. The code box on the start page also takes a pasted invite link or message, and
   still finds the trip when a look-alike character was typed (S for 5, U for V, O for Q).
+- A code of your own: under More > Trip code a trip gets a code its group picks (LANCERS: 5 to 16
+  letters or numbers). Friends type it on the start page and the invite link ends in it. The code
+  the trip started with and every link already sent keep working, and so does a code the trip had
+  before. One code, one trip: first come, first served. "Go back" gives the picked code up again.
 - Accounts: the name someone joins under becomes theirs. Nobody else can pick it, and they get their
   own link (shown right after joining, later under More > Your own link). That link is their login:
   opened on any phone, or pasted into the code box, it asks "Are you Ana?" and signs that phone in.
   There is no password. The invite sheet can also send an invite made for one person ("Or invite by
   name"), which opens with that name already picked.
-  - Lost the link and the phone? Any friend in the trip opens More > that person > "can't get in?"
-    and makes a new link to send them. The old link stops working, the person's other phones are
-    signed out, and the log says who made it.
+  - A phone can forget its person. iPhones do: Safari clears what a site saved once it hasn't been
+    opened for about a week of use. The own link brings them back, which is why the app asks
+    people to save it. (A page added to the Home Screen is not cleared this way.)
+  - Lost the link as well? On the join sheet they tap their own name, then "Ask a friend to let me
+    in". That sends a message with a link; a friend in the trip taps it and makes a new login
+    link to send back. (The same from the friend's side: More > that person > "can't get in?".)
+    The old link stops working, the person's other phones are signed out, and the log says who
+    made it. Someone in the trip has to be signed in for this, so whoever started the trip
+    should keep their own link somewhere safe.
   - Anyone can make themselves a new link (More > Your own link) if the old one got around.
   - Picked the wrong name? More > the right name > "I'm ..." moves the phone over and frees the old
     name. The log notes the switch.
@@ -145,8 +155,8 @@ Files (plain HTML and JavaScript, no build step)
 
 Updating
 After changing any file, raise the version number everywhere it appears: search this folder for
-"?v=4" (index.html, sw.js, app.js, store.js, rates.js) and replace it with "?v=5", and rename
-'split-v4' in sw.js to 'split-v5'. Phones then pick up the new files together, straight away.
+"?v=5" (index.html, sw.js, app.js, store.js, rates.js) and replace it with "?v=6", and rename
+'split-v5' in sw.js to 'split-v6'. Phones then pick up the new files together, straight away.
 A phone that still has an older page open keeps working with the same numbers: new kinds of
 information are written in a way older versions simply skip (an edited payment, for instance, is
 stored as a removal plus a new payment, which every version understands).

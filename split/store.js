@@ -7,12 +7,13 @@
      rooms/split-<CODE>/meta             name, currency, colour (written once, when the trip starts)
      rooms/split-<CODE>/events/<id>      one entry per change; entries are only ever added
      rooms/split-<CODE>/receipts/<id>    receipt photos, fetched one at a time when someone opens one
+     rooms/split-<PICKED>/meta           a code the group picked for itself: a signpost whose `to` names the trip's code
 
    Every phone also keeps its own copy of the entries. That copy opens a trip instantly, keeps it
    usable with no signal (new entries wait in a queue and are sent later), and is how the app
    notices when an entry was removed or changed behind its back: a missing entry is put back from
    the phone's copy, a changed one is reported in the log. */
-import { readEntry, newEntryId, newCode, newId } from './core.js?v=4';
+import { readEntry, newEntryId, newCode, newId } from './core.js?v=5';
 
 const FB_VERSION = '12.19.0';
 const FB_CONFIG = {
@@ -239,6 +240,28 @@ export function makeStore(opts = {}) {
     const m = await backend.get(ROOM(code) + '/meta');
     return m && m.kind === 'split' ? m : null;
   }
+  /* A code the group picked for itself (LANCERS) is a signpost: a small record under that code which says where the trip
+     really is. First come, first served. It is written like a trip's first record, so the stricter rules accept it; the
+     one entry beside it makes an older version of the app ask to be reloaded instead of showing an empty trip. */
+  async function setCode(alias, code, meta) {
+    const { uid } = await backend.ready();
+    const mine = m => !!(m && m.kind === 'split' && m.to === code);
+    const there = await backend.get(ROOM(alias) + '/meta');
+    if (there) return mine(there) ? 'ok' : 'taken';
+    const { id, env } = envelopes([{ t: 'alias', d: { to: code } }])[0];
+    await backend.update(ROOM(alias), {
+      meta: { kind: 'split', v: 1, name: meta.name, base: meta.base, dec: meta.dec, color: meta.color, uid, ts: SERVER_TS, to: code },
+      ['events/' + id]: wire(env, uid),
+    });
+    return mine(await backend.get(ROOM(alias) + '/meta')) ? 'ok' : 'taken';
+  }
+  /* Takes a signpost away again once the trip has another code. Best effort: the stricter rules keep what was written. */
+  async function dropCode(alias, code) {
+    try {
+      const there = await backend.get(ROOM(alias) + '/meta');
+      if (there && there.kind === 'split' && there.to === code) await backend.update(ROOM(alias), { meta: null, events: null });
+    } catch (_) { /* it stays, and still points here */ }
+  }
 
   /* One open trip: keeps the phone's copy, the waiting queue and the live connection in step. */
   function openTrip(code, onChange, metaHint = null) {
@@ -248,7 +271,7 @@ export function makeStore(opts = {}) {
     let out = prefs.get('out.' + code, []), photosOut = prefs.get('pout.' + code, []);
     let alerts = prefs.get('alerts.' + code, []);
     const inflight = new Set(), restoring = new Set();
-    const status = { online: false, live: false, error: '', unreadable: false, notFound: false };
+    const status = { online: false, live: false, error: '', unreadable: false, notFound: false, alias: '' };
     let stopEvents = null, stopConn = null, retryTimer = null, saveTimer = null, emitQueued = false, flushing = false, flushingPhotos = false;
 
     const view = () => {
@@ -386,6 +409,7 @@ export function makeStore(opts = {}) {
       });
       if (!meta) backend.get(room + '/meta').then(m => {
         if (closed) return;
+        if (m && m.kind === 'split' && typeof m.to === 'string' && m.to) { status.alias = m.to; emit(); return; }        // a signpost: the trip is under another code
         if (m && m.kind === 'split') { meta = m; status.notFound = false; saveSoon(); } else if (!meta) status.notFound = true;
         emit();
       }, () => retryLater());
@@ -458,7 +482,7 @@ export function makeStore(opts = {}) {
     return on;
   }
 
-  return { dev, prefs, disk, createTrip, fetchMeta, openTrip, forgetTrip, ready: () => backend.ready(), googleAvailable,
+  return { dev, prefs, disk, createTrip, fetchMeta, setCode, dropCode, openTrip, forgetTrip, ready: () => backend.ready(), googleAvailable,
     account: () => (backend.account ? backend.account() : null), onAccount: cb => backend.onAccount(cb), preload: () => backend.preload(),
     signInGoogle: () => backend.signInGoogle(), signOut: () => backend.signOut() };
 }
