@@ -88,7 +88,8 @@ export function codeGuesses(text, max = 80) {
 
 /* ---------- a person's own login key ---------- */
 /* Everyone in a trip has a key of their own. It lives in their own link (…&me=KEY) and on their phones.
-   The trip's log only ever holds a fingerprint of it, so knowing the log doesn't let anyone sign in as someone else. */
+   The trip's log holds a fingerprint of it and, for someone with a PIN, the key locked with that PIN (see further down):
+   knowing the log doesn't let anyone sign in as someone else without the PIN. */
 export const KEY_LEN = 16;
 export const newKey = () => randomString(KEY_LEN, CODE_CHARS);
 export function cleanKey(s) {
@@ -101,29 +102,36 @@ const SHA_K = (() => {                                      // the 64 round cons
   return k;
 })();
 /* SHA-256. The browser has one built in, but it only answers later, and the replay needs the answer now. */
-export function sha256(text) {
-  const bytes = new TextEncoder().encode(String(text)), l = bytes.length;
-  const words = new Uint32Array((((l + 8) >> 6) + 1) << 4);
+const SHA_INIT = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+/* One 64-byte block: H is the running state (8 words), blk holds the block's 16 words from place o on, w is scratch space. */
+function shaBlock(H, w, blk, o) {
+  for (let i = 0; i < 16; i++) w[i] = blk[o + i];
+  for (let i = 16; i < 64; i++) {
+    const a = w[i - 15], b = w[i - 2];
+    w[i] = (w[i - 16] + (rotr(a, 7) ^ rotr(a, 18) ^ (a >>> 3)) + w[i - 7] + (rotr(b, 17) ^ rotr(b, 19) ^ (b >>> 10))) | 0;
+  }
+  let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+  for (let i = 0; i < 64; i++) {
+    const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + SHA_K[i] + w[i]) | 0;
+    const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+    h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+  }
+  H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+}
+/* Hashes bytes, starting from a given state. `before` is how many bytes went into that state already. */
+function shaFrom(state, bytes, before = 0) {
+  const l = bytes.length, words = new Uint32Array((((l + 8) >> 6) + 1) << 4);
   for (let i = 0; i < l; i++) words[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
   words[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
-  words[words.length - 1] = l * 8;
-  const H = Uint32Array.from([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]), w = new Uint32Array(64);
-  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
-  for (let o = 0; o < words.length; o += 16) {
-    for (let i = 0; i < 16; i++) w[i] = words[o + i];
-    for (let i = 16; i < 64; i++) {
-      const a = w[i - 15], b = w[i - 2];
-      w[i] = (w[i - 16] + (rotr(a, 7) ^ rotr(a, 18) ^ (a >>> 3)) + w[i - 7] + (rotr(b, 17) ^ rotr(b, 19) ^ (b >>> 10))) | 0;
-    }
-    let [a, b, c, d, e, f, g, h] = H;
-    for (let i = 0; i < 64; i++) {
-      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + SHA_K[i] + w[i]) | 0;
-      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
-      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-    }
-    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
-  }
-  return [...H].map(x => x.toString(16).padStart(8, '0')).join('');
+  words[words.length - 1] = (l + before) * 8;
+  const H = Uint32Array.from(state), w = new Uint32Array(64);
+  for (let o = 0; o < words.length; o += 16) shaBlock(H, w, words, o);
+  return H;
+}
+const utf8 = text => new TextEncoder().encode(String(text));
+export function sha256(text) {
+  return [...shaFrom(SHA_INIT, utf8(text))].map(x => x.toString(16).padStart(8, '0')).join('');
 }
 /* The fingerprint of a key, as it is written on the log. Tied to the trip, so the same key means nothing elsewhere. */
 export const keyHash = (code, key) => sha256(`split|${code}|${key}`).slice(0, 32);
@@ -134,6 +142,77 @@ export function linkParts(text) {
   const s = String(text == null ? '' : text), id = n => new RegExp('[?&#]' + n + '=([A-Za-z0-9_-]{1,40})(?![A-Za-z0-9_-])', 'i').exec(s);
   const me = /[?&#]me=([A-Za-z0-9-]+)/i.exec(s), as = id('as'), help = id('help');
   return { me: me ? cleanKey(me[1]) : null, as: as ? as[1] : null, help: help ? help[1] : null };
+}
+
+/* ---------- a PIN: four digits that give a person's key back ---------- */
+/* The trip keeps each person's key locked with their PIN. Typing the PIN on another phone unlocks the key, and from
+   there it is the same as opening their own link. Unlocking is slow on purpose (PBKDF2, 300,000 rounds), so that trying
+   all ten thousand PINs takes a while even for a computer. It is still four digits and no bank vault: that is why
+   every sign-in with a PIN is written on the log, and why a new PIN always comes with a new key. */
+export const PIN_LEN = 4, PIN_ROUNDS = 300000;
+const ZEROS = [0x30, 0x660, 0x6f0, 0x966, 0x9e6, 0xe50, 0xff10];      // where 0 sits in the digits of some other scripts (Arabic, Persian, Hindi, Bengali, Thai, full-width)
+/* Digits typed on any of those keyboards, as plain 0 to 9. Everything else is dropped. */
+export function digitsOnly(s) {
+  let out = '';
+  for (const ch of String(s == null ? '' : s)) { const c = ch.codePointAt(0), z = ZEROS.find(z => c >= z && c <= z + 9); if (z != null) out += String(c - z); }
+  return out;
+}
+export function cleanPin(s) { const p = digitsOnly(s); return p.length === PIN_LEN ? p : null; }
+/* 0000, 1234, 4321 and the like: the first ones anybody would try. */
+export const weakPin = p => /^(\d)\1*$/.test(p) || '01234567890123'.includes(p) || '98765432109876'.includes(p);
+/* PBKDF2 with SHA-256, without the browser's help. Each round is two block operations, because the two key blocks
+   are hashed once up front. Stops every so often so the page stays alive. */
+export async function slowHashPlain(pass, salt, rounds, len) {
+  let key = utf8(pass);
+  if (key.length > 64) key = wordBytes(shaFrom(SHA_INIT, key));
+  const w = new Uint32Array(64), pad = x => { const b = new Uint32Array(16); for (let i = 0; i < 64; i++) b[i >> 2] |= ((key[i] || 0) ^ x) << (24 - (i % 4) * 8); return b; };
+  const inner = Uint32Array.from(SHA_INIT), outer = Uint32Array.from(SHA_INIT);
+  shaBlock(inner, w, pad(0x36), 0); shaBlock(outer, w, pad(0x5c), 0);
+  const sb = utf8(salt), first = new Uint8Array(sb.length + 4); first.set(sb); first[sb.length + 3] = 1;       // the salt, then block number 1
+  const blk = new Uint32Array(16), H = new Uint32Array(8), u = new Uint32Array(8), t = new Uint32Array(8);
+  blk[8] = 0x80000000; blk[15] = (64 + 32) * 8;                // a 32-byte message after a 64-byte key block
+  const wrap = from => { for (let i = 0; i < 8; i++) blk[i] = from[i]; H.set(outer); shaBlock(H, w, blk, 0); };
+  wrap(shaFrom(inner, first, 64)); u.set(H); t.set(H);
+  for (let j = 1; j < rounds; j++) {
+    for (let i = 0; i < 8; i++) blk[i] = u[i];
+    H.set(inner); shaBlock(H, w, blk, 0);
+    wrap(H); u.set(H);
+    for (let i = 0; i < 8; i++) t[i] ^= H[i];
+    if (j % 25000 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+  return wordBytes(t).slice(0, len);
+}
+function wordBytes(words) { const b = new Uint8Array(words.length * 4); for (let i = 0; i < b.length; i++) b[i] = (words[i >> 2] >>> (24 - (i % 4) * 8)) & 255; return b; }
+/* The same, done by the browser when it can (much faster). */
+export async function slowHash(pass, salt, rounds, len) {
+  const sub = globalThis.crypto && globalThis.crypto.subtle;
+  if (sub) {
+    try {
+      const k = await sub.importKey('raw', utf8(pass), 'PBKDF2', false, ['deriveBits']);
+      return new Uint8Array(await sub.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: utf8(salt), iterations: rounds }, k, len * 8));
+    } catch (_) { /* this browser can't: do it by hand */ }
+  }
+  return slowHashPlain(pass, salt, rounds, len);
+}
+const pinSalt = (code, m, s) => `split|pin|${code}|${m}|${s}`;        // tied to the trip and the person, with a new pinch of salt for every PIN
+const isPinBox = d => !!d && typeof d.s === 'string' && /^[a-z0-9]{8,24}$/.test(d.s) && typeof d.b === 'string' && d.b.length === KEY_LEN * 2 && /^[0-9a-f]+$/.test(d.b)
+  && Number.isInteger(d.n) && d.n >= 50000 && d.n <= 3000000;
+/* Locks a key with a PIN. What comes back is what the log keeps: useless without the PIN. */
+export async function pinBox(code, m, key, pin, rounds = PIN_ROUNDS) {
+  if (cleanKey(key) !== key || !cleanPin(pin)) throw new Error('pinBox needs a key and a PIN');
+  const s = randomString(12, B36), pad = await slowHash(cleanPin(pin), pinSalt(code, m, s), rounds, KEY_LEN);
+  let b = '';
+  for (let i = 0; i < KEY_LEN; i++) b += ((key.charCodeAt(i) ^ pad[i]) & 255).toString(16).padStart(2, '0');
+  return { s, b, n: rounds };
+}
+/* Tries a PIN on the locked key. Gives the key back if it is the right one (it has to match the fingerprint on the log), or null. */
+export async function pinOpen(code, m, pin, box, want) {
+  const p = cleanPin(pin);
+  if (!p || !isPinBox(box) || !want) return null;
+  const pad = await slowHash(p, pinSalt(code, m, box.s), box.n, KEY_LEN);
+  let key = '';
+  for (let i = 0; i < KEY_LEN; i++) key += String.fromCharCode(parseInt(box.b.substr(i * 2, 2), 16) ^ pad[i]);
+  return cleanKey(key) === key && keyHash(code, key) === want ? key : null;
 }
 
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
@@ -246,7 +325,7 @@ export function expenseShares(x, tripDec) {
 }
 
 /* ---------- replaying the entries ---------- */
-export const TYPES = ['member.add', 'member.rename', 'member.remove', 'claim', 'key.set', 'trip.code', 'expense.add', 'expense.edit',
+export const TYPES = ['member.add', 'member.rename', 'member.remove', 'claim', 'key.set', 'pin.set', 'pin.miss', 'trip.code', 'expense.add', 'expense.edit',
   'expense.delete', 'expense.restore', 'pay.add', 'pay.delete', 'trip.rename', 'trip.color', 'trip.policy', 'trip.final', 'group.set', 'group.remove'];
 export const COLORS = ['night', 'pine', 'royal', 'plum', 'ember', 'coal'];
 /* Trips started before the colours were redone keep working: each old colour maps to a new one. */
@@ -385,7 +464,7 @@ export function replay(meta, entries) {
       case 'member.add': {
         const name = str(d.name, 40);
         if (!isId(d.id) || !name || st.members.has(d.id)) { line.ok = false; break; }
-        st.members.set(d.id, { id: d.id, name, addedBy: e.by, at, gone: false, accounts: {}, key: '', keyAt: 0, keyBy: null });
+        st.members.set(d.id, { id: d.id, name, addedBy: e.by, at, gone: false, accounts: {}, key: '', keyAt: 0, keyBy: null, pin: null, hadPin: false, keyLine: null });
         line.ref = d.id; line.name = name;
         break;
       }
@@ -422,6 +501,7 @@ export function replay(meta, entries) {
           st.accounts.set(e.uid, m.id);
         } else if (acctName) line.sameAcct = true;           // an account this person already uses
         if (keyed && (!cur || cur.now !== m.id) && [...st.devices.values()].some(x => x.now === m.id)) line.viaKey = true;     // one more phone of theirs
+        if (keyed && d.via === 'pin') line.viaPin = true;      // the key came out of its PIN lock on this phone
         if (!cur) st.devices.set(e.dev, { first: m.id, now: m.id, key: keyed ? k : '', g: !!acctName });
         else if (cur.now !== m.id) {
           if (!line.flags.includes('switched')) { line.changes.push({ f: 'who', from: cur.now, to: m.id }); line.flags.push('switched'); }
@@ -448,8 +528,31 @@ export function replay(meta, entries) {
         }
         else if (own) line.renew = true;
         else line.flags.push('reset');                        // someone else made this person a new key: their phones are signed out
-        m.key = k; m.keyAt = at; m.keyBy = e.by;
+        m.key = k; m.keyAt = at; m.keyBy = e.by; m.keyLine = line;
+        if (m.pin) { m.pin = null; line.pinGone = true; }      // the PIN locked the key that was just replaced: it opens nothing now
         if (own && dv) dv.key = k;
+        break;
+      }
+      case 'pin.set': {
+        // The person's key, locked with a PIN of their choosing. Only a phone that is signed in as them can set it.
+        const m = st.members.get(d.m);
+        const own = !!(m && dv && e.by === m.id && dv.now === m.id && m.key && (dv.key === m.key || dv.g));
+        if (!m || m.gone || !own || !isPinBox(d)) { line.ok = false; break; }
+        line.ref = m.id; line.name = m.name;
+        const kl = m.keyLine && m.keyLine.dev === e.dev && Math.abs(e.ct - m.keyLine.ct) <= 20 ? m.keyLine : null;     // made in one go with a key: same phone, same instant
+        if (kl && kl.first && !m.hadPin) line.join = true;    // picked while joining: the line about joining says enough
+        else { line.change = m.hadPin; if (kl && kl.renew) { line.rekey = true; kl.withPin = true; } }
+        m.pin = { s: d.s, b: d.b, n: d.n }; m.hadPin = true;
+        break;
+      }
+      case 'pin.miss': {
+        // A phone got someone's PIN wrong several times. Any phone can write this about anyone, so it only ever means: worth a look.
+        const m = st.members.get(d.m);
+        if (!m || m.gone) { line.ok = false; break; }
+        line.ref = m.id; line.name = m.name; line.n = Number.isInteger(d.n) && d.n > 0 && d.n < 1000 ? d.n : 3;
+        line.from = dv && dv.now !== m.id && st.members.has(dv.now) ? dv.now : null;       // whose phone it was, if it has been in the trip
+        line.own = !!(dv && dv.now === m.id);                 // their own phone, as far as the log knows: most likely a slip of the finger
+        line.flags.push('pin');
         break;
       }
       case 'expense.add': {

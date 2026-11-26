@@ -13,7 +13,7 @@
    usable with no signal (new entries wait in a queue and are sent later), and is how the app
    notices when an entry was removed or changed behind its back: a missing entry is put back from
    the phone's copy, a changed one is reported in the log. */
-import { readEntry, newEntryId, newCode, newId } from './core.js?v=5';
+import { readEntry, newEntryId, newCode, newId } from './core.js?v=6';
 
 const FB_VERSION = '12.19.0';
 const FB_CONFIG = {
@@ -230,7 +230,8 @@ export function makeStore(opts = {}) {
       if (await backend.get(ROOM(code) + '/meta')) continue;
       const m = { kind: 'split', v: 1, name: meta.name, base: meta.base, dec: meta.dec, color: meta.color, uid, ts: SERVER_TS };
       const upd = { meta: m };
-      for (const { id, env } of envelopes(items)) upd['events/' + id] = wire(env, uid);
+      const list = typeof items === 'function' ? await items(code) : items;      // some first entries depend on the code (a key's fingerprint is tied to it)
+      for (const { id, env } of envelopes(list)) upd['events/' + id] = wire(env, uid);
       await backend.update(ROOM(code), upd);
       return code;
     }

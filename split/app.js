@@ -2,9 +2,9 @@
    core.js   the money logic (splits, balances, the log)
    store.js  where trips are kept (the drafters' Firebase database + a copy on the phone)
    rates.js  live exchange rates */
-import * as C from './core.js?v=5';
-import { makeStore, memoryBackend, memoryServer, browserPrefs, browserDisk } from './store.js?v=5';
-import { makeRates, currencyName, guessCurrency } from './rates.js?v=5';
+import * as C from './core.js?v=6';
+import { makeStore, memoryBackend, memoryServer, browserPrefs, browserDisk } from './store.js?v=6';
+import { makeRates, currencyName, guessCurrency } from './rates.js?v=6';
 import { qrcode } from './lib/qr.js';
 
 const TEST = globalThis.__SPLIT_TEST__ || null;
@@ -337,12 +337,29 @@ const keyOf = key => (key ? C.keyHash(S.code, key) : '');
 const ownUrl = (key = S.key) => `${inviteUrl(S.code)}&me=${key}`;
 const namedUrl = id => `${inviteUrl(S.code)}&as=${id}`;
 /* Writes this phone down as that person, showing their key. Once per key and visit: the entry is on its way. */
-function signIn(id, key) {
+function signIn(id, key, via = '') {
   const k = keyOf(key), acct = myAccount();
   if (S.claimed === k) return;
   S.claimed = k;
-  S.trip.add([{ t: 'claim', d: { m: id, k, acct: acctOf(acct) }, by: id, signed: !!acct }]);
+  S.trip.add([{ t: 'claim', d: { m: id, k, ...(via ? { via } : {}), acct: acctOf(acct) }, by: id, signed: !!acct }]);
 }
+/* ---------- the PIN: four digits that get a person back in on any phone ---------- */
+const PIN_TRIES = 5, PIN_WAIT = 10 * 60000, PIN_ASK_AGAIN = 3 * 24 * 3600000;
+const PIN_WHY = 'It gets you back in if this phone forgets you. Don’t use your bank card’s PIN.';
+const pinInput = id => html`<input class="in pinin" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">`;       // pinTyping keeps it to four digits; the longer limit lets "25 80" be pasted
+/* Keeps a PIN box to digits, whatever keyboard they come from. */
+function pinTyping(input, msg) { input.addEventListener('input', () => { const d = C.digitsOnly(input.value).slice(0, C.PIN_LEN); if (input.value !== d) input.value = d; if (msg) msg.textContent = ''; }); }
+/* Wrong tries on this phone, for one person of this trip. After five in a row the phone has to wait. */
+function pinTries(id, set) {
+  const k = 'pintry.' + S.code, all = prefs.get(k, {}) || {};
+  if (set === undefined) return all[id] || { n: 0, until: 0 };
+  if (set) all[id] = set; else delete all[id];
+  if (Object.keys(all).length) prefs.set(k, all); else prefs.del(k);
+  return set;
+}
+const waitText = until => { const m = Math.max(1, Math.ceil((until - Date.now()) / 60000)); return m === 1 ? 'a minute' : m + ' minutes'; };
+/* Does this phone hold the key of the person it says it is? */
+const holdsKey = () => { const m = S.me && S.st ? S.st.members.get(S.me) : null; return !!(m && m.key && S.key && keyOf(S.key) === m.key); };
 /* Keeps the phone's login in step with the trip. Holding a person's key is what makes a phone theirs. A name
    without a key gets one the first time its own phone opens the trip (that is how trips from before accounts move over).
    A phone whose name has a key it doesn't hold is signed out. */
@@ -392,9 +409,10 @@ async function signedOut(m) {
   await closeSheets(sheets.length);
   if (S.code !== code) return;
   renderTrip();
-  await confirmSheet(had ? { title: 'Signed out', text: `${name} has a new login link, so this phone was signed out. Open the new link to get back in as ${name}.`, yes: 'OK' }
+  const pinned = !!(S.st.members.get(m.id) || m).pin;            // there is a PIN to come back with
+  await confirmSheet(had ? { title: 'Signed out', text: pinned ? `${name}’s PIN was changed on another phone, so this phone was signed out. Tap ${name} and type the new PIN to get back in.` : `${name} has a new login link, so this phone was signed out. Open the new link to get back in as ${name}.`, yes: 'OK' }
     : mine && !before ? { title: 'That name was just taken', text: `Someone else joined as ${name} a moment before you. Join under another name.`, yes: 'OK' }
-      : { title: 'Signed out', text: `${name} now has a login link of their own, made on another phone. Open that link here to get back in as ${name}.`, yes: 'OK' });
+      : { title: 'Signed out', text: pinned ? `${name} now has a PIN, picked on another phone. Tap ${name} and type it to get back in.` : `${name} now has a login link of their own, made on another phone. Open that link here to get back in as ${name}.`, yes: 'OK' });
   if (S.code !== code) return;
   S.outing = false;
   if (!S.me && !sheets.length) sheetJoin();
@@ -406,8 +424,8 @@ async function letBackIn(id, asked = false) {
   if (!m || m.gone || !S.me || id === S.me) return;
   if (!C.nameTaken(S.st, id)) { toast(`${m.name} hasn’t joined yet. The ordinary invite will do.`); return; }
   const yes = await confirmSheet(asked
-    ? { title: `Let ${m.name} back in?`, text: `${m.name} can’t get into the trip on their phone and asks for a new login link. Make one only if you’re sure it is ${m.name} who asks: whoever opens it is ${m.name}. The log shows that you made it.`, yes: 'Make the link' }
-    : { title: `New link for ${m.name}?`, text: `For when ${m.name} can’t get into the trip any more. Their phones are signed out until they open the new link, and the log shows that you made it.`, yes: 'Make the link' });
+    ? { title: `Let ${m.name} back in?`, text: `${m.name} can’t get into the trip on their phone and asks for a new login link. Make one only if you’re sure it is ${m.name} who asks: whoever opens it is ${m.name}. The log shows that you made it.${m.pin ? ` ${m.name}’s PIN stops working, and they pick a new one once they’re in.` : ''}`, yes: 'Make the link' }
+    : { title: `New link for ${m.name}?`, text: `For when ${m.name} can’t get into the trip any more${m.pin ? ' and has forgotten the PIN' : ''}. Their phones are signed out until they open the new link${m.pin ? ', their PIN stops working' : ''}, and the log shows that you made it.`, yes: 'Make the link' });
   const now = S.st && S.st.members.get(id);
   if (!yes || S.code !== code || !now || !S.me) return;
   const key = C.newKey();
@@ -417,7 +435,7 @@ async function letBackIn(id, asked = false) {
 /* Someone's own link was opened (or pasted into the code box) on this phone. */
 function ownLink(key) {
   const st = S.st, code = S.code, k = keyOf(key), m = activeMembers().find(x => x.key === k);
-  if (!m) { toast('That link no longer works. Ask a friend in the trip to make you a new one.'); account(); return; }
+  if (!m) { toast('That link no longer works. Tap your name to get back in.'); account(); return; }
   if (S.me === m.id) { if (S.key !== key) { S.key = key; Trips.put(code, { key }); } account(); return; }
   S.asked = true;
   confirmSheet({ title: `Are you ${m.name}?`, yes: `Yes, I’m ${m.name}`,
@@ -498,8 +516,8 @@ function renderTrip() {
       ${S.me ? html`<button class="btn small" type="button" data-act="invite">Invite</button><button class="btn small line" type="button" data-act="more">More</button>` : html`<button class="btn small" type="button" data-act="join">Join this trip</button>`}</div>
       ${wantsSignIn() ? html`<div class="nudge"><span>${st.signin === 'google' ? 'This trip asks everyone to sign in, so friends know it’s really you.' : 'Sign in so friends know it’s really you.'}</span>
         <button class="btn small" type="button" data-act="signin">Continue with Google</button><button class="link" type="button" data-act="nonudge">Not now</button></div>` : ''}
-      ${wantsLink() ? html`<div class="nudge"><span><b>${nameOf(S.me)}</b> is your own account now. Your own link signs you in on any phone.</span>
-        <button class="btn small" type="button" data-act="mylink">Show my link</button><button class="link" type="button" data-act="nolink">Not now</button></div>` : ''}
+      ${wantsPin() ? html`<div class="nudge"><span>Pick a 4-digit PIN. It gets you back in as <b>${nameOf(S.me)}</b> if this phone forgets you.</span>
+        <button class="btn small" type="button" data-act="pin">Pick a PIN</button><button class="link" type="button" data-act="nopin">Not now</button></div>` : ''}
       ${st.final ? html`<div class="nudge"><span><b>Finalized</b> by ${whom(st.final.by)} on ${niceDate(C.localDate(new Date(st.final.at)))}. No new expenses unless it’s reopened.</span>
         <button class="btn small" type="button" data-act="final">See the final bill</button></div>` : ''}
       ${st.newer ? html`<div class="nudge"><span>Split has been updated since this page was opened. Load the new version to see everything.</span>
@@ -515,10 +533,12 @@ function wantsSignIn() {
   const a = store.account();
   return !!(S.google && S.me && a && !a.google && !inAppBrowser && !prefs.get('nonudge.' + S.code));
 }
-/* Someone who has a key but has never looked at their own link gets told once that it exists. */
-function wantsLink() {
+/* Someone in the trip without a PIN is asked to pick one, and again a few days after a "not now": without it,
+   a phone that forgets them leaves them outside until a friend lets them back in. */
+function wantsPin() {
   const m = S.me && S.st ? S.st.members.get(S.me) : null;
-  return !!(m && m.key && S.key && keyOf(S.key) === m.key && !prefs.get('mylink.' + S.code) && !wantsSignIn());
+  if (!m || m.pin || Object.keys(m.accounts).length) return false;       // someone with a Google account tied to their name gets back in with that
+  return !!(holdsKey() && !DEMO && Date.now() - (prefs.get('nopin.' + S.code) || 0) > PIN_ASK_AGAIN && !wantsSignIn());
 }
 function standing() {
   const net = S.me ? S.bal.net[S.me] || 0 : 0, n = money(Math.abs(net));
@@ -589,7 +609,7 @@ function tabBalances() {
 /* ---------- the log ---------- */
 const LOG_KIND = { 'member.addmany': 'people', 'expense.add': 'adds', 'expense.edit': 'changes', 'expense.delete': 'changes', 'expense.restore': 'changes', 'pay.add': 'payments', 'pay.delete': 'payments',
   'member.add': 'people', 'member.rename': 'people', 'member.remove': 'people', claim: 'people', 'trip.rename': 'changes', 'trip.color': 'changes',
-  'trip.policy': 'people', 'group.set': 'people', 'group.remove': 'people', 'trip.final': 'changes', 'key.set': 'people', 'trip.code': 'changes' };
+  'trip.policy': 'people', 'group.set': 'people', 'group.remove': 'people', 'trip.final': 'changes', 'key.set': 'people', 'trip.code': 'changes', 'pin.set': 'people', 'pin.miss': 'people' };
 function splitList(x) {
   const ids = inOrder(Object.keys(x.parts));
   if (x.mode === 'equal') return ids.length > 4 ? people(ids.length) : ids.map(id => nameOf(id)).join(', ') || 'nobody';
@@ -646,10 +666,21 @@ function logWords(l, ctx) {
     case 'member.rename': o.text = html`<b>${actor}</b> renamed ${l.changes[0].from} to ${l.changes[0].to}`; break;
     case 'member.remove': o.text = html`<b>${actor}</b> removed ${l.name} from the trip`; break;
     case 'key.set':
-      if (l.release || (l.first && !l.flags.includes('reset'))) return null;       // everyone gets a key on joining, and a name let go is told by the line after it
+      if (l.release || (l.first && !l.flags.includes('reset')) || l.withPin) return null;       // everyone gets a key on joining, a name let go is told by the line after it, and a new key that came with a PIN by the PIN's line
       if (l.renew) o.text = html`<b>${actor}</b> made ${l.by === S.me ? 'yourself' : 'themselves'} a new login link. The old one stopped working`;
       else if (l.by === l.ref) { o.text = html`A phone that wasn’t ${l.name}’s made a login link under that name`; o.flags.push(`${l.name}’s other phones are signed out`); }
-      else { o.text = html`<b>${actor}</b> made ${l.first ? 'a' : 'a new'} login link for ${l.name}`; o.flags.push(l.first ? `Not made by ${l.name}` : `${l.name}’s phones are signed out until they open it`); }
+      else { o.text = html`<b>${actor}</b> made ${l.first ? 'a' : 'a new'} login link for ${l.name}`; o.flags.push(l.first ? `Not made by ${l.name}` : `${l.name}’s phones are signed out until they open it`); if (l.pinGone) o.details.push(`${l.name}’s PIN stopped working with it`); }
+      break;
+    case 'pin.set': {
+      if (l.join) return null;                                 // picked while joining
+      const their = l.by === S.me ? 'your' : 'their';
+      o.text = l.rekey ? html`<b>${actor}</b> ${l.change ? `changed ${their} PIN` : 'picked a PIN'} and got a new login link` : html`<b>${actor}</b> ${l.change ? `changed ${their} PIN` : 'picked a PIN'}`;
+      if (l.rekey) o.details.push(`${l.by === S.me ? 'your' : 'their'} other phones are signed out until the PIN is typed there, and the old link stopped working`);
+      break;
+    }
+    case 'pin.miss':
+      o.text = html`Someone got <b>${l.name}</b>’s PIN wrong ${l.n} times in a row`;
+      o.flags.push(l.from ? `On the phone ${nameOf(l.from)} uses` : l.own ? `On a phone ${l.name} has used` : 'On a phone that isn’t in the trip');
       break;
     case 'claim': {
       if (l.refused) { o.text = html`A phone tried to come in as <b>${l.name}</b> without ${l.name}’s own link`; o.flags.push('Not let in'); break; }
@@ -658,13 +689,13 @@ function logWords(l, ctx) {
       if (l.flags.includes('switched')) {
         o.text = html`<b>${nameOf(l.changes[0].from)}</b>’s ${l.acct ? 'Google account' : 'phone'} now acts as ${l.name}${as}`;
         o.flags.push(`This ${l.acct ? 'Google account' : 'phone'} was ${nameOf(l.changes[0].from)} before`);
-      } else if (l.keyed) o.text = html`<b>${l.name}</b> signed in again with their own link`;
+      } else if (l.keyed) o.text = html`<b>${l.name}</b> signed in again with their ${l.viaPin ? 'PIN' : 'own link'}`;
       else if (l.signedIn || self) {
         if (l.acct) o.text = html`<b>${l.name}</b> signed in with Google as ${acctText(l.acct)}`;
         else if (nosign) o.text = html`<b>${l.name}</b> joined`;
         else return null;                                      // their own "joined" line already says it
       } else if (first) o.text = html`<b>${l.name}</b> joined the trip${as}`;
-      else o.text = html`<b>${l.name}</b> ${l.viaKey ? 'signed in on another phone with their own link' : 'opened the trip on another phone'}${as}`;
+      else o.text = html`<b>${l.name}</b> ${l.viaPin ? 'signed in on another phone with their PIN' : l.viaKey ? 'signed in on another phone with their own link' : 'opened the trip on another phone'}${as}`;
       if (nosign) o.flags.push('Without the Google sign-in this trip asks for');
       break;
     }
@@ -815,8 +846,8 @@ $('#app').addEventListener('click', e => {
   else if (a === 'person') { if (needMe()) sheetPerson(b.dataset.id); }
   else if (a === 'signin') signInHere(toast);
   else if (a === 'nonudge') { prefs.set('nonudge.' + S.code, 1); renderTrip(); }
-  else if (a === 'mylink') { sheetMyLink(); renderTrip(); }
-  else if (a === 'nolink') { prefs.set('mylink.' + S.code, 1); renderTrip(); }
+  else if (a === 'pin') sheetPin();
+  else if (a === 'nopin') { prefs.set('nopin.' + S.code, Date.now()); renderTrip(); }
   else if (a === 'why') sheetWhy(b.dataset.id);
   else if (a === 'why-plan') sheetWhyPlan();
   else if (a === 'filter') { S.filter = b.dataset.f; renderTrip(); }
@@ -870,17 +901,19 @@ function sheetNewTrip() {
         <div class="f"><label for="nName">Trip name</label><input class="in" id="nName" maxlength="60" placeholder="Albania road trip" autocomplete="off" enterkeyhint="next"></div>
         <div class="f"><div class="lab">Count everything in <small>other currencies are converted</small></div><button class="cur" type="button" id="nBase"></button></div>
         <div class="f"><label for="nMe">Your name</label><input class="in" id="nMe" maxlength="40" autocomplete="given-name" enterkeyhint="next"><div id="nAcct"></div></div>
+        <div class="f" id="nPinF"><label for="nPin">Your PIN <small>4 digits</small></label>${pinInput('nPin')}<p class="note">${PIN_WHY}</p></div>
         <div class="f"><label for="nOther">Who else is coming <small>optional</small></label>
           <div class="pick" id="nOthers"></div><div class="addrow"><input class="in" id="nOther" maxlength="40" placeholder="A friend’s name" autocomplete="off" enterkeyhint="done"><button class="btn line" type="button" id="nAdd">Add</button></div></div>
         <div class="f"><div class="lab">Colour</div><div id="nCol"></div></div></form>`;
       sh.footer(html`<div class="msg" id="nMsg" role="alert"></div><button class="btn big" form="nf" id="nGo">Start the trip</button>`);
       const el = k => $('#' + k, sh.el), msg = el('nMsg');
-      el('nMe').value = F.me;
+      el('nMe').value = F.me; pinTyping(el('nPin'), msg);
       const draw = () => {
         el('nBase').innerHTML = html`${F.base} ${IC.down}`; el('nBase').setAttribute('aria-label', 'Trip currency: ' + currencyName(F.base, LOCALE));
         el('nOthers').innerHTML = html`${F.others.map((n, i) => html`<button class="chip" type="button" data-i="${i}" aria-label="Remove ${n}"><span>${n}</span> ×</button>`)}`;
       };
       const drawAcct = () => {
+        el('nPinF').hidden = !!(S.google && F.acct);               // with a Google account there is nothing to get back into
         el('nAcct').innerHTML = !S.google ? '' : F.acct ? html`<p class="note ok">${acctLine(F.acct)}</p>
             <button class="prow" type="button" role="checkbox" aria-checked="${String(F.require)}" id="nReq"><span class="tick">${IC.tick}</span><span class="nm wrap">Friends must sign in with Google to join</span></button>`
           : html`<button class="btn line gbtn" type="button" id="nGoogle" ${store.account() ? '' : raw('disabled')}>Continue with Google</button><p class="note">Optional. Friends then see it’s really you, and you can ask the same of them.</p>`;
@@ -907,16 +940,27 @@ function sheetNewTrip() {
         const pending = el('nOther').value.trim(); if (pending) { F.others.push(pending.slice(0, 40)); el('nOther').value = ''; }
         if (!name) { msg.textContent = 'Give the trip a name.'; el('nName').focus(); return; }
         if (!me) { msg.textContent = 'Type your name so friends know who you are.'; el('nMe').focus(); return; }
+        const acct = myAccount(), myId = C.newId('m'), key = C.newKey(), needPin = !(acct && S.google), pin = needPin ? C.cleanPin(el('nPin').value) : null;
+        if (needPin) {
+          if (!pin) { msg.textContent = el('nPin').value ? 'A PIN is 4 digits.' : 'Pick a PIN: 4 digits you’ll remember.'; el('nPin').focus(); return; }
+          if (C.weakPin(pin)) { msg.textContent = 'That PIN is too easy to guess. Pick another.'; el('nPin').focus(); el('nPin').select(); return; }
+        }
         F.busy = true; el('nGo').disabled = true; msg.textContent = ''; el('nGo').textContent = 'Starting…';
-        const acct = myAccount(), myId = C.newId('m');
-        const items = [{ t: 'member.add', d: { id: myId, name: me }, by: myId }, { t: 'claim', d: { m: myId, acct: acctOf(acct) }, by: myId, signed: !!acct }];
-        const seen = new Set([me.toLowerCase()]);
-        for (const n of F.others) if (!seen.has(n.toLowerCase())) { seen.add(n.toLowerCase()); items.push({ t: 'member.add', d: { id: C.newId('m'), name: n }, by: myId }); }
-        if (acct && F.require && S.google) items.push({ t: 'trip.policy', d: { signin: 'google' }, by: myId });
+        const seen = new Set([me.toLowerCase()]), others = [];
+        for (const n of F.others) if (!seen.has(n.toLowerCase())) { seen.add(n.toLowerCase()); others.push(n); }
+        /* The first entries: the starter with a key of their own (its fingerprint and the PIN's lock are tied to the trip's code). */
+        const first = async code => {
+          const k = C.keyHash(code, key);
+          const items = [{ t: 'member.add', d: { id: myId, name: me }, by: myId }, { t: 'key.set', d: { m: myId, k, was: '' }, by: myId }, { t: 'claim', d: { m: myId, k, acct: acctOf(acct) }, by: myId, signed: !!acct }];
+          if (pin) items.push({ t: 'pin.set', d: { m: myId, ...(await C.pinBox(code, myId, key, pin)) }, by: myId });
+          for (const n of others) items.push({ t: 'member.add', d: { id: C.newId('m'), name: n }, by: myId });
+          if (acct && F.require && S.google) items.push({ t: 'trip.policy', d: { signin: 'google' }, by: myId });
+          return items;
+        };
         try {
-          const code = await store.createTrip({ name, base: F.base, dec: C.curDecimals(F.base), color: F.color }, items);
+          const code = await store.createTrip({ name, base: F.base, dec: C.curDecimals(F.base), color: F.color }, first);
           prefs.set('name', me);
-          Trips.put(code, { name, color: F.color, me: myId, net: 0, base: F.base, dec: C.curDecimals(F.base), people: seen.size, g: !!acct });
+          Trips.put(code, { name, color: F.color, me: myId, key, net: 0, base: F.base, dec: C.curDecimals(F.base), people: seen.size, g: !!acct });
           await closeSheets(1);
           go(code);
           setTimeout(() => { if (S.code === code && !sheets.length) sheetInvite(true); }, 350);
@@ -934,7 +978,7 @@ function sheetNewTrip() {
 /* ---------- join ---------- */
 function sheetJoin() {
   if (!S.st || sheets.some(s => s.kind === 'join')) return;
-  let pick = null, guest = false, failed = false, fresh = false;
+  let pick = null, mode = 'join', guest = false, failed = false, fresh = false, busy = false;      // mode 'pin': the picked name is someone's account, to get into with its PIN
   const acct0 = myAccount(), free = m => !C.nameTaken(S.st, m.id) || !!(acct0 && acct0.uid in m.accounts);
   // an invite made for one person opens with that name picked
   const invited = S.login && S.login.as ? S.st.members.get(S.login.as) : null;
@@ -943,12 +987,15 @@ function sheetJoin() {
     title: 'Join ' + S.st.name,
     render(sh) {
       sh.body.innerHTML = html`<div id="jTop"></div><div id="jWho" hidden><p class="lead" id="jLead"></p><div class="pick" role="radiogroup" aria-label="Which one is you" id="jPick"></div>
-        <div class="f" id="jNew" hidden><label for="jName">Your name</label><input class="in" id="jName" maxlength="40" autocomplete="given-name" enterkeyhint="done"></div>
-        <p class="note" id="jTaken" hidden>A name that has joined is someone’s account. Is it yours? Open your own link, or ask a friend in the trip to make you a new one.</p></div>
+        <div class="f" id="jNew" hidden><label for="jName">Your name</label><input class="in" id="jName" maxlength="40" autocomplete="given-name" enterkeyhint="next"></div>
+        <div class="f" id="jPinF" hidden><label for="jPin" id="jPinL"></label>${pinInput('jPin')}<p class="note" id="jPinN"></p></div>
+        <p class="note" id="jTaken" hidden>A name that has joined is someone’s account. Is one of them yours? Tap it to get back in.</p></div>
         <div class="msg" id="jMsg" role="alert"></div><button class="btn line" type="button" id="jAsk" hidden></button>`;
       sh.footer(html`<button class="btn big" type="button" id="jGo">Join the trip</button>`);
       const el = k => $('#' + k, sh.el), msg = el('jMsg');
       el('jName').value = prefs.get('name', '');
+      pinTyping(el('jPin'), msg);
+      const taken = m => C.nameTaken(S.st, m.id) && !(myAccount() && myAccount().uid in m.accounts);       // that name is someone's account already
       const draw = () => {
         const st = S.st, acct = myAccount(), must = st.signin === 'google', ask = S.google && !acct && !guest;
         const stuck = inAppBrowser || failed;                    // Google can't sign in here: don't leave them outside
@@ -959,24 +1006,38 @@ function sheetJoin() {
             ${must && stuck ? html`<p class="note">The log will show that you joined without signing in.</p>` : ''}`
           : acct ? html`<p class="note ok">${acctLine(acct)}</p>` : '';
         el('jWho').hidden = ask; sh.foot.hidden = ask;
-        const list = activeMembers(), taken = m => C.nameTaken(st, m.id) && !(acct && acct.uid in m.accounts);       // that name is someone's account already
-        if (pick && pick !== 'new' && (!st.members.get(pick) || st.members.get(pick).gone || taken(st.members.get(pick)))) pick = null;      // taken while this sheet was open
-        el('jLead').innerHTML = invited && pick === invited.id ? html`You’re invited as <b>${invited.name}</b>. Not you? Pick another name.` : list.some(m => !taken(m)) ? 'Which one is you?' : 'Add your name to join.';
-        el('jPick').innerHTML = html`${list.map(m => html`<button class="chip ${taken(m) ? 'off' : ''}" type="button" role="radio" aria-checked="${String(pick === m.id)}" data-id="${m.id}" ${taken(m) ? raw('aria-disabled="true" data-taken="1"') : ''}><span>${m.name}</span>${taken(m) ? html` <span class="tk">(joined)</span>` : ''}</button>`)}<button class="chip" type="button" role="radio" aria-checked="${String(pick === 'new')}" data-id="new"><span>I’m not on the list</span></button>`;
-        el('jTaken').hidden = !list.some(taken);
+        const list = activeMembers(), now = pick && pick !== 'new' ? st.members.get(pick) : null;
+        // the picked name went away, was taken while this sheet was open, or its PIN is gone
+        if (pick && pick !== 'new' && (!now || now.gone || (mode === 'join' ? taken(now) : !(taken(now) && now.pin)))) { pick = null; mode = 'join'; el('jAsk').hidden = true; }
+        el('jLead').innerHTML = invited && pick === invited.id ? html`You’re invited as <b>${invited.name}</b>. Not you? Pick another name.` : list.some(m => !taken(m)) ? 'Which one is you?' : list.some(m => m.pin) ? 'Already joined? Tap your name. New here? Add yours.' : 'Add your name to join.';
+        el('jPick').innerHTML = html`${list.map(m => {
+          const t = taken(m), p = t && !!m.pin;                  // p: taken, and it opens with a PIN
+          return html`<button class="chip ${t ? (p ? 'mine' : 'off') : ''}" type="button" role="radio" aria-checked="${String(pick === m.id)}" data-id="${m.id}" ${t && !p ? raw('aria-disabled="true" data-taken="1"') : ''}><span>${m.name}</span>${t ? html` <span class="tk">(joined)</span>` : ''}</button>`;
+        })}<button class="chip" type="button" role="radio" aria-checked="${String(pick === 'new')}" data-id="new"><span>I’m not on the list</span></button>`;
+        el('jTaken').hidden = !list.some(taken) || !list.some(m => !taken(m)) || !!pick;      // with nobody left to pick, the line above the names says it
         el('jNew').hidden = pick !== 'new';
+        // the PIN: a new one for someone who joins, their own for someone who comes back
+        const who = now && pick ? now.name : '', own = mode === 'pin';
+        el('jPinF').hidden = !pick || (!own && !!acct);            // someone who joins with their Google account needs none
+        el('jPinL').innerHTML = own ? html`${who}’s PIN` : html`Pick a PIN <small>4 digits</small>`;
+        el('jPin').classList.toggle('hid', own);
+        el('jPinN').textContent = own ? `Forgot it? A friend in the trip can let you back in.` : PIN_WHY;
+        if (!busy) { el('jGo').textContent = own ? `Sign in as ${who}` : 'Join the trip'; el('jGo').disabled = false; }
       };
       sh.refresh = draw; draw();
       Promise.all([store.preload(), checkGoogle()]).then(() => { if (sheets.includes(sh)) draw(); });
-      /* Joining makes the name this person's own: it gets a key, and this phone holds it. (Someone coming back through
-         their Google account is let in without one: the name already has its key on their other phone.) */
-      const finish = (id, items, acct) => {
-        const m = S.st.members.get(id), has = !!(m && m.key), key = has ? '' : C.newKey(), k = keyOf(key);
+      const working = label => { busy = !!label; el('jGo').disabled = busy; if (busy) el('jGo').textContent = label; else draw(); };
+      /* Joining makes the name this person's own: it gets a key, and this phone holds it. The PIN locks that key into
+         the trip, so another phone can get it back. (Someone coming back through their Google account is let in without
+         a key: the name already has one on their other phone.) */
+      const finish = (id, items, acct, made = '', box = null) => {
+        const m = S.st.members.get(id), has = !!(m && m.key), key = has ? '' : made || C.newKey(), k = keyOf(key);
         if (!has) { items.push({ t: 'key.set', d: { m: id, k, was: '' }, by: id }); S.keying = true; S.claimed = k; }
         items.push({ t: 'claim', d: { m: id, ...(has ? {} : { k }), acct: acctOf(acct) }, by: id, signed: !!acct });
+        if (!has && box) items.push({ t: 'pin.set', d: { m: id, ...box }, by: id });
         S.me = id; S.key = key; S.login = null; S.trip.add(items);
         Trips.put(S.code, { name: S.st.name, color: S.st.color, me: id, key, g: !!acct });
-        fresh = !has; if (fresh) prefs.set('mylink.' + S.code, 1);       // their link is shown as soon as this sheet is gone
+        fresh = !has && !box;                                    // no PIN (they came in with Google): their own link is shown as soon as this sheet is gone
         sh.close();
       };
       el('jTop').addEventListener('click', async e => {
@@ -992,29 +1053,71 @@ function sheetJoin() {
         draw();
       });
       el('jPick').onclick = e => {
-        const b = e.target.closest('[data-id]'); if (!b) return;
-        const ask = el('jAsk');
-        if (b.dataset.taken) {
-          const who = nameOf(b.dataset.id);
+        const b = e.target.closest('[data-id]'); if (!b || busy) return;
+        const ask = el('jAsk'), id = b.dataset.id, m = id === 'new' ? null : S.st.members.get(id);
+        if (b.dataset.taken) {                                   // someone's account, and no PIN to get into it with
+          const who = nameOf(id);
           msg.textContent = `${who} has already joined. If that’s you and this phone has forgotten you, open your own link, or ask a friend in the trip to let you back in.`;
-          ask.hidden = false; ask.textContent = `Ask a friend to let me in as ${who}`; ask.dataset.id = b.dataset.id;
+          ask.hidden = false; ask.textContent = `Ask a friend to let me in as ${who}`; ask.dataset.id = id;
           return;
         }
-        ask.hidden = true;
-        pick = b.dataset.id; msg.textContent = ''; draw(); if (pick === 'new') el('jName').focus();
+        const was = mode; mode = m && taken(m) ? 'pin' : 'join';
+        if (mode !== was || mode === 'pin') el('jPin').value = '';
+        ask.hidden = mode !== 'pin';
+        if (mode === 'pin') { ask.textContent = `Ask a friend to let me in as ${m.name}`; ask.dataset.id = id; }
+        pick = id; msg.textContent = ''; draw();
+        if (pick === 'new' && !el('jName').value.trim()) el('jName').focus(); else if (!el('jPinF').hidden) el('jPin').focus();
       };
-      const join = () => {
+      /* Coming back: the PIN unlocks the person's key, and with the key this phone is theirs. */
+      const enter = async () => {
+        const id = pick, m = S.st.members.get(id), code = S.code, pin = C.cleanPin(el('jPin').value), t = pinTries(id);
+        if (!pin) { msg.textContent = 'Type the 4 digits of the PIN.'; el('jPin').focus(); return; }
+        if (t.until > Date.now()) { msg.textContent = `Too many wrong tries. Try again in ${waitText(t.until)}, or ask a friend to let you in.`; return; }
+        working('Checking…'); msg.textContent = '';
+        let key = null;
+        try { key = await C.pinOpen(code, id, pin, m.pin, m.key); } catch (_) { /* counts as wrong */ }
+        if (!sheets.includes(sh) || S.code !== code || S.me) return;
+        working('');
+        if (!key) {
+          const n = t.n + 1, locked = n % PIN_TRIES === 0, left = PIN_TRIES - (n % PIN_TRIES);
+          pinTries(id, { n, until: locked ? Date.now() + PIN_WAIT : 0 });
+          if (n % 3 === 0) S.trip.add([{ t: 'pin.miss', d: { m: id, n } }]);        // friends see it on the log
+          el('jPin').value = '';
+          msg.textContent = locked ? `Too many wrong tries. Try again in ${waitText(Date.now() + PIN_WAIT)}, or ask a friend to let you in.` : `That isn’t ${m.name}’s PIN. ${left === 1 ? 'One try' : left + ' tries'} left.`;
+          if (!locked) el('jPin').focus();
+          return;
+        }
+        pinTries(id, null);
+        S.me = id; S.key = key; S.login = null; Trips.put(code, { name: S.st.name, color: S.st.color, me: id, key });
+        signIn(id, key, 'pin'); sh.close(); renderTrip(); toast(`Welcome back, ${m.name}`);
+      };
+      const join = async () => {
+        if (busy) return;
         if (!pick) { msg.textContent = 'Tap your name, or “I’m not on the list”.'; return; }
-        let id = pick; const items = [], acct = myAccount();
+        if (mode === 'pin') return enter();
+        let id = pick; const items = [], acct = myAccount(), code = S.code;
         if (pick === 'new') {
           const name = el('jName').value.trim();
           if (!name) { msg.textContent = 'Type your name.'; el('jName').focus(); return; }
           const same = activeMembers().find(m => m.name.toLowerCase() === name.toLowerCase());
-          if (same && C.nameTaken(S.st, same.id) && !(acct && acct.uid in same.accounts)) { msg.textContent = `Someone called ${same.name} has already joined. If that’s you, open your own link. If not, add a last initial so friends can tell you apart.`; return; }
+          if (same && taken(same)) { msg.textContent = `Someone called ${same.name} has already joined. If that’s you, ${same.pin ? 'tap your name above and type your PIN' : 'open your own link'}. If not, add a last initial so friends can tell you apart.`; return; }
           if (same) id = same.id; else { id = C.newId('m'); items.push({ t: 'member.add', d: { id, name }, by: id }); }
           prefs.set('name', name);
         }
-        finish(id, items, acct); if (!fresh) toast('You’re in');
+        const m = S.st.members.get(id), has = !!(m && m.key);
+        if (has || acct) { finish(id, items, acct); if (!fresh) toast('You’re in'); return; }
+        const pin = C.cleanPin(el('jPin').value);
+        if (!pin) { msg.textContent = el('jPin').value ? 'A PIN is 4 digits.' : 'Pick a PIN: 4 digits you’ll remember.'; el('jPin').focus(); return; }
+        if (C.weakPin(pin)) { msg.textContent = 'That one is too easy to guess. Pick another.'; el('jPin').focus(); el('jPin').select(); return; }
+        const key = C.newKey(); let box = null;
+        working('Joining…'); msg.textContent = '';
+        try { box = await C.pinBox(code, id, key, pin); } catch (_) { /* told below */ }
+        if (!sheets.includes(sh) || S.code !== code || S.me) return;
+        working('');
+        if (!box) { msg.textContent = 'That didn’t work. Try again.'; return; }
+        const now = S.st.members.get(id);                          // the name may have been taken in that moment
+        if (now && (now.gone || taken(now))) { msg.textContent = `${now.name} was taken just now. Pick another name.`; pick = null; draw(); return; }
+        finish(id, items, acct, key, box); toast('You’re in');
       };
       el('jGo').onclick = join;
       el('jAsk').onclick = async () => {
@@ -1022,7 +1125,8 @@ function sheetJoin() {
         if (navigator.share) { try { await navigator.share({ title: S.st.name, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
         copyText(`${text} ${url}`, 'Message copied. Send it to a friend in the trip.');
       };
-      el('jName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); join(); } });
+      el('jName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (el('jPinF').hidden) join(); else el('jPin').focus(); } });
+      el('jPin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); join(); } });
     },
     onClose() { if (fresh && S.me) setTimeout(() => { if (S.me && S.key && !sheets.length) sheetMyLink(true); }, 320); },
   });
@@ -1869,7 +1973,7 @@ function sheetTrip() {
       const typing = () => ['tNew', 'tName'].includes(document.activeElement && document.activeElement.id);
       const draw = () => {
         const st = S.st, joined = new Set(activeMembers().filter(m => C.nameTaken(st, m.id)).map(m => m.id)), keepName = document.activeElement && document.activeElement.id === 'tName' ? document.activeElement.value : null;
-        const acct = myAccount(), must = st.signin === 'google', groups = liveGroups();
+        const acct = myAccount(), must = st.signin === 'google', groups = liveGroups(), me = S.me ? st.members.get(S.me) : null;
         const photos = [...st.expenses.values()].filter(x => !x.gone && x.rc.length).length, live = [...st.expenses.values()].filter(x => !x.gone).length;
         const status = m => { const a = firstAcct(m); return a ? `signed in with Google as ${acctText(a)}` : joined.has(m.id) ? (S.google ? 'joined, not signed in' : 'joined') : 'hasn’t opened the trip yet'; };
         $('#tA', sh.el).innerHTML = html`<div class="f"><label for="tName">Trip name</label><div class="addrow" style="margin-top:0"><input class="in" id="tName" maxlength="60" value="${keepName == null ? st.name : keepName}" enterkeyhint="done"><button class="btn line" type="button" id="tSave">Save</button></div></div>
@@ -1886,7 +1990,8 @@ function sheetTrip() {
             ${acct || must ? html`<button class="prow" type="button" role="checkbox" aria-checked="${String(must)}" data-do="policy"><span class="tick">${IC.tick}</span><span class="nm wrap">New people must sign in with Google to join</span></button>` : ''}
             <div class="msg" id="tMsg" role="alert"></div></div>` : ''}`;
         $('#tB', sh.el).innerHTML = html`<div class="f"><div class="lab">Money</div><p class="note" style="padding-top:0">Everything is counted in ${currencyName(st.base, LOCALE)} (${st.base}). Other currencies are converted at the day’s rate, which is saved with each expense. Rates: fawazahmed0 currency-api, updated daily.</p></div>
-          <div class="f"><div class="list">${S.me ? html`<button class="li" type="button" data-do="mylink"><span class="grow">Your own link<small>your login on any phone</small></span><span class="go">Open</span></button>` : ''}
+          <div class="f"><div class="list">${S.me ? html`<button class="li" type="button" data-do="pin"><span class="grow">Your PIN<small>${me && me.pin ? 'tap your name, type it, and you’re back in on any phone' : 'not picked yet. It gets you back in if this phone forgets you'}</small></span><span class="go">${me && me.pin ? 'Change' : 'Pick'}</span></button>
+            <button class="li" type="button" data-do="mylink"><span class="grow">Your own link<small>signs a phone in without the PIN</small></span><span class="go">Open</span></button>` : ''}
             <button class="li" type="button" data-do="invite"><span class="grow">Invite friends<small>the link, the code and a square to scan</small></span><span class="go">Open</span></button>
             <button class="li" type="button" data-do="code"><span class="grow">Trip code<small>${shownCode()}${st.alias ? '' : '. Pick one that’s easy to remember'}</small></span><span class="go">Change</span></button>
             <button class="li" type="button" data-do="final"><span class="grow">${st.final ? 'Final bill' : 'Finalize trip'}<small>${st.final ? 'the trip is finalized: see the bill, or reopen it' : 'the final bill for everyone, and no new expenses'}</small></span><span class="go">Open</span></button>
@@ -1948,6 +2053,7 @@ function sheetTrip() {
           const a = act.dataset.do;
           if (a === 'invite') sheetInvite();
           else if (a === 'mylink') sheetMyLink();
+          else if (a === 'pin') sheetPin();
           else if (a === 'code') sheetCode();
           else if (a === 'group') sheetGroup(null);
           else if (a === 'final') sheetFinal();
@@ -1963,9 +2069,9 @@ function sheetTrip() {
             try { await store.signOut(); } catch (_) { /* reloading sorts it out either way */ }
             location.reload();                                 // the live connection belonged to the old sign-in
           }
-          else if (a === 'forget' && await confirmSheet({ title: 'Take this trip off this phone?', text: S.v.status.waiting ? 'Some entries from this phone haven’t been sent yet and would be lost. The trip itself stays for everyone else.' : `The trip stays for everyone else. To come back as ${S.me ? nameOf(S.me) : 'yourself'} you need your own link, so copy it first (it’s on this list).`, yes: 'Take it off this phone', danger: true })) {
+          else if (a === 'forget' && await confirmSheet({ title: 'Take this trip off this phone?', text: S.v.status.waiting ? 'Some entries from this phone haven’t been sent yet and would be lost. The trip itself stays for everyone else.' : (me => `The trip stays for everyone else. To come back as ${me ? me.name : 'yourself'} you need ${me && me.pin ? 'your PIN' : 'your own link, so copy it first (it’s on this list)'}.`)(S.me ? S.st.members.get(S.me) : null), yes: 'Take it off this phone', danger: true })) {
             const code = S.code; await closeSheets(sheets.length);
-            leaveTrip(); Trips.drop(code); prefs.del('nonudge.' + code); prefs.del('look.' + code); prefs.del('mylink.' + code); await store.forgetTrip(code);
+            leaveTrip(); Trips.drop(code); for (const k of ['nonudge.', 'look.', 'mylink.', 'nopin.', 'pintry.']) prefs.del(k + code); await store.forgetTrip(code);
             history.replaceState({ v: 'home' }, '', pageUrl()); showHome(); toast('Trip taken off this phone');
           }
         }
@@ -1986,18 +2092,20 @@ function sheetPerson(id) {
           ${accts.map(a => html`<div><span>Google account</span><span>${acctText(a)}</span></div>`)}</div>
         <button class="link" type="button" id="mWhy">Why this number?</button>
         <div class="f"><label for="mName">Name</label><div class="addrow" style="margin-top:0"><input class="in" id="mName" maxlength="40" value="${m.name}" enterkeyhint="done"><button class="btn line" type="button" id="mSave">Save</button></div></div>
-        <div class="f"><div class="list">${id === S.me ? html`<button class="li" type="button" id="mLink"><span class="grow">Your own link<small>your login on any phone</small></span><span class="go">Open</span></button>` : ''}
+        <div class="f"><div class="list">${id === S.me ? html`<button class="li" type="button" id="mPin"><span class="grow">Your PIN<small>${m.pin ? 'gets you back in on any phone' : 'not picked yet'}</small></span><span class="go">${m.pin ? 'Change' : 'Pick'}</span></button>
+          <button class="li" type="button" id="mLink"><span class="grow">Your own link<small>signs a phone in without the PIN</small></span><span class="go">Open</span></button>` : ''}
           ${id !== S.me && !theirs ? html`<button class="li" type="button" id="mInvite"><span class="grow">Send ${m.name} an invite<small>a link that opens the trip with this name picked</small></span><span class="go">Send</span></button>
             <button class="li" type="button" id="mMe"><span class="grow">I’m ${m.name}<small>use this phone as ${m.name}. The log notes the switch.</small></span></button>` : ''}
           ${id !== S.me && theirs && S.me ? html`<button class="li" type="button" id="mReset"><span class="grow">${m.name} can’t get in?<small>make a new login link to send them</small></span><span class="go">Make</span></button>` : ''}
           ${!used && id !== S.me ? html`<button class="li" type="button" id="mDel"><span class="grow red">Remove from the trip<small>possible because ${m.name} has no expenses or payments</small></span></button>` : ''}</div>
-          ${id !== S.me && theirs ? html`<p class="note">${m.name} has joined, so this name is their account. Another phone gets in with ${m.name}’s own link.</p>` : ''}</div>`;
+          ${id !== S.me && theirs ? html`<p class="note">${m.name} has joined, so this name is their account. Another phone gets in with ${m.name}’s ${m.pin ? 'PIN or ' : ''}own link.</p>` : ''}</div>`;
       const save = () => { const n = $('#mName', sh.el).value.trim(); if (n && n !== m.name) { add([{ t: 'member.rename', d: { id, name: n } }]); if (id === S.me) prefs.set('name', n); sh.close(); toast('Name changed'); } else sh.close(); };
       $('#mSave', sh.el).onclick = save;
       $('#mWhy', sh.el).onclick = () => sheetWhy(id);
       $('#mName', sh.el).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
       const me = $('#mMe', sh.el), del = $('#mDel', sh.el), link = $('#mLink', sh.el), invite = $('#mInvite', sh.el), reset = $('#mReset', sh.el);
       if (link) link.onclick = () => sheetMyLink();
+      const pinRow = $('#mPin', sh.el); if (pinRow) pinRow.onclick = () => sheetPin();
       if (invite) invite.onclick = () => sendNamed(id);
       if (reset) reset.onclick = () => letBackIn(id);
       if (me) me.onclick = async () => {
@@ -2015,6 +2123,47 @@ function sheetPerson(id) {
     },
   });
 }
+/* ---------- your PIN ---------- */
+/* Pick or change the PIN. A change always comes with a new key (and so a new link): whatever the old PIN could open
+   stops working, and the person's other phones ask for the new one. `renew` asks for exactly that: a new link. */
+function sheetPin({ renew = false } = {}) {
+  if (!needMe()) return;
+  const m0 = S.st.members.get(S.me); if (!m0) return;
+  const had = !!m0.pin, swap = renew || had || !holdsKey();
+  openSheet({
+    title: renew ? 'New link and PIN' : had ? 'Change your PIN' : 'Pick a PIN',
+    render(sh) {
+      sh.body.innerHTML = html`<p class="lead">${renew ? 'A new link comes with a new PIN. Type the one you want from now on (the one you had is fine).' : had ? 'Type the PIN you want from now on.' : html`Four digits that get you back into this trip as <b>${m0.name}</b> on any phone: tap your name, type the PIN.`}</p>
+        <form id="pf" novalidate><div class="f"><label for="pIn">${swap ? 'New PIN' : 'Your PIN'} <small>4 digits</small></label>${pinInput('pIn')}</div></form>
+        <p class="note">${swap && m0.key ? 'Your other phones are signed out until the new PIN is typed there, and the link you had stops working. ' : ''}Don’t use your bank card’s PIN. If you forget this one, a friend in the trip can let you back in.</p>`;
+      sh.footer(html`<div class="msg" id="pMsg" role="alert"></div><button class="btn big" form="pf" id="pGo">${renew ? 'Make the new link' : 'Save the PIN'}</button>`);
+      const input = $('#pIn', sh.el), msg = $('#pMsg', sh.el), go = $('#pGo', sh.el), label = go.textContent;
+      pinTyping(input, msg);
+      let busy = false;
+      $('#pf', sh.el).onsubmit = async e => {
+        e.preventDefault();
+        if (busy || !S.me) return;
+        const pin = C.cleanPin(input.value), code = S.code, id = S.me;
+        if (!pin) { msg.textContent = input.value ? 'A PIN is 4 digits.' : 'Type 4 digits.'; input.focus(); return; }
+        if (C.weakPin(pin)) { msg.textContent = 'That one is too easy to guess. Pick another.'; input.focus(); input.select(); return; }
+        busy = true; go.disabled = true; go.textContent = 'Saving…'; msg.textContent = '';
+        const key = swap ? C.newKey() : S.key; let box = null;
+        try { box = await C.pinBox(code, id, key, pin); } catch (_) { /* told below */ }
+        busy = false; go.disabled = false; go.textContent = label;
+        const m = S.st && S.st.members.get(id);
+        if (!sh.el.isConnected || S.code !== code || S.me !== id || !m) return;
+        if (!box || (!swap && !holdsKey())) { msg.textContent = 'That didn’t work. Try again.'; return; }
+        if (swap) {
+          const k = keyOf(key);
+          S.key = key; S.claimed = k; Trips.put(code, { key });
+          add([{ t: 'key.set', d: { m: id, k, was: m.key || '' } }, { t: 'claim', d: { m: id, k } }, { t: 'pin.set', d: { m: id, ...box } }]);
+        } else add([{ t: 'pin.set', d: { m: id, ...box } }]);
+        sh.close(); toast(renew ? 'New link made' : had ? 'PIN changed' : 'PIN saved');
+      };
+      input.focus({ preventScroll: true });
+    },
+  });
+}
 /* ---------- your own link: the login ---------- */
 const shareOrCopy = async (o, copied) => {
   if (navigator.share) { try { await navigator.share(o); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
@@ -2022,17 +2171,16 @@ const shareOrCopy = async (o, copied) => {
 };
 function sheetMyLink(fresh = false) {
   if (!S.me || !S.st) return;
-  prefs.set('mylink.' + S.code, 1);
   openSheet({
     title: fresh ? `You’re in, ${nameOf(S.me)}` : 'Your own link',
     render(sh) {
       const draw = () => {
         const m = S.st.members.get(S.me); if (!m) return;
         const has = !!(S.key && keyOf(S.key) === m.key);
-        sh.body.innerHTML = has ? html`<p class="lead">${fresh ? 'This is your own link.' : 'This link is your login.'} Open it on any phone and you’re in as <b>${m.name}</b>. Nobody else can take your name.</p>
+        sh.body.innerHTML = has ? html`<p class="lead">${fresh ? 'This is your own link.' : 'This link is your login.'} Open it on any phone and you’re in as <b>${m.name}</b>${m.pin ? ', without typing your PIN' : ''}. Nobody else can take your name.</p>
             <div class="mylink" id="kUrl">${ownUrl().replace(/^https?:\/\//, '')}</div>
-            <p class="note">Save it somewhere. A phone can forget you (iPhones do when the trip isn’t opened for a week or so), and this link gets you back in. Keep it to yourself: whoever opens it is you.</p>
-            ${fresh ? '' : html`<div class="f"><button class="link" type="button" id="kNew">Make a new link</button><p class="note">For when the old one got around. Your other phones are signed out until they open the new one.</p></div>`}`
+            <p class="note">${m.pin ? 'Handy for a second phone or a laptop.' : 'Save it somewhere. A phone can forget you (iPhones do when the trip isn’t opened for a week or so), and this link gets you back in.'} Keep it to yourself: whoever opens it is you.</p>
+            ${fresh ? '' : html`<div class="f"><button class="link" type="button" id="kNew">Make a new link</button><p class="note">For when the old one got around. It comes with a new PIN, and your other phones are signed out until the PIN is typed there.</p></div>`}`
           : html`<p class="lead">This phone came in through your Google account, so it holds no link to show.</p>
             <p class="note">Making a new one signs your other phones out until they open it.</p>`;
         sh.footer(has ? html`<div class="acts">${navigator.share ? html`<button class="btn" type="button" id="kShare">Save my link</button>` : ''}<button class="btn ${navigator.share ? 'line' : ''}" type="button" id="kCopy">Copy my link</button></div>`
@@ -2043,13 +2191,7 @@ function sheetMyLink(fresh = false) {
         if (e.target.closest('#kCopy')) return copyText(ownUrl(), 'Your link is copied');
         if (e.target.closest('#kShare')) return shareOrCopy({ title: `My link for ${S.st.name}`, text: `My own link for “${S.st.name}” on Split. It signs me in:`, url: ownUrl() }, 'Your link is copied');
         if (!e.target.closest('#kNew')) return;
-        if (!(await confirmSheet({ title: 'Make a new link?', text: 'The link you have now stops working, and your other phones are signed out until they open the new one.', yes: 'Make a new link' }))) return;
-        const m = S.st.members.get(S.me); if (!m || !S.me) return;
-        const key = C.newKey(), k = keyOf(key);
-        S.key = key; S.claimed = k; Trips.put(S.code, { key });
-        fresh = false;
-        add([{ t: 'key.set', d: { m: S.me, k, was: m.key || '' } }, { t: 'claim', d: { m: S.me, k } }]);
-        toast('New link made');
+        fresh = false; sheetPin({ renew: true });                  // a new link and the PIN that goes with it, in one step
       });
     },
   });
@@ -2084,7 +2226,7 @@ function sheetInvite(fresh = false) {
     render(sh) {
       const waiting = activeMembers().filter(m => !C.nameTaken(S.st, m.id));
       sh.body.innerHTML = html`<p class="lead">${S.google ? (st.signin === 'google' ? 'Send friends the link. They open it, sign in with Google, pick their name, and they’re in.' : 'Send friends the link. They open it, pick their name, and they’re in. Signing in with Google is one tap, so you know it’s really them.')
-        : 'Send friends the link. They open it and pick their name. From then on that name is theirs, with a login link of their own.'}</p>
+        : 'Send friends the link. They open it, pick their name and a PIN. From then on that name is theirs.'}</p>
         <div class="ticket"><div class="tname">${st.name}</div><div class="tbody"><div class="qr">${qrSvg(url)}</div><div class="tcode"><span>Trip code</span><b class="${shownCode().length > 12 ? 'long' : ''}" style="--n:${shownCode().length}">${shownCode()}</b></div></div>
           <p class="thow">Scan the square with a phone camera, or type the code at <b>${(location.host + location.pathname).replace(/index\.html$/, '').replace(/\/$/, '')}</b></p></div>
         ${waiting.length ? html`<div class="f"><div class="lab">Or invite by name <small>the link opens with their name picked</small></div><div class="pick" id="iNames">${waiting.map(m => html`<button class="chip" type="button" data-as="${m.id}"><span>${m.name}</span></button>`)}</div></div>` : ''}`;

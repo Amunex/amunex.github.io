@@ -1,8 +1,8 @@
 /* Split: lets the app open with no signal. It only looks after this folder (/split/), nothing else on the site.
    The page and its files are fetched fresh whenever there's a connection; the saved copies are for when there isn't. */
-const CACHE = 'split-v5';
+const CACHE = 'split-v6';
 const HOME = new URL('./', self.location).href;
-const SHELL = ['./', 'style.css?v=5', 'app.js?v=5', 'core.js?v=5', 'store.js?v=5', 'rates.js?v=5', 'lib/qr.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png',
+const SHELL = ['./', 'style.css?v=6', 'app.js?v=6', 'core.js?v=6', 'store.js?v=6', 'rates.js?v=6', 'lib/qr.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png',
   'fonts/recursive-sans-casual-latin.woff2', 'fonts/recursive-mono-casual-latin.woff2'];
 /* The Firebase library, same version as FB_VERSION in store.js. Saved up front so the app opens offline after one visit. */
 const LIBRARY = ['app', 'auth', 'database'].map(n => `https://www.gstatic.com/firebasejs/12.19.0/firebase-${n}.js`);

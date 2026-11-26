@@ -160,9 +160,13 @@ a{color:inherit}
 .chip[aria-pressed="true"],.chip[aria-checked="true"]{background:var(--ink);color:#fff}
 .chip.dash{box-shadow:none;border:2px dashed var(--ink);padding:0 12px}
 .chip:disabled,.chip.off{opacity:.45}
-#jAsk{margin-top:12px}
+#jAsk{margin-top:12px;max-width:100%;white-space:normal;text-align:center;line-height:1.25;padding:10px 20px;border-radius:26px}
+#jGo{white-space:normal;line-height:1.2;padding:8px 20px}
 .in.codein{font:700 22px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .in.codein::placeholder{font-weight:500;letter-spacing:.06em;opacity:.45}
+.in.pinin{width:7.4em;max-width:100%;text-align:center;font:700 26px/1.2 var(--mono);letter-spacing:.4em;padding-left:calc(14px + .4em)}
+.in.pinin.hid{-webkit-text-security:disc;text-security:disc}
+.pick .chip.mine .tk{opacity:.62}
 .mylink{margin-top:14px;padding:12px 14px;border:2px dashed var(--ink);font:600 13px/1.45 var(--mono);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .ver{display:inline-block;width:13px;height:10px;margin-left:6px;flex:none}
 .lg{display:grid;grid-template-columns:3.4em 1fr;gap:0 8px;padding:10px 0;border-top:1px dotted var(--rule);font-size:14px;line-height:1.4;width:100%;text-align:left}
