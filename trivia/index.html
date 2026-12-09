@@ -2054,6 +2054,27 @@ const ES_RX = [
   [/^(\d+) of (\d+) screens ready\. Wait a moment before you read it out\.$/, '$1 de $2 pantallas listas. Espera un momento antes de leerla.']
 ];
 ES_RX.push([/^Move to (.+)$/, 'Mover a $1'], [/^Team (\d+)$/, 'Equipo $1']);
+Object.assign(ES, {
+  '\u{1F3B5} Hum it': '\u{1F3B5} Tarar\u00e9alo', '\u{1F6AB} Taboo': '\u{1F6AB} Tab\u00fa', '\u{1F3AF} Challenge': '\u{1F3AF} Reto',
+  'one person sees a song on their phone and hums it, no words. Points work like Act it out.': 'una persona ve una canci\u00f3n en su tel\u00e9fono y la tararea, sin palabras. Los puntos funcionan como en M\u00edmica.',
+  'one person describes the answer without saying it or the banned words you list with it. Points work like Act it out.': 'una persona describe la respuesta sin decirla ni usar las palabras prohibidas que anotes con ella. Los puntos funcionan como en M\u00edmica.',
+  'the player who picked it has to do it, like naming 3 Pok\u00e9mon in 5 seconds. Made it: they win the points. Missed: they lose them.': 'quien la eligi\u00f3 tiene que hacerlo, como nombrar 3 Pok\u00e9mon en 5 segundos. Si lo logra gana los puntos; si no, los pierde.',
+  'Challenge': 'Reto', 'The song': 'La canci\u00f3n', 'The word and the banned words': 'La palabra y las prohibidas',
+  'Everyone sees this. Say what kind of song it is, like \u201cHum it: a movie theme\u201d.': 'Todos ven esto. Di qu\u00e9 tipo de canci\u00f3n es, como \u201cTarar\u00e9alo: tema de pel\u00edcula\u201d.',
+  'Everyone sees this. Say what kind of thing it is, like \u201cTaboo: a food\u201d.': 'Todos ven esto. Di qu\u00e9 tipo de cosa es, como \u201cTab\u00fa: una comida\u201d.',
+  'Everyone sees this, like \u201cName 3 Pok\u00e9mon in 5 seconds\u201d.': 'Todos ven esto, como \u201cNombra 3 Pok\u00e9mon en 5 segundos\u201d.',
+  'Only the person humming sees this on their phone. Everyone sees it at the end.': 'Solo quien tararea ve esto en su tel\u00e9fono. Todos lo ven al final.',
+  'The word, then the banned words, like \u201cPizza (don\u2019t say: cheese, Italy, slice)\u201d. Only the person describing sees it.': 'La palabra y despu\u00e9s las prohibidas, como \u201cPizza (no digas: queso, Italia, trozo)\u201d. Solo quien describe la ve.',
+  'Optional. Only you see this, like what counts. Everyone sees it at the end.': 'Opcional. Solo t\u00fa ves esto, como qu\u00e9 cuenta. Todos lo ven al final.',
+  'Made it': 'Lo logr\u00f3', 'Didn\u2019t make it': 'No lo logr\u00f3', 'Used words': 'Us\u00f3 palabras', 'Said a banned word': 'Dijo una prohibida',
+  'Choose who hums, just above.': 'Elige qui\u00e9n tararea, justo arriba.', 'Choose who describes it, just above.': 'Elige qui\u00e9n describe, justo arriba.', 'Choose who does the challenge, just above.': 'Elige qui\u00e9n hace el reto, justo arriba.',
+  'The player who picked it does the challenge. You decide if they made it.': 'Quien la eligi\u00f3 hace el reto. T\u00fa decides si lo logr\u00f3.',
+  'Humming only: no words or lyrics.': 'Solo tararear: sin palabras ni letra.', 'Describe it with words, without saying it or any banned word.': 'Que la describa con palabras, sin decirla ni usar ninguna prohibida.',
+  'has to draw it: they picked this tile': 'tiene que dibujarla: eligi\u00f3 esta casilla', 'has to do the challenge: they picked this tile': 'tiene que hacer el reto: eligi\u00f3 esta casilla',
+  'Challenge:': 'Reto:', 'choose who does it': 'elige qui\u00e9n lo hace', 'sees the song on their phone and hums it': 've la canci\u00f3n en su tel\u00e9fono y la tararea', 'Hum it:': 'Tarar\u00e9alo:', 'choose who hums': 'elige qui\u00e9n tararea',
+  'sees the word on their phone and describes it': 've la palabra en su tel\u00e9fono y la describe', 'Taboo:': 'Tab\u00fa:', 'choose who describes it': 'elige qui\u00e9n describe',
+  'They haven\u2019t joined on their own screen, so they can\u2019t draw. Choose someone who has.': 'No se uni\u00f3 desde su propia pantalla, as\u00ed que no puede dibujar. Elige a alguien que s\u00ed.',
+  'They open by themselves as the sound starts playing.': 'Se activan solos cuando empieza a sonar.' });
 Object.assign(ES, { 'Silhouette': 'Silueta', 'Show it as a black shape until you reveal the answer. Best with a picture that has a see-through background.': 'Se ve como una figura negra hasta que reveles la respuesta. Funciona mejor con una imagen de fondo transparente.' });
 ES_RX.push([/^everyone but one person sees the character on their phone\. That person gets one hint and (\d+) yes-or-no questions to guess it\.$/, 'todos menos una persona ven el personaje en su tel\u00e9fono. Esa persona tiene una pista y $1 preguntas de s\u00ed o no para adivinarlo.']);
 /* Translates the interface on the fly when LANG is Spanish, and puts the English back when it isn't.
@@ -2712,11 +2733,12 @@ document.addEventListener('click', e => {
 /* ---------- game model ---------- */
 const emptyCell = () => ({ q: '', a: '', qm: [], am: [], dd: false, jester: false, mime: false, mg: null, pts: null, played: false });
 /* mini-games: mime is Act it out (it was Charades); mg is one of the newer ones */
-const MG_TYPES = ['sim', 'draw', 'who'];
-const MG_ALIAS = { sim: 'sim', similarities: 'sim', similitudes: 'sim', categories: 'sim', draw: 'draw', drawit: 'draw', dibujo: 'draw', dibujalo: 'draw', pictionary: 'draw', who: 'who', whoami: 'who', character: 'who', whatcharacteramI: 'who', personaje: 'who' };
-const MG_ICON = { act: '\u{1F3AD}', sim: '\u{1F501}', draw: '\u270F\uFE0F', who: '\u2753' };
+const MG_TYPES = ['sim', 'draw', 'who', 'hum', 'taboo', 'dare'];
+const MG_LOCKED = ['draw', 'dare'];   /* the player who picked the tile has to do it */
+const MG_ALIAS = { sim: 'sim', similarities: 'sim', similitudes: 'sim', categories: 'sim', draw: 'draw', drawit: 'draw', dibujo: 'draw', dibujalo: 'draw', pictionary: 'draw', who: 'who', whoami: 'who', character: 'who', whatcharacteramI: 'who', personaje: 'who', hum: 'hum', humit: 'hum', tararealo: 'hum', tararear: 'hum', taboo: 'taboo', tabu: 'taboo', forbidden: 'taboo', forbiddenwords: 'taboo', palabrasprohibidas: 'taboo', dare: 'dare', challenge: 'dare', reto: 'dare' };
+const MG_ICON = { act: '\u{1F3AD}', sim: '\u{1F501}', draw: '\u270F\uFE0F', who: '\u2753', hum: '\u{1F3B5}', taboo: '\u{1F6AB}', dare: '\u{1F3AF}' };
 const mgKind = o => (!o ? '' : o.mime ? 'act' : o.mg || '');
-const mgTitle = k => ({ act: T('Act it out', 'M\u00edmica'), sim: T('Similarities', 'Similitudes'), draw: T('Draw it', 'Dib\u00fajalo'), who: T('What character am I?', '\u00bfQu\u00e9 personaje soy?') }[k] || '');
+const mgTitle = k => ({ act: T('Act it out', 'M\u00edmica'), sim: T('Similarities', 'Similitudes'), draw: T('Draw it', 'Dib\u00fajalo'), who: T('What character am I?', '\u00bfQu\u00e9 personaje soy?'), hum: T('Hum it', 'Tarar\u00e9alo'), taboo: T('Taboo', 'Tab\u00fa'), dare: T('Challenge', 'Reto') }[k] || '');
 const WHO_QUESTIONS = 15;
 const freshLive = () => ({ phase: 'intro', players: [], open: null, seq: 0, history: [], picker: null, chat: [], mode: 'online', teams: false });
 const defaultSettings = () => ({ theme: null, texture: null, fx: null, privColor: null, typeOn: false, speak: false, autoBuzz: true, showPing: true, pingCheck: true, pingPlayers: false, keys: true, earlyPen: false, earlyAmt: 50, prefix: '', sfx: true, showScores: true, buzzers: true, autoAdd: true, autoplay: true, pickOnScreen: true, chat: true, es: false, v: 2 });
@@ -3593,6 +3615,9 @@ function createScreen(container, opts = {}) {
     const mime = !mk ? '' : mk === 'sim' ? `${MG_ICON.sim} ${o.turnName ? T(`${o.turnName}\u2019s turn`, `Turno de ${o.turnName}`) : T('Take turns', 'Por turnos')}`
       : mk === 'who' ? `${MG_ICON.who} ${o.actor ? `${o.actor} ${T('is guessing', 'adivina')}` : T('Who is guessing?', '\u00bfQui\u00e9n adivina?')}`
       : mk === 'draw' ? `${MG_ICON.draw} ${o.actor ? `${o.actor} ${T('draws', 'dibuja')}` : T('Draw it: who draws?', 'Dib\u00fajalo: \u00bfqui\u00e9n dibuja?')}`
+      : mk === 'hum' ? `${MG_ICON.hum} ${o.actor ? `${o.actor} ${T('hums', 'tararea')}` : T('Hum it: who hums?', 'Tarar\u00e9alo: \u00bfqui\u00e9n tararea?')}`
+      : mk === 'taboo' ? `${MG_ICON.taboo} ${o.actor ? `${o.actor} ${T('describes it', 'la describe')}` : T('Taboo: who describes it?', 'Tab\u00fa: \u00bfqui\u00e9n describe?')}`
+      : mk === 'dare' ? `${MG_ICON.dare} ${o.actor ? T(`${o.actor}\u2019s challenge`, `Reto de ${o.actor}`) : T('Challenge: who does it?', 'Reto: \u00bfqui\u00e9n lo hace?')}`
       : `${MG_ICON.act} ${o.actor ? `${o.actor} ${T('acts it out', 'hace la m\u00edmica')}` : T('Act it out: who acts?', 'M\u00edmica: \u00bfqui\u00e9n act\u00faa?')}`;
     const k = (first ? 'p:' + first.pid + ':' + (first.who || '') : hold ? 'hold' : open ? 'open' : mime ? 'm:' + mime : '') + LANG;
     if (keys.buzz !== k) {
@@ -4320,6 +4345,9 @@ function openCellEditor(c, r) {
       <label class="chk"><input type="checkbox" data-f="sim"${cell.mg === 'sim' ? ' checked' : ''}><span>${MG_ICON.sim} Similarities<em>a subject, like car brands. Everyone takes turns naming one. Whoever repeats one, gets it wrong or runs out of time loses the points.</em></span></label>
       <label class="chk"><input type="checkbox" data-f="draw"${cell.mg === 'draw' ? ' checked' : ''}><span>${MG_ICON.draw} Draw it<em>one person draws the answer on their phone and everyone watches it live on the screen. They shout or type their guesses: a typed right answer scores by itself. Points work like Act it out.</em></span></label>
       <label class="chk"><input type="checkbox" data-f="who"${cell.mg === 'who' ? ' checked' : ''}><span>${MG_ICON.who} What character am I?<em>everyone but one person sees the character on their phone. That person gets one hint and ${WHO_QUESTIONS} yes-or-no questions to guess it.</em></span></label>
+      <label class="chk"><input type="checkbox" data-f="hum"${cell.mg === 'hum' ? ' checked' : ''}><span>${MG_ICON.hum} Hum it<em>one person sees a song on their phone and hums it, no words. Points work like Act it out.</em></span></label>
+      <label class="chk"><input type="checkbox" data-f="taboo"${cell.mg === 'taboo' ? ' checked' : ''}><span>${MG_ICON.taboo} Taboo<em>one person describes the answer without saying it or the banned words you list with it. Points work like Act it out.</em></span></label>
+      <label class="chk"><input type="checkbox" data-f="dare"${cell.mg === 'dare' ? ' checked' : ''}><span>${MG_ICON.dare} Challenge<em>the player who picked it has to do it, like naming 3 Pok\u00e9mon in 5 seconds. Made it: they win the points. Missed: they lose them.</em></span></label>
       <label class="pts-over">Points for this clue<input class="txt" type="number" step="100" data-f="pts" placeholder="${esc(G.rows[r])}" value="${cell.pts === null ? '' : esc(cell.pts)}"></label>
     </div>
     <div class="tipbox">
@@ -4439,12 +4467,12 @@ function openCellEditor(c, r) {
   };
   function setHints() {
     const j = !!cell.jester, mi = !!cell.mime, g = cell.mg;
-    $('.side[data-side="q"] h4', bg).textContent = j ? 'Mini-game' : g === 'sim' ? 'Subject' : g === 'who' ? 'Hint' : 'Clue';
+    $('.side[data-side="q"] h4', bg).textContent = j ? 'Mini-game' : g === 'sim' ? 'Subject' : g === 'who' ? 'Hint' : g === 'dare' ? 'Challenge' : 'Clue';
     $('.side[data-side="q"] .hint', bg).textContent = j ? 'Describe the mini-game. Everyone sees it right after the Jester animation.' : mi ? 'Everyone sees this. Say what kind of thing it is, like \u201cM\u00edmica: pel\u00edcula\u201d.'
-      : g === 'sim' ? 'Everyone sees this, like \u201cCar brands\u201d. They take turns naming one each.' : g === 'draw' ? 'Everyone sees this. Say what kind of thing it is, like \u201cDraw it: an animal\u201d.' : g === 'who' ? 'The one hint everyone sees, the guesser too, like \u201cI wear a red cap\u201d.' : 'Everyone sees this when the tile opens.';
-    $('.side[data-side="a"] h4', bg).textContent = j ? 'Notes' : mi ? 'What they act out' : g === 'sim' ? 'Examples' : g === 'draw' ? 'What they draw' : g === 'who' ? 'The character' : 'Answer';
+      : g === 'sim' ? 'Everyone sees this, like \u201cCar brands\u201d. They take turns naming one each.' : g === 'draw' ? 'Everyone sees this. Say what kind of thing it is, like \u201cDraw it: an animal\u201d.' : g === 'hum' ? 'Everyone sees this. Say what kind of song it is, like \u201cHum it: a movie theme\u201d.' : g === 'taboo' ? 'Everyone sees this. Say what kind of thing it is, like \u201cTaboo: a food\u201d.' : g === 'dare' ? 'Everyone sees this, like \u201cName 3 Pok\u00e9mon in 5 seconds\u201d.' : g === 'who' ? 'The one hint everyone sees, the guesser too, like \u201cI wear a red cap\u201d.' : 'Everyone sees this when the tile opens.';
+    $('.side[data-side="a"] h4', bg).textContent = j ? 'Notes' : mi ? 'What they act out' : g === 'sim' ? 'Examples' : g === 'draw' ? 'What they draw' : g === 'hum' ? 'The song' : g === 'taboo' ? 'The word and the banned words' : g === 'dare' ? 'Notes' : g === 'who' ? 'The character' : 'Answer';
     $('.side[data-side="a"] .hint', bg).textContent = j ? 'Only you see this, like how to pick the winner. Optional.' : mi ? 'Only the actor sees this on their phone. Everyone sees it when you reveal.'
-      : g === 'sim' ? 'Optional. Only you see these, like Toyota, Ford, Honda. Everyone sees them at the end.' : g === 'draw' ? 'Only the person drawing sees this on their phone. Everyone sees it at the end.' : g === 'who' ? 'Everyone sees this on their phone except the guesser. Add a picture here too if you like.' : 'Only you see this until you reveal it.';
+      : g === 'sim' ? 'Optional. Only you see these, like Toyota, Ford, Honda. Everyone sees them at the end.' : g === 'draw' ? 'Only the person drawing sees this on their phone. Everyone sees it at the end.' : g === 'hum' ? 'Only the person humming sees this on their phone. Everyone sees it at the end.' : g === 'taboo' ? 'The word, then the banned words, like \u201cPizza (don\u2019t say: cheese, Italy, slice)\u201d. Only the person describing sees it.' : g === 'dare' ? 'Optional. Only you see this, like what counts. Everyone sees it at the end.' : g === 'who' ? 'Everyone sees this on their phone except the guesser. Add a picture here too if you like.' : 'Only you see this until you reveal it.';
     $('[data-f="q"]', bg).placeholder = j ? 'Everyone has 20 seconds to type as many Pok\u00e9mon as they can in the chat. Most correct names wins.' : 'This Pok\u00e9mon is No. 025 in the National Pok\u00e9dex.';
   }
   setHints();
@@ -4674,9 +4702,13 @@ function hostOpenTile(c, r) {
   if (cell.played && !confirm('This clue was already played. Open it again?')) return;
   L.phase = 'board';
   L.seq = (+L.seq || 0) + 1;
-  L.open = { c, r, key: `${c}-${r}-${L.seq}`, phase: cell.dd ? 'dd' : cell.jester ? 'jester' : 'clue', revealed: false, quiet: false, dd: !!cell.dd, jester: !!cell.jester, mime: !!cell.mime, mg: cell.mg || null, actor: (cell.mime || cell.mg === 'draw' || cell.mg === 'who') && !L.teams ? (L.picker || null) : null, actorPid: null, wager: null,
+  L.open = { c, r, key: `${c}-${r}-${L.seq}`, phase: cell.dd ? 'dd' : cell.jester ? 'jester' : 'clue', revealed: false, quiet: false, dd: !!cell.dd, jester: !!cell.jester, mime: !!cell.mime, mg: cell.mg || null, actor: (cell.mime || (cell.mg && cell.mg !== 'sim')) && !L.teams ? (L.picker || null) : null, actorPid: null, wager: null,
     qLeft: cell.mg === 'who' ? WHO_QUESTIONS : null, turn: cell.mg === 'sim' ? (L.picker || (L.players[0] && L.players[0].id) || null) : null, simGo: false };
   if (cell.mg === 'draw') RT.ink = { key: L.open.key, ops: [] };
+  if (L.teams && MG_LOCKED.includes(cell.mg) && L.picker) {   /* with teams, the app picks who in the picking team has to do it */
+    const t = L.players.find(p => p.id === L.picker), ms = t && t.members ? t.members.filter(m => m.pid) : [];
+    if (ms.length) { L.open.actor = t.id; L.open.actorPid = ms[Math.floor(Math.random() * ms.length)].pid; }
+  }
   cell.played = true;
   RT.timer = null; resetBuzz(false);
   RT.sel = { c, r }; RT.lastValue = cellValue(G, c, r);
@@ -4705,7 +4737,7 @@ function actWord(s) {
 const perfEntry = o => (o.actorPid ? G.live.players[playerByPid(o.actorPid)] : G.live.players.find(x => x.id === o.actor)) || null;   /* who acts, draws or guesses */
 const perfName = o => (o.actorPid ? memberName(o.actorPid) : (perfEntry(o) || {}).name) || null;
 function secretSend(onlyPid) {
-  const o = G && G.live.open; if (!o || o.revealed || !(o.mime || o.mg) || o.mg === 'sim') return;
+  const o = G && G.live.open; if (!o || o.revealed || !(o.mime || o.mg) || o.mg === 'sim' || o.mg === 'dare') return;
   const cell = G.cats[o.c].cells[o.r], p = perfEntry(o), perf = o.actorPid || (p && p.pid) || null;
   if (!o.actor && !o.actorPid) return;
   if (o.mg === 'who') {   /* everyone but the guesser (teammates too) gets the character */
@@ -4714,7 +4746,7 @@ function secretSend(onlyPid) {
     [...new Set(allRecs().filter(r => r.pid).map(r => r.pid))].forEach(pid => { if (pid !== perf && (!onlyPid || onlyPid === pid)) sendToPid(pid, msg); });
     return;
   }
-  if (perf && (!onlyPid || onlyPid === perf)) sendToPid(perf, { t: 'secret', kind: o.mg === 'draw' ? 'draw' : 'act', key: o.key, text: actWord(cell.a), hint: cell.q, ops: o.mg === 'draw' && RT.ink && RT.ink.key === o.key ? RT.ink.ops : undefined });
+  if (perf && (!onlyPid || onlyPid === perf)) sendToPid(perf, { t: 'secret', kind: ['draw', 'hum', 'taboo'].includes(o.mg) ? o.mg : 'act', key: o.key, text: actWord(cell.a), hint: cell.q, ops: o.mg === 'draw' && RT.ink && RT.ink.key === o.key ? RT.ink.ops : undefined });
 }
 function mimeSend() { secretSend(); }
 function hostMimeActor(id, pid) {
@@ -4748,10 +4780,10 @@ function hostMg(a, d) {
     mgDone(HT(`${g.name} guessed it: ${an} and ${g.name} get ${half} each`, `${g.name} adivin\u00f3: ${an} y ${g.name} ganan ${half} cada uno`));
   } else if (a === 'nobody' || a === 'rule') {
     if (!actor) return; mgPts(actor, -v, 'wrong');
-    mgDone(a === 'rule' ? HT(`${an} broke the rule and loses ${v}`, `${an} rompi\u00f3 la regla y pierde ${v}`) : o.mg === 'who' ? HT(`${an} didn\u2019t guess it and loses ${v}`, `${an} no adivin\u00f3 y pierde ${v}`) : HT(`Nobody guessed it: ${an} loses ${v}`, `Nadie adivin\u00f3: ${an} pierde ${v}`));
+    mgDone(a === 'rule' ? HT(`${an} broke the rule and loses ${v}`, `${an} rompi\u00f3 la regla y pierde ${v}`) : o.mg === 'dare' ? HT(`${an} didn\u2019t make it and loses ${v}`, `${an} no lo logr\u00f3 y pierde ${v}`) : o.mg === 'who' ? HT(`${an} didn\u2019t guess it and loses ${v}`, `${an} no adivin\u00f3 y pierde ${v}`) : HT(`Nobody guessed it: ${an} loses ${v}`, `Nadie adivin\u00f3: ${an} pierde ${v}`));
   } else if (a === 'win') {
     if (!actor) return; mgPts(actor, v, 'correct'); L.picker = actor.id;
-    mgDone(HT(`${an} guessed who they were (+${v})`, `${an} adivin\u00f3 qui\u00e9n era (+${v})`));
+    mgDone(o.mg === 'dare' ? HT(`${an} made it (+${v})`, `${an} lo logr\u00f3 (+${v})`) : HT(`${an} guessed who they were (+${v})`, `${an} adivin\u00f3 qui\u00e9n era (+${v})`));
   } else if (a === 'ask') { o.qLeft = Math.max(0, (o.qLeft ?? WHO_QUESTIONS) - 1); if (!o.qLeft) RT.outbox.push({ t: 'fx', sound: 'timeup', toast: HT('No questions left', 'No quedan preguntas'), tone: 'bad' }); commit(); }
   else if (a === 'unask') { o.qLeft = Math.min(WHO_QUESTIONS, (o.qLeft ?? WHO_QUESTIONS) + 1); commit(); }
   else if (a === 'start' || a === 'next') {   /* Similarities: whose turn it is, with 5 seconds each */
@@ -5440,15 +5472,15 @@ function cluePinMain(o) {
     } else if (b.armed) {
       h += `<div class="bigbuzz is-open" role="status"><span class="bb-row">${icon('bolt', 34)}<span>Buzzers are open</span></span><small>Waiting for someone to buzz…</small></div>`;
     } else {
-      const rv = o.rv, left = rv && !b.openedAt ? rv.end - Date.now() : 0, hold = !!o.rvHold && !b.openedAt && !o.noAuto, auto = (left > 120 || hold) && S.autoBuzz && !o.noAuto && !o.mime && !o.mg;
+      const rv = o.auto || o.rv, left = rv && !b.openedAt ? rv.end - Date.now() : 0, hold = !!o.rvHold && !b.openedAt && !o.noAuto, auto = !!o.auto && (left > 120 || hold) && S.autoBuzz && !o.noAuto && !o.mime && !o.mg;
       h += `<button class="bigbuzz" data-act="buzz">${left > 120 ? `<i class="bb-fill" style="--from:${Math.max(0, Math.min(1, 1 - left / Math.max(1, rv.total || left))).toFixed(3)};animation-duration:${Math.round(left)}ms"></i>` : ''}${icon('bolt', 34)}<span>${b.openedAt ? 'Open buzzers again' : auto ? 'Open buzzers now' : 'Open buzzers'}</span><span class="kbd">B</span></button>
-        <p class="pin-hint">${b.openedAt ? 'Buzzers are locked.' : hold ? 'Holding the buzzers until every screen has the picture or sound. Press to open them anyway.' : auto ? 'They open by themselves as soon as the clue is out.' : left > 120 ? 'The clue is still coming out on every screen.' : 'Read the clue first. Nobody can buzz until you press this.'}</p>`;
+        <p class="pin-hint">${b.openedAt ? 'Buzzers are locked.' : hold ? 'Holding the buzzers until every screen has the picture or sound. Press to open them anyway.' : auto ? (o.auto.tune ? 'They open by themselves as the sound starts playing.' : 'They open by themselves as soon as the clue is out.') : left > 120 ? 'The clue is still coming out on every screen.' : 'Read the clue first. Nobody can buzz until you press this.'}</p>`;
     }
     const wrong = Array.from(b.out).filter(pid => !b.early.some(e => e.pid === pid)).map(pid => (G.live.players[playerByPid(pid)] || {}).name).filter(Boolean);
     if (b.early.length) h += `<p class="hp-note">Too early, locked out: ${b.early.map(e => esc(e.name)).join(', ')}</p>`;
     if (wrong.length) h += `<p class="hp-muted small">Already answered: ${wrong.map(esc).join(', ')}</p>`;
   }
-  const autoOn = S.buzzers && !o.dd && !b.openedAt && o.rv && (o.rv.end - Date.now() > 120 || o.rvHold) && S.autoBuzz && !o.noAuto && !o.mime && !o.mg;
+  const autoOn = S.buzzers && !o.dd && !b.openedAt && o.auto && (o.auto.end - Date.now() > 120 || o.rvHold) && S.autoBuzz && !o.noAuto && !o.mime && !o.mg;
   h += `<div class="pin-sub">${S.buzzers && !o.dd && !o.mime && !o.mg && b.armed && !b.order.length ? '<button class="btn sm" data-act="buzz">Lock buzzers <span class="kbd">B</span></button>' : ''}<button class="btn sm reveal" data-act="reveal">${b.order.length || o.dd || o.mime || o.mg ? 'Reveal answer' : 'Nobody got it: reveal'} <span class="kbd">Space</span></button><button class="btn sm ghost" data-act="close">Back to the board</button>${autoOn ? '<button class="btn sm ghost" data-act="noAuto">Don’t open them by themselves this time</button>' : ''}</div>`;
   return h;
 }
@@ -5464,7 +5496,12 @@ function mgPin(o) {
       ${ps.length > 1 ? `<div class="mg-others"><span>Someone else lost:</span>${ps.filter(p => p !== cur).map(p => `<button class="btn sm" data-act="mg" data-a="lose" data-i="${ps.indexOf(p)}" data-notr>${esc(p.name)}</button>`).join('')}</div>` : ''}
       <p class="pin-hint">Everyone takes turns naming one thing that fits. Whoever repeats one, gets it wrong or runs out of time loses the points.</p></div>`;
   }
-  if (!actor) return `<p class="pin-hint">${k === 'who' ? 'Choose who guesses, just above.' : k === 'draw' ? 'Choose who draws, just above.' : 'Choose who acts it out, just above.'}</p>`;
+  if (!actor) return `<p class="pin-hint">${k === 'who' ? 'Choose who guesses, just above.' : k === 'draw' ? 'Choose who draws, just above.' : k === 'hum' ? 'Choose who hums, just above.' : k === 'taboo' ? 'Choose who describes it, just above.' : k === 'dare' ? 'Choose who does the challenge, just above.' : 'Choose who acts it out, just above.'}</p>`;
+  if (k === 'dare') {
+    return `<div class="mg-box"><div class="pj-btns mgb"><button class="btn ok jk" data-act="mg" data-a="win"><span class="pj-l">Made it</span><b class="pj-v" data-notr>+${esc(pre + fmtNum(v))}</b></button><button class="btn bad jk" data-act="mg" data-a="nobody"><span class="pj-l">Didn\u2019t make it</span>${lose}</button></div>
+      <div class="pin-sub"><button class="btn sm" data-act="timer" data-s="5">${icon('timer', 16)}5s</button><button class="btn sm" data-act="timer" data-s="10">${icon('timer', 16)}10s</button><button class="btn sm" data-act="timer" data-s="30">${icon('timer', 16)}30s</button><button class="btn sm" data-act="timer" data-s="60">${icon('timer', 16)}60s</button></div>
+      <p class="pin-hint">The player who picked it does the challenge. You decide if they made it.</p></div>`;
+  }
   if (k === 'who') {
     const q = o.qLeft ?? WHO_QUESTIONS;
     return `<div class="mg-box"><div class="mg-q"><button class="btn sm" data-act="mg" data-a="unask" title="Give a question back">+1</button><div class="mq-n"><b data-notr>${q}</b><span>questions left</span></div><button class="btn primary" data-act="mg" data-a="ask"${q ? '' : ' disabled'}>Question asked</button></div>
@@ -5474,9 +5511,9 @@ function mgPin(o) {
   const others = L.players.filter(p => L.teams || p !== actor);   /* with teams, a teammate can guess too */
   return `<div class="mg-box"><div class="mg-h"><span>Who guessed it?</span><small><span>They and</span> <b data-notr>${esc(perfName(o) || actor.name)}</b> <span>each get</span> <b data-notr>${esc(pre + fmtNum(half))}</b></small></div>
     <div class="mg-others big">${others.map(p => `<button class="btn ok" data-act="mg" data-a="split" data-i="${L.players.indexOf(p)}" data-notr>${esc(p.name)}</button>`).join('') || '<span class="hp-muted small">Add players first</span>'}</div>
-    <div class="pj-btns mgb"><button class="btn bad jk" data-act="mg" data-a="nobody"><span class="pj-l">Nobody guessed</span>${lose}</button><button class="btn bad jk" data-act="mg" data-a="rule"><span class="pj-l">${k === 'draw' ? 'Wrote letters' : 'Talked'}</span>${lose}</button></div>
+    <div class="pj-btns mgb"><button class="btn bad jk" data-act="mg" data-a="nobody"><span class="pj-l">Nobody guessed</span>${lose}</button><button class="btn bad jk" data-act="mg" data-a="rule"><span class="pj-l">${k === 'draw' ? 'Wrote letters' : k === 'hum' ? 'Used words' : k === 'taboo' ? 'Said a banned word' : 'Talked'}</span>${lose}</button></div>
     <div class="pin-sub"><button class="btn sm" data-act="timer" data-s="60">${icon('timer', 16)}60s</button>${k === 'draw' ? '<button class="btn sm ghost" data-act="mg" data-a="inkClear">Clear the drawing</button>' : ''}</div>
-    <p class="pin-hint">${k === 'draw' ? 'No letters or numbers in the drawing. Players can also type guesses: the first right one scores by itself.' : 'No words or sounds.'}</p></div>`;
+    <p class="pin-hint">${k === 'draw' ? 'No letters or numbers in the drawing. Players can also type guesses: the first right one scores by itself.' : k === 'hum' ? 'Humming only: no words or lyrics.' : k === 'taboo' ? 'Describe it with words, without saying it or any banned word.' : 'No words or sounds.'}</p></div>`;
 }
 function fjPin() {
   const L = G.live, f = L.fj, F = G.final || {}, all = L.players;
@@ -5561,12 +5598,20 @@ function clueTools(o) {
   const S = G.settings, cell = G.cats[o.c].cells[o.r], L = G.live;
   let h = '';
   const pk = mgKind(o);
-  if ((pk === 'act' || pk === 'draw' || pk === 'who') && !o.revealed) {
+  if (pk && pk !== 'sim' && !o.revealed) {
     const actor = o.actorPid ? { name: memberName(o.actorPid) || '?', pid: o.actorPid } : L.players.find(x => x.id === o.actor);
+    /* Draw it and Challenge: the player who picked it has to do it. The host only chooses when nobody picked it, or the picker can't draw without a phone */
+    const locked = !!actor && MG_LOCKED.includes(pk) && (pk === 'dare' || !!actor.pid);
     const picks = L.teams ? teamList().flatMap(t => t.members.filter(m => m.pid).map(m => `<button class="btn sm${m.pid === o.actorPid ? ' primary' : ''}" data-act="mimeActor" data-id="${esc(t.id)}" data-pid="${esc(m.pid)}" data-notr>${esc(m.name)} <small>${esc(t.name)}</small></button>`)).join('')
       : L.players.map(p => `<button class="btn sm${p.id === o.actor ? ' primary' : ''}" data-act="mimeActor" data-id="${esc(p.id)}" data-notr>${esc(p.name)}</button>`).join('');
-    const who = pk === 'who' ? (actor ? ['', ' is guessing. Everyone else sees the character on their phone.'] : ['What character am I:', ' choose who guesses']) : pk === 'draw' ? (actor ? ['', ' sees the answer on their phone and draws it'] : ['Draw it:', ' choose who draws']) : (actor ? ['', ' sees the answer on their screen and acts it out'] : ['Act it out:', ' choose who acts it out']);
-    h += `<div class="hp-mime"><div class="hm-who">${MG_ICON[pk]} ${actor ? `<b data-notr>${esc(actor.name)}</b><span>${who[1]}</span>` : `<b>${who[0]}</b><span>${who[1]}</span>`}</div><div class="hm-pick">${picks || '<span class="hp-muted small">Add players first</span>'}${actor && actor.pid ? '<button class="btn sm ghost" data-act="mimeResend">Send again</button>' : ''}</div>${actor && !actor.pid ? `<p class="hp-muted small">${pk === 'who' ? 'They haven’t joined on their own screen, so everyone sees the character on their phone. Keep your own screen away from them.' : 'They haven’t joined on their own screen, so show them the answer yourself.'}</p>` : ''}</div>`;
+    const who = pk === 'who' ? (actor ? ['', ' is guessing. Everyone else sees the character on their phone.'] : ['What character am I:', ' choose who guesses'])
+      : pk === 'draw' ? (locked ? ['', ' has to draw it: they picked this tile'] : actor ? ['', ' sees the answer on their phone and draws it'] : ['Draw it:', ' choose who draws'])
+      : pk === 'dare' ? (locked ? ['', ' has to do the challenge: they picked this tile'] : ['Challenge:', ' choose who does it'])
+      : pk === 'hum' ? (actor ? ['', ' sees the song on their phone and hums it'] : ['Hum it:', ' choose who hums'])
+      : pk === 'taboo' ? (actor ? ['', ' sees the word on their phone and describes it'] : ['Taboo:', ' choose who describes it'])
+      : (actor ? ['', ' sees the answer on their screen and acts it out'] : ['Act it out:', ' choose who acts it out']);
+    const note = actor && !actor.pid && pk !== 'dare' ? (pk === 'who' ? 'They haven’t joined on their own screen, so everyone sees the character on their phone. Keep your own screen away from them.' : pk === 'draw' ? 'They haven’t joined on their own screen, so they can’t draw. Choose someone who has.' : 'They haven’t joined on their own screen, so show them the answer yourself.') : '';
+    h += `<div class="hp-mime"><div class="hm-who">${MG_ICON[pk]} ${actor ? `<b data-notr>${esc(actor.name)}</b><span>${who[1]}</span>` : `<b>${who[0]}</b><span>${who[1]}</span>`}</div>${locked ? (actor.pid && pk !== 'dare' ? '<div class="hm-pick"><button class="btn sm ghost" data-act="mimeResend">Send again</button></div>' : '') : `<div class="hm-pick">${picks || '<span class="hp-muted small">Add players first</span>'}${actor && actor.pid ? '<button class="btn sm ghost" data-act="mimeResend">Send again</button>' : ''}</div>`}${note ? `<p class="hp-muted small">${note}</p>` : ''}</div>`;
   }
   const playable = [...cell.qm, ...(o.revealed ? cell.am : [])].some(m => PLAYABLE.includes(kindOf(m))), say = S.speak && !o.revealed && cell.q.trim();
   const items = [...cell.qm.map((m, i) => ['q', i, m]), ...(o.revealed ? cell.am.map((m, i) => ['a', i, m]) : [])].filter(x => PLAYABLE.includes(kindOf(x[2])));
@@ -5693,14 +5738,15 @@ const pinSoon = debounce(() => { if (UI.mode === 'host' && G) renderHostPanel();
 function planReveal(o) {
   clearTimeout(RT.rvT);
   if (!o) return;
-  o.rv = null; o.rvHold = false;
+  o.rv = null; o.rvHold = false; o.auto = null;
   const S = G.settings;
-  if (o.phase !== 'clue' || !(S.typeOn || S.speak)) return;
-  const cell = G.cats[o.c].cells[o.r], ms = revealMs(cell.q, !!S.speak);
-  if (!ms) return;
-  const lead = (o.dd || o.jester ? 0 : CARD_MS) + 300, total = lead + ms + 250;
-  o.rv = { type: !!S.typeOn, speak: !!S.speak, ms, total, end: Date.now() + total };
-  if (S.autoBuzz && S.buzzers && !o.dd && !o.jester && !o.mime && !o.mg) RT.rvT = setTimeout(() => autoOpenBuzz(o.key), total);
+  if (o.phase !== 'clue') return;
+  const cell = G.cats[o.c].cells[o.r], ms = S.typeOn || S.speak ? revealMs(cell.q, !!S.speak) : 0;
+  const tune = !!S.autoplay && cell.qm.some(m => safeSrc(m.src) && PLAYABLE.includes(kindOf(m)));   /* music or a clip: the buzzers come in as it starts playing */
+  if (!ms && !tune) return;
+  const lead = (o.dd || o.jester ? 0 : CARD_MS) + 300, total = lead + (ms ? ms + 250 : 0);
+  if (ms) o.rv = { type: !!S.typeOn, speak: !!S.speak, ms, total, end: Date.now() + total };
+  if (S.autoBuzz && S.buzzers && !o.dd && !o.jester && !o.mime && !o.mg) { o.auto = { total, end: Date.now() + total, tune }; RT.rvT = setTimeout(() => autoOpenBuzz(o.key), total); }
 }
 /* how many screens still don't have this clue's picture or sound */
 function mediaLate(o) {
@@ -6667,8 +6713,11 @@ function startPlayer(code, name, test, team) {
   let secret = null, scT = 0;
   const secretEl = $('#secret'), peekEl = $('#scPeek');
   /* secret words: the actor's word, the drawer's word (with the drawing pad), or the character everyone but the guesser sees */
-  const secLbl = d => d.kind === 'who' ? T(`Don\u2019t say it! ${d.who || 'Someone'} is guessing who they are`, `\u00a1No lo digas! ${d.who || 'Alguien'} est\u00e1 adivinando qui\u00e9n es`) : T('You\u2019re acting! No talking or sounds', '\u00a1Te toca actuar! Sin hablar ni hacer ruidos');
-  const peekLbl = d => d.kind === 'who' ? T('\u2753 Show the character', '\u2753 Ver el personaje') : T('\u{1F3AD} Show my word', '\u{1F3AD} Ver mi palabra');
+  const secLbl = d => d.kind === 'who' ? T(`Don\u2019t say it! ${d.who || 'Someone'} is guessing who they are`, `\u00a1No lo digas! ${d.who || 'Alguien'} est\u00e1 adivinando qui\u00e9n es`)
+    : d.kind === 'hum' ? T('You\u2019re humming! No words, just hmm', '\u00a1Te toca tararear! Sin palabras, solo hmm')
+    : d.kind === 'taboo' ? T('Describe it! Don\u2019t say it or the banned words', '\u00a1Descr\u00edbela! Sin decirla ni usar las palabras prohibidas')
+    : T('You\u2019re acting! No talking or sounds', '\u00a1Te toca actuar! Sin hablar ni hacer ruidos');
+  const peekLbl = d => d.kind === 'who' ? T('\u2753 Show the character', '\u2753 Ver el personaje') : d.kind === 'hum' ? T('\u{1F3B5} Show my song', '\u{1F3B5} Ver mi canci\u00f3n') : d.kind === 'taboo' ? T('\u{1F6AB} Show my word', '\u{1F6AB} Ver mi palabra') : T('\u{1F3AD} Show my word', '\u{1F3AD} Ver mi palabra');
   const showSecret = d => {
     const fresh = !secret || secret.key !== d.key || secret.text !== d.text || secret.kind !== d.kind;
     secret = d;
@@ -6678,7 +6727,7 @@ function startPlayer(code, name, test, team) {
     $('#scHint').textContent = d.kind === 'who' ? (d.hint ? T(`Their hint: ${d.hint}`, `Su pista: ${d.hint}`) : '') : (d.hint || '');
     { const im = $('#scImg'); if (d.kind === 'who' && /^https?:\/\//.test(d.img || '')) { im.src = d.img; im.classList.remove('hidden'); } else { im.removeAttribute('src'); im.classList.add('hidden'); } }
     const hb = $('#scHide'); hb.textContent = T('Accept', 'Aceptar'); hb.disabled = true; clearTimeout(scT); scT = setTimeout(() => { hb.disabled = false; }, 1300);
-    if (fresh) addMsg({ priv: true, text: d.kind === 'who' ? T(`\u2753 Everyone but ${d.who} sees this. The character: ${d.text}`, `\u2753 Todos menos ${d.who} ven esto. El personaje: ${d.text}`) : T(`\u{1F3AD} Only you can see this. Act out: ${d.text}`, `\u{1F3AD} Solo t\u00fa ves esto. Act\u00faa: ${d.text}`) });
+    if (fresh) addMsg({ priv: true, text: d.kind === 'who' ? T(`\u2753 Everyone but ${d.who} sees this. The character: ${d.text}`, `\u2753 Todos menos ${d.who} ven esto. El personaje: ${d.text}`) : d.kind === 'hum' ? T(`\u{1F3B5} Only you can see this. Hum: ${d.text}`, `\u{1F3B5} Solo t\u00fa ves esto. Tararea: ${d.text}`) : d.kind === 'taboo' ? T(`\u{1F6AB} Only you can see this. Describe: ${d.text}`, `\u{1F6AB} Solo t\u00fa ves esto. Describe: ${d.text}`) : T(`\u{1F3AD} Only you can see this. Act out: ${d.text}`, `\u{1F3AD} Solo t\u00fa ves esto. Act\u00faa: ${d.text}`) });
     peekEl.textContent = peekLbl(d);
     secretEl.classList.remove('hidden'); peekEl.classList.add('hidden');
   };
@@ -6810,6 +6859,9 @@ function startPlayer(code, name, test, team) {
   function mgNote(k, o, me, iAct) {
     if (k === 'sim') return me && o.turn === me.id ? T('Your turn! Name one, quick.', '\u00a1Tu turno! Di uno, r\u00e1pido.') : o.turnName ? T(`${o.turnName}\u2019s turn. Get yours ready!`, `Turno de ${o.turnName}. \u00a1Prepara el tuyo!`) : T('Similarities: take turns naming one.', 'Similitudes: digan uno por turno.');
     if (k === 'who') return iAct ? T(`You\u2019re guessing! Ask yes-or-no questions: ${o.qLeft} left.`, `\u00a1Te toca adivinar! Haz preguntas de s\u00ed o no: quedan ${o.qLeft}.`) : o.actor ? T(`${o.actor} is guessing. Answer only yes or no!`, `${o.actor} est\u00e1 adivinando. \u00a1Respondan solo s\u00ed o no!`) : T('What character am I? The host is picking who guesses.', '\u00bfQu\u00e9 personaje soy? El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n adivina.');
+    if (k === 'hum') return iAct ? T('You\u2019re humming! Look at your song. No words.', '\u00a1Te toca tararear! Mira tu canci\u00f3n. Sin palabras.') : o.actor ? T(`${o.actor} is humming. Shout your guess!`, `${o.actor} est\u00e1 tarareando. \u00a1Griten la respuesta!`) : T('Hum it! The host is picking who hums.', '\u00a1Tarar\u00e9alo! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n tararea.');
+    if (k === 'taboo') return iAct ? T('Describe your word! Don\u2019t say it or the banned words.', '\u00a1Describe tu palabra! Sin decirla ni usar las prohibidas.') : o.actor ? T(`${o.actor} is describing it. Shout your guess!`, `${o.actor} la est\u00e1 describiendo. \u00a1Griten la respuesta!`) : T('Taboo! The host is picking who describes it.', '\u00a1Tab\u00fa! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n describe.');
+    if (k === 'dare') return iAct ? T('Your challenge! Do it now.', '\u00a1Tu reto! Hazlo ahora.') : o.actor ? T(`${o.actor} is doing the challenge. Watch!`, `${o.actor} est\u00e1 haciendo el reto. \u00a1Miren!`) : T('Challenge! The host is picking who does it.', '\u00a1Reto! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n lo hace.');
     if (k === 'draw') return iAct ? T('You\u2019re drawing! No letters or numbers.', '\u00a1Te toca dibujar! Sin letras ni n\u00fameros.') : o.actor ? T(`${o.actor} is drawing. Type or shout your guess!`, `${o.actor} est\u00e1 dibujando. \u00a1Escribe o grita tu respuesta!`) : T('Draw it! The host is picking who draws.', '\u00a1Dib\u00fajalo! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n dibuja.');
     return iAct ? T('You\u2019re acting! Look at your word. No talking.', '\u00a1Te toca actuar! Mira tu palabra. Sin hablar.') : o.actor ? T(`${o.actor} is acting it out. Shout your guess!`, `${o.actor} est\u00e1 haciendo la m\u00edmica. \u00a1Griten la respuesta!`) : T('Act it out! The host is picking who acts.', '\u00a1M\u00edmica! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n act\u00faa.');
   }
