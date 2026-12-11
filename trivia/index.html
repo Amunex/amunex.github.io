@@ -641,6 +641,7 @@ button.hcard:hover{border-color:var(--gold);transform:translateY(-2px)}
 
 /* zoomed-in pictures */
 .zframe{position:relative;overflow:hidden;aspect-ratio:var(--ar,1.7778);width:min(100%,calc(var(--mh,600px) * var(--ar,1.7778)));max-height:100%;background:#000;box-shadow:0 0 0 4px #000}
+.zframe.lite{background:#fff}
 .zframe img,.mbox .zframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform-origin:0 0;transform:translate(calc((0.5 - var(--zs,1) * var(--zx,.5)) * 100%),calc((0.5 - var(--zs,1) * var(--zy,.5)) * 100%)) scale(var(--zs,1));transition:transform 1.8s cubic-bezier(.25,.8,.25,1)}
 .clue.revealed .zframe img{transform:none}
 .mitem{grid-template-columns:96px minmax(0,1fr) auto;align-items:start}
@@ -1695,10 +1696,28 @@ html[data-fx-still] .hsheet{animation:none}
 .hsu-n.off{opacity:.45}
 .hsu-used{display:flex;flex-direction:column;gap:8px}
 .hsu-used .hint{margin:0}
+.hsu-where{display:flex;flex-direction:column;gap:8px}
+.hsu-where.hidden{display:none}
+.hsu-where .hsu-h{font:700 16px/1.2 var(--f-ui)}
+.hsu-where .hint{margin:0}
+.jc-role.three{grid-template-columns:1fr 1fr 1fr}
+.jc-role .jr.hidden{display:none}
+.ho-cover{z-index:90;background:rgba(2,6,40,.92)}
+.ho-card{width:min(760px,100%);flex-direction:row;align-items:center;gap:28px;text-align:left}
+.ho-card .ho-txt{display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-width:0}
+.ho-card h1{font-size:56px}
+.ho-card .qr{flex:none;width:230px;height:230px;border-radius:8px;box-shadow:0 0 0 10px #fff}
+.ho-card .ho-qr{flex:none;display:flex;align-items:center;justify-content:center;width:250px;min-height:250px}
+.ho-card .hint{margin:0;max-width:none}
+.ho-card .ho-st{font:600 14px/1.3 var(--f-ui);color:var(--ink-2)}
+.ho-card .ho-st.ok{color:#7be08a}
+.jc-ho{display:flex;flex-direction:column;gap:8px}
+.jc-ho.hidden{display:none}
+@media (max-width:760px){.ho-card{flex-direction:column;text-align:center}.ho-card .ho-txt{align-items:center}}
 .hsu-seg,.seg2{display:flex;gap:6px;flex-wrap:wrap}
 .hsu-seg button,.seg2 button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border:2px solid var(--wire);border-radius:7px;background:var(--desk-2);color:var(--ink);font:700 14.5px/1.1 var(--f-ui);cursor:pointer}
 .hsu-seg button.on,.seg2 button.on{border-color:var(--gold);background:var(--gold);color:#221700}
-@media (max-width:560px){.hsu-modes,.jc-role{grid-template-columns:1fr}}
+@media (max-width:560px){.hsu-modes,.jc-role,.jc-role.three{grid-template-columns:1fr}}
 
 /* host: how they're playing, on the title card */
 .pin-mode{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font:600 14px/1.2 var(--f-ui);color:var(--ink-2)}
@@ -2776,7 +2795,7 @@ function normMedia(x, trustKind) {
   if (x.name) m.name = String(x.name).slice(0, 120);
   if (x.zoom && typeof x.zoom === 'object') {
     const zx = +x.zoom.x, zy = +x.zoom.y, zs = +x.zoom.s, ar = +x.zoom.ar;
-    if (zs >= 1 && zs <= 20 && zx >= 0 && zx <= 1 && zy >= 0 && zy <= 1) m.zoom = { x: zx, y: zy, s: zs, ar: ar > 0.1 && ar < 10 ? ar : 1.7778 };
+    if (zs >= 1 && zs <= 20 && zx >= 0 && zx <= 1 && zy >= 0 && zy <= 1) m.zoom = { x: zx, y: zy, s: zs, ar: ar > 0.05 && ar < 20 ? ar : 1.7778 };
   }
   if (typeof x.thumb === 'string' && x.thumb.startsWith('data:image/') && x.thumb.length < 60000) m.thumb = x.thumb;
   if (x.sil) m.sil = true;
@@ -3455,7 +3474,7 @@ function createScreen(container, opts = {}) {
     const box = cls => `<div class="mbox${cls ? ' ' + cls : ''}" data-side="${side}">`;
     /* a phone in the room: sound and video play on the big screen only, so the phone shows a marker instead */
     if (self.lite && k !== 'image' && k !== 'link') return `${box('lite')}<div class="mlite">${icon(KIND_ICON[k] || 'tv', 110)}<span>${T('On the big screen', 'En la pantalla grande')}</span></div></div>`;
-    if (k === 'image' && m.zoom) { const z = m.zoom; return `${box(m.sil ? 'pic zoomed sil' : 'pic zoomed')}<div class="zframe" style="--ar:${+z.ar || 1.7778}"><img ${A} src="${esc(src)}" alt="" draggable="false" style="--zx:${+z.x};--zy:${+z.y};--zs:${+z.s}"></div></div>`; }
+    if (k === 'image' && m.zoom) { const z = m.zoom; return `${box(m.sil ? 'pic zoomed sil' : 'pic zoomed')}<div class="zframe${/\.(png|gif|webp|svg)(\?|#|$)/i.test(src) ? ' lite' : ''}" style="--ar:${+z.ar || 1.7778}"><img ${A} src="${esc(src)}" alt="" draggable="false" style="--zx:${+z.x};--zy:${+z.y};--zs:${+z.s}"></div></div>`; }
     if (k === 'image') return `${box(m.sil ? 'pic sil' : 'pic')}<img ${A} src="${esc(src)}" alt="" draggable="false"></div>`;
     if (k === 'video') return `${box()}<video ${A} src="${esc(src)}" playsinline preload="auto" controls></video></div>`;
     if (k === 'audio') return `${box()}<div class="aud">${icon('music', 150)}<audio ${A} src="${esc(src)}" preload="auto" controls></audio></div></div>`;
@@ -4513,6 +4532,7 @@ function openZoomEditor(m, done) {
   document.body.appendChild(ov);
   const stage = $('.ze-stage', ov), img = $('img', stage), rect = $('.ze-rect', ov), range = $('input', ov), val = $('.ze-val', ov), frame = $('.ze-prev .zframe', ov), pimg = $('img', frame);
   img.src = pimg.src = directSrc(m.src);
+  frame.classList.toggle('lite', /\.(png|gif|webp|svg)(\?|#|$)/i.test(m.src || ''));
   const draw = () => {
     const h = 0.5 / st.s; st.x = clamp(st.x, h, 1 - h); st.y = clamp(st.y, h, 1 - h);
     Object.assign(rect.style, { left: (st.x - h) * 100 + '%', top: (st.y - h) * 100 + '%', width: 100 / st.s + '%', height: 100 / st.s + '%' });
@@ -5178,21 +5198,77 @@ async function enterHost(opts = {}) {
     }
     G.live.mode = s.mode;
     setTeams(s.teams, s.n);
-    lsSet('tn.hostSetup', { mode: s.mode, teams: s.teams, n: s.n });
+    lsSet('tn.hostSetup', { mode: s.mode, teams: s.teams, n: s.n, where: s.where });
+    RT.wantHost = s.mode === 'local' && s.where === 'away';   /* this computer waits for a phone (or another computer) to take over */
     saveSoon();
   }
+  if (opts.resume) { const h = lsGet('tn.hostSetup', null); RT.wantHost = !!(h && h.where === 'away' && G.live.mode === 'local'); }
   resetBuzz(false); RT.timer = null; RT.lastSent = { clue: null, ans: null }; RT.jbDuck = false;
   if (G.live.jb) G.live.jb.playing = false;
   renderHost();
   JBP.setHostMuted(!RT.hostSound);
   if (G.live.jb && G.live.jb.q.length) jbSend();
   setTimeout(() => { if (UI.mode === 'host' && G) sendAll({ t: 'pre', urls: preQ() }); }, 1200);
+  if (RT.wantHost) showHandoff(); else lobbyPush();
+}
+/* ---------- someone else runs the game: this computer waits for a Host, hands everything over, then becomes the big screen ----------
+   The Host joins the same room from their phone (or another computer) and gets the whole game, scores and players included.
+   It then hosts under the same room code, so players who already joined find it again by themselves. */
+function showHandoff() {
+  let c = $('#hoCover');
+  if (!RT.wantHost || UI.mode !== 'host') { if (c) c.remove(); return; }
+  if (!c) { c = document.createElement('div'); c.id = 'hoCover'; c.className = 'cover tv-cover ho-cover'; document.body.appendChild(c); }
+  const on = Net.status === 'online' || relayOn(), url = Net.code ? joinUrl() : '';
+  if (on && url && !window.qrcode) loadQR().then(() => { if ($('#hoCover')) showHandoff(); }, () => {});
+  const qr = on && url ? qrSVG(url) : '';
+  c.innerHTML = `<div class="tvc-card ho-card"><div class="ho-qr">${qr || `<span class="ho-st">${on ? '' : 'Getting the room ready…'}</span>`}</div>
+    <div class="ho-txt"><div class="jc-brand">Trivia Night</div><h1>Big screen</h1>
+      <p class="tvc-room">Room <b data-notr>${esc(Net.code || '')}</b></p>
+      <p class="hint">Waiting for the host. On your phone or another computer, scan this code or open <b data-notr>${esc(siteHost())}</b>, enter the room code and choose <b>Host</b>. This computer then shows the game to everyone.</p>
+      <p class="ho-st${on ? ' ok' : ''}">${RT.handingOff ? 'Handing the game over…' : on ? 'Ready. Players can join now too.' : 'Connecting…'}</p>
+      <div class="hsu-seg"><button type="button" id="hoFs">${icon('full', 16)}Full screen</button><button type="button" id="hoHere">Run the game from this computer instead</button></div></div></div>`;
+  $('#hoFs', c).onclick = e => { toggleFullscreen(); e.currentTarget.blur(); };
+  $('#hoHere', c).onclick = () => { RT.wantHost = false; RT.handingOff = null; const h = lsGet('tn.hostSetup', null); if (h) lsSet('tn.hostSetup', Object.assign(h, { where: 'here' })); c.remove(); lobbyPush(); renderHostPanel(); };
+}
+/* a device asked to be the Host: send it the game (once it says it got it, this computer becomes the big screen) */
+function handoffTo(sid, send) {
+  if (UI.mode !== 'host' || !G || !RT.wantHost || (RT.handingOff && RT.handingOff.sid !== sid)) { send({ t: 'nohost' }); return; }
+  saveSoon.flush();
+  const g = clone(G); g.live = clone(G.live);
+  const raw = new TextEncoder().encode(JSON.stringify({ app: 'trivia-night', version: 1, game: g }));
+  RT.handingOff = { sid, at: Date.now() };
+  showHandoff();
+  new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer().then(b => {
+    send({ t: 'handoff', code: Net.code, z: bytesToB64url(new Uint8Array(b)) });
+  }, () => send({ t: 'handoff', code: Net.code, game: g }));
+  clearTimeout(RT.hoT);
+  RT.hoT = setTimeout(() => { if (RT.handingOff && RT.handingOff.sid === sid && UI.mode === 'host') { RT.handingOff = null; showHandoff(); } }, 20000);   /* nothing came back: keep waiting */
+}
+function handoffDone(sid) {
+  if (!RT.handingOff || RT.handingOff.sid !== sid || UI.mode !== 'host') return;
+  clearTimeout(RT.hoT);
+  const code = Net.code;
+  RT.wantHost = false; RT.handingOff = null;
+  saveSoon.flush();
+  UI.mode = 'tv'; lsSet('tn.mode', 'home');   /* a reload here opens the big screen again, never a second host */
+  Wake.on();
+  if (JBUI.el) { JBUI.open = false; JBUI.el.classList.add('hidden'); }
+  try { JBP.setHostMuted(true); } catch (e) {}
+  setTimeout(() => {   /* let the last message out, then free the room code for the new host */
+    if (Net.peer) { try { Net.peer.destroy(); } catch (e) {} Net.peer = null; }
+    Net.conns.clear(); Net.lobby.clear(); stopRelayHost();
+    if (Net.bc) { try { Net.bc.close(); } catch (e) {} Net.bc = null; }
+    const c = $('#hoCover'); if (c) c.remove();
+    document.querySelectorAll('.modal-bg').forEach(m => m.remove());
+    try { history.replaceState(null, '', location.pathname + '?tv=' + code + (LANG === 'es' ? '&lang=es' : '')); } catch (e) {}
+    bootTV(code, true);
+  }, 600);
 }
 /* the choices before hosting: Online or Local, teams or not, and (if the game was played before) resume or start fresh */
 function hostSetup(used) {
   return new Promise(res => {
     const last = lsGet('tn.hostSetup', null) || {}, L = G.live, nT = L.teams ? L.players.length : 0;
-    const st = { mode: used ? L.mode : (last.mode === 'local' ? 'local' : 'online'), teams: used ? !!L.teams : !!last.teams, n: Math.max(2, Math.min(8, nT || +last.n || 2)), fresh: false };
+    const st = { mode: used ? L.mode : (last.mode === 'local' ? 'local' : 'online'), teams: used ? !!L.teams : !!last.teams, n: Math.max(2, Math.min(8, nT || +last.n || 2)), fresh: false, where: last.where === 'away' ? 'away' : 'here' };
     const { bg, close } = openModal(`<div class="modal narrow hsu" role="dialog" aria-modal="true" aria-label="How are you playing?">
       <div class="modal-head"><b class="mh-plain">How are you playing?</b><div class="grow"></div><button class="btn sm icon ghost" data-m="close" title="Close" aria-label="Close">${icon('x')}</button></div>
       <div class="modal-body stack">
@@ -5201,6 +5277,9 @@ function hostSetup(used) {
           <button type="button" class="hsu-mode" data-mode="online" role="radio">${icon('link', 24)}<b>Online</b><span>Everyone plays on their own screen. They see the board and the clues there, and buzz from it.</span></button>
           <button type="button" class="hsu-mode" data-mode="local" role="radio">${icon('tv', 24)}<b>Local</b><span>Everyone is in the same room. A laptop on the TV is the big screen and phones are just buzzers.</span></button>
         </div>
+        <div class="hsu-where" id="hsuWhere"><span class="hsu-h">Is this computer the host?</span>
+          <div class="hsu-seg"><button type="button" data-where="here">Yes, I run the game here</button><button type="button" data-where="away">No, it’s only the big screen</button></div>
+          <p class="hint" id="hsuWhereHint"></p></div>
         <div class="hsu-teams"><label class="tgl"><span><b>Play in teams</b><small>The first buzz from a team counts for the whole team.</small></span><input type="checkbox" id="hsuTeams"><i></i></label>
           <div class="hsu-n" id="hsuN"><span>Teams</span><button type="button" class="btn sm icon" data-n="-1" aria-label="One team less">${icon('minus', 16)}</button><b data-notr></b><button type="button" class="btn sm icon" data-n="1" aria-label="One team more">${icon('plus', 16)}</button></div></div>
         ${used ? `<div class="hsu-used"><p class="hint">Some clues in this game were already played or scored.</p><div class="hsu-seg"><button type="button" class="on" data-fresh="0">Pick up where you left off</button><button type="button" data-fresh="1">Start fresh</button></div></div>` : ''}
@@ -5212,11 +5291,17 @@ function hostSetup(used) {
       $$('.hsu-mode', bg).forEach(b => { const on = b.dataset.mode === st.mode; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
       $('#hsuTeams', bg).checked = st.teams; $('#hsuN', bg).classList.toggle('off', !st.teams); $('#hsuN b', bg).textContent = String(st.n);
       $$('[data-fresh]', bg).forEach(b => b.classList.toggle('on', (b.dataset.fresh === '1') === st.fresh));
+      $('#hsuWhere', bg).classList.toggle('hidden', st.mode !== 'local');
+      $$('[data-where]', bg).forEach(b => b.classList.toggle('on', b.dataset.where === st.where));
+      $('#hsuWhereHint', bg).textContent = st.where === 'away'
+        ? 'This computer shows the game on the TV. On your phone or another computer, join the room and choose Host to run everything from there.'
+        : 'You run everything from this computer.';
     };
     bg.addEventListener('click', e => {
       const m = e.target.closest('.hsu-mode'); if (m) { st.mode = m.dataset.mode; sync(); return; }
       const n = e.target.closest('[data-n]'); if (n) { st.n = Math.max(2, Math.min(8, st.n + +n.dataset.n)); if (!st.teams) st.teams = true; sync(); return; }
       const f = e.target.closest('[data-fresh]'); if (f) { st.fresh = f.dataset.fresh === '1'; sync(); return; }
+      const w = e.target.closest('[data-where]'); if (w) { st.where = w.dataset.where; sync(); return; }
       if (e.target.closest('#hsuGo')) finish(Object.assign({}, st));
     });
     $('#hsuTeams', bg).onchange = e => { st.teams = e.target.checked; sync(); };
@@ -5892,7 +5977,7 @@ function bindPanel(pane) {
 }
 
 document.addEventListener('keydown', e => {
-  if (UI.mode !== 'host' || !G || $('.modal-bg') || UI.menu) return;
+  if (UI.mode !== 'host' || !G || $('.modal-bg') || UI.menu || $('#hoCover')) return;
   const t = e.target, tag = t.tagName;
   if ((tag === 'INPUT' && !['checkbox', 'radio', 'button'].includes(t.type)) || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) return;
   if (e.ctrlKey || e.metaKey) return;
@@ -6006,6 +6091,11 @@ function onRelayHostMsg(rel, topic, env) {
   if (topic !== relayTopic(Relay.code, 'p') || !env || !env.from || !env.m || typeof env.m !== 'object') return;
   const pid = String(env.from).slice(0, 40);
   if (env.role === 'lobby') { relaySend(rel, relayTopic(Relay.code, 'u/' + pid), lobbyMsg()); return; }
+  if (env.role === 'host') {
+    if (env.m.t === 'hello') handoffTo(pid, x => relaySend(rel, relayTopic(Relay.code, 'u/' + pid), x));
+    else if (env.m.t === 'gotit') handoffDone(pid);
+    return;
+  }
   let rec = Relay.players.get(pid);
   if (!rec) { rec = { relay: true, pid, name: 'Guest', test: false, last: 0 }; Relay.players.set(pid, rec); }
   const isNew = !rec.last;
@@ -6260,7 +6350,7 @@ function renderJukebox() {
 }
 
 /* ---------- connections (host side) ---------- */
-function setNet(status, note) { Net.status = status; Net.note = note || ''; renderHostPanel(); broadcast(); }
+function setNet(status, note) { Net.status = status; Net.note = note || ''; renderHostPanel(); broadcast(); if ($('#hoCover')) showHandoff(); }
 function startLocal() {
   if (Net.bc || !('BroadcastChannel' in window)) return;
   Net.bc = new BroadcastChannel(BC_NAME);
@@ -6302,11 +6392,16 @@ async function startRemote() {
   go();
 }
 function lobbyMsg() {
-  return { t: 'lobby', title: G ? G.title : '', live: UI.mode === 'host', local: roomOn(), teams: teamsOn() ? teamList().map(t => ({ id: t.id, name: t.name, n: t.members.length })) : null };
+  return { t: 'lobby', title: G ? G.title : '', live: UI.mode === 'host', local: roomOn(), host: !!(UI.mode === 'host' && RT.wantHost), teams: teamsOn() ? teamList().map(t => ({ id: t.id, name: t.name, n: t.members.length })) : null };
 }
 function lobbyPush() { if (!Net.lobby.size) return; const m = lobbyMsg(); Net.lobby.forEach(c => safeSend(c, m)); }
 function setupConn(conn) {
   const md = conn.metadata || {};
+  if (md.role === 'host') {   /* wants to run the game: it gets the whole game, never game messages */
+    const sid = String(md.sid || '').slice(0, 40);
+    conn.on('data', d => { if (d && d.t === 'gotit') handoffDone(sid); else if (d && d.t === 'hello') handoffTo(sid, m => safeSend(conn, m)); });
+    return;
+  }
   if (md.role === 'lobby') {   /* not a player yet: it only learns about the room, and gets no game messages */
     conn.on('open', () => { Net.lobby.add(conn); safeSend(conn, lobbyMsg()); });
     conn.on('data', d => { if (d && d.t === 'hello') safeSend(conn, lobbyMsg()); });
@@ -6465,7 +6560,7 @@ function bootTV(raw, go) {
   const start = () => {
     started = true; window.__tapped = true; SFX.unlock(); Wake.on();
     const c = $('#cover'); if (c) c.remove();
-    if (!(document.fullscreenElement || document.webkitFullscreenElement)) toggleFullscreen();
+    if (!(document.fullscreenElement || document.webkitFullscreenElement) && (!navigator.userActivation || navigator.userActivation.isActive)) toggleFullscreen();
     sndReport(true);
   };
   $('#startBtn').onclick = start;
@@ -6482,13 +6577,13 @@ function bootTV(raw, go) {
    Used by players' phones and by big screens: a direct WebRTC link first, then the backup relay if that
    doesn't come through. It keeps trying until the host answers, and comes back by itself after a drop. */
 function hostLink(o) {
-  const code = o.code, id = o.id, tv = o.role === 'tv', lobby = o.role === 'lobby', test = !!o.test;
+  const code = o.code, id = o.id, tv = o.role === 'tv', lobby = o.role === 'lobby', ho = o.role === 'host', test = !!o.test;
   let via = null, relayActive = null, relayStarted = false, gaveUp = false, directRetry = () => {}, conn = null, last = 0, retryT = 0, closed = false, peerRef = null, relayT = 0, iv = 0;
   const relays = [], t0 = Date.now(), forceRelay = new URLSearchParams(location.search).get('via') === 'relay';
   /* o.team can change while connected (the player switches team), so it is read each time */
-  const hello = () => (tv ? { t: 'hello', role: 'tv', sid: id } : lobby ? { t: 'hello', role: 'lobby' } : { t: 'hello', name: o.name, pid: id, test, team: o.team || null });
-  const env = m => (tv ? { from: id, role: 'tv', m } : lobby ? { from: id, role: 'lobby', m } : { from: id, name: o.name, test, m });
-  const meta = () => (tv ? { role: 'tv', sid: id } : lobby ? { role: 'lobby' } : { name: o.name, pid: id, test, team: o.team || null });
+  const hello = () => (tv ? { t: 'hello', role: 'tv', sid: id } : ho ? { t: 'hello', role: 'host', sid: id } : lobby ? { t: 'hello', role: 'lobby' } : { t: 'hello', name: o.name, pid: id, test, team: o.team || null });
+  const env = m => (tv ? { from: id, role: 'tv', m } : ho ? { from: id, role: 'host', m } : lobby ? { from: id, role: 'lobby', m } : { from: id, name: o.name, test, m });
+  const meta = () => (tv ? { role: 'tv', sid: id } : ho ? { role: 'host', sid: id } : lobby ? { role: 'lobby' } : { name: o.name, pid: id, test, team: o.team || null });
   const setSt = (k, t) => { if (o.onStatus) o.onStatus(k, t); };
   const send = m => {
     if (via === 'relay' && relayActive) relaySend(relayActive, relayTopic(code, 'p'), env(m));
@@ -6516,7 +6611,7 @@ function hostLink(o) {
     if (closed) return;
     for (const r of RELAYS) relays.push(relayConnect(r, (rel, topic, m) => fromHost(rel, m), (rel, ok) => {
       if (!ok || closed) return;
-      rel.c.subscribe(lobby ? [relayTopic(code, 'u/' + id)] : [relayTopic(code, 'h'), relayTopic(code, 'u/' + id)]);
+      rel.c.subscribe(lobby || ho ? [relayTopic(code, 'u/' + id)] : [relayTopic(code, 'h'), relayTopic(code, 'u/' + id)]);
       relaySend(rel, relayTopic(code, 'p'), env(hello()));
     }));
   }
@@ -6578,14 +6673,16 @@ function bootJoin(raw, autoName, test) {
   const code = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
   document.title = T('Join \u2013 Trivia Night', 'Unirse \u2013 Noche de Trivia');
   if (autoName && autoName.trim()) { startPlayer(code, autoName.trim().slice(0, 28), !!test); return; }
-  let local = new URLSearchParams(location.search).get('local') === '1', teams = null, role = 'player', team = null, gone = false;
+  let local = new URLSearchParams(location.search).get('local') === '1', teams = null, role = 'player', team = null, gone = false, wantsHost = false;
   $('#app').innerHTML = `<div class="join-screen"><form class="join-card" id="jf" novalidate>${langSwHTML()}
     <div class="jc-brand">${T('Trivia Night', 'Noche de Trivia')}</div><h1 id="jcTitle">${T('Join the game', '\u00danete al juego')}</h1>
     <p class="hint">${T('Room', 'Sala')} <span class="room">${esc(code)}</span><span class="jc-mode" id="jcMode"></span></p>
     <div class="jc-role hidden" id="jcRole" role="radiogroup" aria-label="${T('Join as', 'Entrar como')}">
       <button type="button" class="jr" data-role="player" role="radio">${icon('bolt', 24)}<b>${T('Player', 'Jugador')}</b><span>${T('My phone is my buzzer', 'Mi tel\u00e9fono es mi bot\u00f3n')}</span></button>
       <button type="button" class="jr" data-role="tv" role="radio">${icon('tv', 24)}<b>${T('Big screen', 'Pantalla grande')}</b><span>${T('This shows the game to the room', 'Esto muestra el juego a todos')}</span></button>
+      <button type="button" class="jr hidden" data-role="host" role="radio">${icon('sliders', 24)}<b>${T('Host', 'Anfitri\u00f3n')}</b><span>${T('I run the game from here', 'Dirijo el juego desde aqu\u00ed')}</span></button>
     </div>
+    <p class="hint jc-ho hidden" id="jcHo">${T('You run the game from this device: open the tiles, judge the answers and keep the score. The computer that opened the room becomes the big screen.', 'Diriges el juego desde este dispositivo: abres las casillas, juzgas las respuestas y llevas el puntaje. El computador que abri\u00f3 la sala pasa a ser la pantalla grande.')}</p>
     <div class="jc-player" id="jcPlayer">
       <label class="field"><span>${T('Your name', 'Tu nombre')}</span><input class="txt" id="jn" maxlength="28" autocomplete="nickname" placeholder="${T('Name for the scoreboard', 'Nombre para el marcador')}" value="${esc(lsGet('tn.name', ''))}"></label>
       <div class="jc-teams hidden" id="jcTeams"><span class="jt-h">${T('Your team', 'Tu equipo')}</span><div class="jt-list" id="jtList"></div><small>${T('Pick one, or leave it and you go to the smallest team.', 'Elige uno, o d\u00e9jalo y quedas en el equipo m\u00e1s chico.')}</small></div>
@@ -6596,7 +6693,11 @@ function bootJoin(raw, autoName, test) {
   </form></div>`;
   const apply = () => {
     if (!local) role = 'player';
+    if (role === 'host' && !wantsHost) role = 'player';
     $('#jcRole').classList.toggle('hidden', !local);
+    $('#jcRole').classList.toggle('three', local && wantsHost);
+    $('#jcRole .jr[data-role="host"]').classList.toggle('hidden', !(local && wantsHost));
+    $('#jcHo').classList.toggle('hidden', role !== 'host');
     $$('#jcRole .jr').forEach(b => { const on = b.dataset.role === role; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     $('#jcPlayer').classList.toggle('hidden', role !== 'player');
     $('#jcTv').classList.toggle('hidden', role !== 'tv');
@@ -6604,15 +6705,15 @@ function bootJoin(raw, autoName, test) {
     const showT = role === 'player' && !!(teams && teams.length);
     $('#jcTeams').classList.toggle('hidden', !showT);
     if (showT) $('#jtList').innerHTML = teams.map(t => `<button type="button" class="jt${t.id === team ? ' on' : ''}" data-team="${esc(t.id)}" data-notr><b>${esc(t.name)}</b><small>${t.n}</small></button>`).join('');
-    $('#jGo').textContent = role === 'tv' ? T('Show the game here', 'Mostrar el juego aqu\u00ed') : T('Join', 'Entrar');
-    $('#jcHint').textContent = role === 'tv' ? '' : local ? T('Your phone is your buzzer. The clues are on the big screen.', 'Tu tel\u00e9fono es tu bot\u00f3n. Las preguntas est\u00e1n en la pantalla grande.') : T('You\u2019ll see the board here while the host runs the game.', 'Aqu\u00ed vas a ver el tablero mientras el anfitri\u00f3n dirige el juego.');
+    $('#jGo').textContent = role === 'tv' ? T('Show the game here', 'Mostrar el juego aqu\u00ed') : role === 'host' ? T('Run the game from here', 'Dirigir el juego desde aqu\u00ed') : T('Join', 'Entrar');
+    $('#jcHint').textContent = role === 'tv' || role === 'host' ? '' : local ? T('Your phone is your buzzer. The clues are on the big screen.', 'Tu tel\u00e9fono es tu bot\u00f3n. Las preguntas est\u00e1n en la pantalla grande.') : T('You\u2019ll see the board here while the host runs the game.', 'Aqu\u00ed vas a ver el tablero mientras el anfitri\u00f3n dirige el juego.');
   };
   apply();
   /* a quick look at the room before choosing: its title, Online or Local, and its teams. Nobody joins the scores from here. */
   const lobby = hostLink({ code, id: 'lb' + uid(), role: 'lobby', onData: d => {
     if (gone || !d || d.t !== 'lobby') return;
     if (d.title) { const h = $('#jcTitle'); h.textContent = d.title; h.setAttribute('data-notr', ''); }
-    local = !!d.local; teams = Array.isArray(d.teams) && d.teams.length ? d.teams : null;
+    local = !!d.local; wantsHost = !!d.host; teams = Array.isArray(d.teams) && d.teams.length ? d.teams : null;
     if (team && !(teams || []).some(t => t.id === team)) team = null;
     apply();
   } });
@@ -6622,6 +6723,7 @@ function bootJoin(raw, autoName, test) {
   };
   $('#jf').onsubmit = e => {
     e.preventDefault();
+    if (role === 'host') { gone = true; lobby.close(); window.__tapped = true; SFX.unlock(); takeHost(code); return; }
     if (role === 'tv') {   /* this device becomes the big screen, right away (the tap lets it play sound and go full screen) */
       gone = true; lobby.close(); window.__tapped = true;
       try { history.replaceState(null, '', location.pathname + '?tv=' + code + (LANG === 'es' ? '&lang=es' : '')); } catch (err) {}
@@ -6632,6 +6734,46 @@ function bootJoin(raw, autoName, test) {
     lsSet('tn.name', name); window.__tapped = true; SFX.unlock(); startPlayer(code, name, false, team);
   };
   setTimeout(() => { const n = $('#jn'); if (n && !local) n.focus(); }, 50);
+}
+function takeHost(code) {
+  document.title = T('Host \u2013 Trivia Night', 'Anfitri\u00f3n \u2013 Noche de Trivia');
+  $('#app').innerHTML = `<div class="join-screen"><div class="join-card"><div class="jc-brand">${T('Trivia Night', 'Noche de Trivia')}</div>
+    <h1>${T('Host', 'Anfitri\u00f3n')}</h1><p class="hint">${T('Room', 'Sala')} <span class="room">${esc(code)}</span></p>
+    <p class="hint" id="thSt">${T('Getting the game from the big screen\u2026', 'Recibiendo el juego desde la pantalla grande\u2026')}</p>
+    <button class="btn ghost wide hidden" type="button" id="thBack">${T('Back', 'Volver')}</button></div></div>`;
+  const st = t => { const n = $('#thSt'); if (n) n.textContent = t; };
+  const sid = 'ho' + uid();
+  let done = false, link = null;
+  $('#thBack').onclick = () => { if (link) link.close(); location.href = location.pathname + '?join=' + code + '&local=1' + (LANG === 'es' ? '&lang=es' : ''); };
+  link = hostLink({ code, id: sid, role: 'host',
+    onGiveUp: () => { st(T('Can\u2019t reach the big screen. Check the room code. Still trying\u2026', 'No se encuentra la pantalla grande. Revisa el c\u00f3digo de sala. Seguimos intentando\u2026')); $('#thBack').classList.remove('hidden'); },
+    onData: async d => {
+      if (done || !d) return;
+      if (d.t === 'nohost') { st(T('This room already has a host.', 'Esta sala ya tiene anfitri\u00f3n.')); $('#thBack').classList.remove('hidden'); return; }
+      if (d.t !== 'handoff') return;
+      done = true;
+      try {
+        let obj = d.game ? { game: d.game } : null;
+        if (!obj) {
+          const text = await new Response(new Blob([b64urlToBytes(String(d.z || ''))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+          obj = JSON.parse(text);
+        }
+        const g = normalizeGame(obj);
+        games = (await Store.get('index')) || [];
+        await persist(g);
+        G = g; lsSet('tn.current', g.id);
+        Net.code = String(d.code || code); lsSet('tn.room', Net.code);
+        lsSet('tn.hostSetup', Object.assign(lsGet('tn.hostSetup', null) || {}, { mode: 'local', where: 'here' }));
+      } catch (e) { done = false; st(T('The game didn\u2019t come through. Try again in Chrome or Edge.', 'El juego no lleg\u00f3. Prueba otra vez en Chrome o Edge.')); $('#thBack').classList.remove('hidden'); return; }
+      link.send({ t: 'gotit' });
+      st(T('Got it. Starting\u2026', 'Listo. Empezando\u2026'));
+      setTimeout(() => {
+        link.close();
+        try { history.replaceState(null, '', location.pathname + (LANG === 'es' ? '?lang=es' : '')); } catch (e) {}
+        enterHost({ silent: true });
+        flashMsg(T('You\u2019re the host. The computer is the big screen now.', 'Eres el anfitri\u00f3n. El computador ahora es la pantalla grande.'));
+      }, 700);
+    } });
 }
 function startPlayer(code, name, test, team) {
   NO_MY_LOOK = true;
@@ -7117,7 +7259,7 @@ async function boot() {
   I18N.refresh();
   if (await addFromHash()) { renderHome(); return; }
   const mode = lsGet('tn.mode', 'home');
-  if (mode === 'host' && G.cats.some(c => c.cells.some(cellFilled))) enterHost({ silent: true });
+  if (mode === 'host' && G.cats.some(c => c.cells.some(cellFilled))) enterHost({ silent: true, resume: true });
   else if (mode === 'edit') renderEditor();
   else renderHome();
 }
