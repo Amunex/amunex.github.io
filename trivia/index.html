@@ -1944,6 +1944,32 @@ body.room #app .chat-float{width:min(64%,290px)}
 .mg-others>span{font:600 13px/1.2 var(--f-ui);color:var(--ink-2);margin-right:2px}
 .mg-others.big .btn{height:46px;padding:0 16px;font-size:16px;font-weight:800}
 </style>
+<style id="v17-stage">
+/* who is up: on the big screen, their name and the call to stand up in front of everyone */
+.mbox.stagebox{flex-direction:column}
+.st-card{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:100%;padding:26px 54px;border-radius:30px;background:rgba(0,0,0,.35);box-shadow:0 0 0 4px #000}
+.st-name{max-width:100%;font:400 118px/1 var(--f-num);color:var(--gold);text-transform:uppercase;text-shadow:5px 5px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-go{font:700 46px/1.1 var(--f-cond);letter-spacing:.03em;text-transform:uppercase;color:#fff;text-align:center}
+.stagebox:not(.on) .st-name{font-size:80px;color:#cfd6ff}
+.st-card.pop{animation:stageIn .55s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes stageIn{from{transform:scale(.55);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.st-card.pop{animation:none}}
+/* secret words on phones stay covered until their owner taps to see them */
+.sc-go{margin:14px 0 22px;font:400 clamp(30px,8.5vw,54px)/1.05 var(--f-num);color:#fff;text-shadow:4px 4px 0 #000;overflow-wrap:anywhere}
+.secret.covered .sc-word,.secret.covered .sc-img,.secret.covered .sc-hint,.secret.covered #scHide{display:none}
+.secret:not(.covered) .sc-go,.secret:not(.covered) .sc-rev{display:none}
+.sc-rev{min-height:64px}
+.pad-rev{margin:6px auto 4px}
+/* the player who picks: the board fills the phone, turned sideways while the phone is upright */
+.pick-view{display:none}
+body.room.room-pick #app .pick-view{display:flex;flex-direction:column;position:fixed;z-index:90;left:0;top:0;width:100vw;height:100vh;height:100dvh;background:#02040d}
+@media (orientation:portrait){body.room.room-pick #app .pick-view{left:50%;top:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+.pick-view .pk-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 6px}
+.pick-view .pk-t{font:700 20px/1.1 var(--f-cond);letter-spacing:.03em;text-transform:uppercase;color:var(--gold)}
+.pick-view .pk-slot{flex:1 1 auto;min-height:0;position:relative}
+body.room #app .pv .pick-view .screen-host{display:block;position:absolute;inset:0;width:auto;height:auto;max-height:none;aspect-ratio:auto}
+.mg-q .mq-minus{min-height:46px;font-size:17px}
+</style>
 </head>
 <body>
 <div id="app"><div class="boot">Loading</div></div>
@@ -2062,7 +2088,10 @@ Object.assign(ES, {   /* mini-games */
   'Who guessed it?': '\u00bfQui\u00e9n adivin\u00f3?', 'They and': 'Esa persona y', 'each get': 'ganan', 'Nobody guessed': 'Nadie adivin\u00f3', 'Wrote letters': 'Escribi\u00f3 letras', 'Talked': 'Habl\u00f3',
   'Pop-up messages': 'Mensajes en pantalla', 'New messages float up on the left of your screen while the chat is closed.': 'Con el chat cerrado, los mensajes nuevos aparecen a la izquierda de tu pantalla y suben despacio.',
   'Clear the drawing': 'Borrar el dibujo', 'No words or sounds.': 'Sin palabras ni ruidos.',
-  'No letters or numbers in the drawing. Players can also type guesses: the first right one scores by itself.': 'Sin letras ni n\u00fameros en el dibujo. Los jugadores tambi\u00e9n pueden escribir su respuesta: la primera correcta suma sola.'
+  'No letters or numbers in the drawing. Players can also type guesses: the first right one scores by itself.': 'Sin letras ni n\u00fameros en el dibujo. Los jugadores tambi\u00e9n pueden escribir su respuesta: la primera correcta suma sola.',
+  '\u22121 question': '\u22121 pregunta', 'Only yes-or-no questions. Take one away after each question.': 'Solo preguntas de s\u00ed o no. Resta una despu\u00e9s de cada pregunta.',
+  'Out': 'Fuera', 'Out of this one:': 'Quedaron fuera:',
+  'Everyone else buzzes in. Right: the guesser and the hummer split the points. Wrong: that player is out of this one, no points lost.': 'Los dem\u00e1s tocan su bot\u00f3n. Bien: quien adivina y quien tararea se reparten los puntos. Mal: esa persona queda fuera de esta, sin perder puntos.'
 });
 const ORD = s => s.replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1.\u00ba');
 const ES_RX = [
@@ -2786,6 +2815,7 @@ const MG_ICON = { act: '\u{1F3AD}', sim: '\u{1F501}', draw: '\u270F\uFE0F', who:
 const mgKind = o => (!o ? '' : o.mime ? 'act' : o.mg || '');
 const mgTitle = k => ({ act: T('Act it out', 'M\u00edmica'), sim: T('Similarities', 'Similitudes'), draw: T('Draw it', 'Dib\u00fajalo'), who: T('What character am I?', '\u00bfQu\u00e9 personaje soy?'), hum: T('Hum it', 'Tarar\u00e9alo'), taboo: T('Taboo', 'Tab\u00fa'), dare: T('Challenge', 'Reto') }[k] || '');
 const WHO_QUESTIONS = 15;
+const STAGE_MG = ['act', 'who', 'hum', 'taboo', 'dare'];   /* mini-games where someone stands up in front of everyone */
 const freshLive = () => ({ phase: 'intro', players: [], open: null, seq: 0, history: [], picker: null, chat: [], mode: 'online', teams: false });
 const defaultSettings = () => ({ theme: null, texture: null, fx: null, privColor: null, typeOn: false, speak: false, autoBuzz: true, showPing: true, pingCheck: true, pingPlayers: false, keys: true, earlyPen: false, earlyAmt: 50, prefix: '', sfx: true, showScores: true, buzzers: true, autoAdd: true, autoplay: true, pickOnScreen: true, chat: true, es: false, v: 2 });
 
@@ -3402,7 +3432,7 @@ function createScreen(container, opts = {}) {
       keys.q = qk; keys.a = null; keys.layout = null;
       el.textIn.innerHTML = c ? richText(c.q) : '';
       el.media.innerHTML = c ? (o.mg === 'draw' ? `<div class="mbox inkbox" data-side="q"><canvas class="ink-cv" width="${INK_W}" height="${INK_H}"></canvas><div class="ink-bl"></div></div>`
-        : (o.mg === 'who' && !o.revealed ? '<div class="mbox whobox" data-side="q"><div class="who-n"><b></b><span></span></div></div>' : '') + c.qm.map((m, i) => mediaHTML(m, 'q' + i, 'q')).join('')) : '';
+        : (STAGE_MG.includes(mgKind(o)) && !o.revealed ? '<div class="mbox stagebox" data-side="q"><div class="st-card"><b class="st-name"></b><span class="st-go"></span></div></div>' : '') + (o.mg === 'who' && !o.revealed ? '<div class="mbox whobox" data-side="q"><div class="who-n"><b></b><span></span></div></div>' : '') + c.qm.map((m, i) => mediaHTML(m, 'q' + i, 'q')).join('')) : '';
       if (o.mg === 'draw') { const cv0 = $('.ink-cv', el.media); if (cv0) inkReplay(inkCtx(cv0), self.ink && self.ink.key === o.key ? self.ink.ops : []); }
       /* a "Who's that?" clue: one picture, shown as a silhouette or the host's own shadow picture, in a frame that keeps its spot */
       const qp = c ? c.qm.filter(m => m && safeSrc(m.src)) : [];
@@ -3453,6 +3483,16 @@ function createScreen(container, opts = {}) {
         initMedia(nodes, o.key, 'a');
       }
     }
+    { const sb = $('.stagebox', el.media); if (sb) {   /* who is up: their name, and in the room the call to stand up in front of everyone */
+      if (o.revealed) sb.remove();
+      else {
+        const nm = o.actor || '', cd = $('.st-card', sb);
+        $('.st-name', sb).textContent = nm || T('Who\u2019s up?', '\u00bfA qui\u00e9n le toca?');
+        $('.st-go', sb).textContent = nm ? (S.room ? T('Stand up and go center stage!', '\u00a1P\u00e1rate y pasa al frente!') : T('It\u2019s their turn', 'Es su turno')) : T('The host is choosing', 'El anfitri\u00f3n est\u00e1 eligiendo');
+        sb.classList.toggle('on', !!nm);
+        if (nm && sb.dataset.n !== nm && !noMotion()) { cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); }
+        sb.dataset.n = nm;
+      } } }
     layoutClue(c, a);
     { const bl = $('.ink-bl', el.media); if (bl) bl.textContent = o.blanks && !o.revealed ? o.blanks : ''; }   /* the word as blanks, like _ _ _ _ */
     { const w = $('.whobox', el.media); if (w) { if (o.revealed) w.classList.add('hidden'); else { const q = +o.qLeft || 0; $('b', w).textContent = q; $('span', w).textContent = T(q === 1 ? 'question left' : 'questions left', q === 1 ? 'pregunta' : 'preguntas'); w.classList.toggle('none', !q); } } }
@@ -3506,12 +3546,12 @@ function createScreen(container, opts = {}) {
 
   function layoutClue(c, a) {
     const fr = el.clue.classList.contains('framed');
-    const lk = [keys.q, keys.a, scoresH, keys.fonts || 0, fr ? 1 : 0].join('|');
+    const lk = [keys.q, keys.a, scoresH, keys.fonts || 0, fr ? 1 : 0, el.media.children.length].join('|');
     if (keys.layout === lk) return;
     keys.layout = lk;
     const bodyH = (H - scoresH) - 44 - 52 - 64 - 20, bodyW = W - 220, gap = 28;
     const hasQ = !!(c && c.q.trim()), nM = el.media.children.length, hasA = !!(a && a.a.trim());
-    const share = $('.inkbox', el.media) ? 0.17 : $('.whobox', el.media) ? 0.5 : 0.3;   /* Draw it: the drawing gets the room; What character am I: the hint does */
+    const share = $('.inkbox', el.media) ? 0.17 : $('.whobox', el.media) || $('.stagebox', el.media) ? 0.5 : 0.3;   /* Draw it: the drawing gets the room; What character am I: the hint does */
     const fa = fr && hasA;   /* a "Who's that?" frame: the answer takes the question's place, so the picture keeps its spot and size */
     const ansH = hasA && !fr ? Math.round(bodyH * (nM ? 0.22 : hasQ ? 0.36 : 0.6)) : 0;
     const rest = bodyH - ansH - (ansH ? gap : 0);
@@ -4799,6 +4839,7 @@ function hostOpenTile(c, r) {
   const pre = mediaUrls(cell.am); if (pre.length) RT.outbox.push({ t: 'pre', urls: pre });
   planReveal(L.open);
   if (L.open.phase === 'clue') logClue(c, r);
+  if (L.open.phase === 'clue' && L.open.mg === 'hum') humArm();
   commit();
   if (L.open && (L.open.mime || L.open.mg)) secretSend();
 }
@@ -4825,6 +4866,14 @@ function actWord(s) {
 }
 const perfEntry = o => (o.actorPid ? G.live.players[playerByPid(o.actorPid)] : G.live.players.find(x => x.id === o.actor)) || null;   /* who acts, draws or guesses */
 const perfName = o => (o.actorPid ? memberName(o.actorPid) : (perfEntry(o) || {}).name) || null;
+const perfPid = o => (o ? o.actorPid || (perfEntry(o) || {}).pid || null : null);   /* the performer's own phone */
+/* Hum it: once someone is humming, everyone else gets a buzzer to name the song, so nobody shouts over them */
+const humBuzz = o => !!(o && o.mg === 'hum' && (o.actor || o.actorPid) && !o.revealed && G.settings.buzzers);
+function humArm() {
+  const o = G.live.open; if (!humBuzz(o)) return;
+  resetBuzz(false);
+  if (G.settings.autoBuzz) armBuzz(RT.buzz);   /* they open by themselves, like after a clue is read */
+}
 function secretSend(onlyPid) {
   const o = G && G.live.open; if (!o || o.revealed || !(o.mime || o.mg) || o.mg === 'sim' || o.mg === 'dare') return;
   const cell = G.cats[o.c].cells[o.r], p = perfEntry(o), perf = o.actorPid || (p && p.pid) || null;
@@ -4842,6 +4891,7 @@ function hostMimeActor(id, pid) {
   const o = G.live.open; if (!o || !(o.mime || o.mg)) return;
   o.actor = id || null; o.actorPid = pid || null;
   if (o.mg === 'draw') { RT.ink = { key: o.key, ops: [] }; sendInk({ t: 'ink', key: o.key, op: 'clear' }); }   /* a new drawer starts on a clean page */
+  if (o.mg === 'hum') humArm();   /* a new hummer: everyone else, the old hummer too, gets a fresh buzzer */
   commit(); secretSend();
 }
 /* ---------- mini-game points ----------
@@ -4953,7 +5003,7 @@ function hostClose(keepTile) {
 }
 function hostToggleBuzzers() {
   const o = G.live.open;
-  if (!G.settings.buzzers || !o || o.phase !== 'clue' || o.revealed || o.dd || o.mime || o.mg) return;
+  if (!G.settings.buzzers || !o || o.phase !== 'clue' || o.revealed || o.dd || ((o.mime || o.mg) && !humBuzz(o))) return;
   const b = RT.buzz;
   if (b.armed) { if (b.pend.length) settleBuzz(); b.armed = false; b.lockAt = clk(); }
   else { armBuzz(b); flushClueLog(); }
@@ -5054,7 +5104,8 @@ function hostPong(rec, m) {
 function hostBuzz(pid, fallbackName, m) {
   if (UI.mode !== 'host' || !G || !G.settings.buzzers || !pid) return;
   const o = G.live.open, b = RT.buzz;
-  if (!o || o.phase !== 'clue' || o.revealed || o.dd || o.mime || o.mg) return;
+  if (!o || o.phase !== 'clue' || o.revealed || o.dd || ((o.mime || o.mg) && !humBuzz(o))) return;
+  if (o.mg && pid === perfPid(o)) return;   /* Hum it: the one humming can't buzz */
   if (m && m.k && m.k !== o.key) return;   /* pressed during an earlier clue */
   const key = pidKey(pid);
   if (b.out.has(key) || b.order.some(x => x.key === key)) return;
@@ -5127,7 +5178,20 @@ function hostAward(i, sign) {
   }
   commit();
 }
-function judgeFirst(sign) { if (RT.buzz.pend.length) settleBuzz(); const f = RT.buzz.order[0]; if (!f) return; const i = playerByPid(f.pid); if (i >= 0) hostAward(i, sign); }
+function judgeFirst(sign) { if (RT.buzz.pend.length) settleBuzz(); const f = RT.buzz.order[0]; if (!f) return; const i = playerByPid(f.pid); if (i < 0) return; if (humBuzz(G.live.open)) humJudge(i, sign); else hostAward(i, sign); }
+/* Hum it: the first to buzz names the song. Right: they and the hummer split the points.
+   Wrong: they're out of this one (no points lost) and the others can buzz again. */
+function humJudge(i, sign) {
+  const o = G.live.open, b = RT.buzz, p = G.live.players[i]; if (!humBuzz(o) || !p) return;
+  if (b.pend.length) settleBuzz();
+  if (sign > 0) { hostMg('split', { i }); return; }
+  const key = entryKey(p); if (!key) return;
+  b.out.add(key); b.order = b.order.filter(x => x.key !== key);
+  RT.outbox.push({ t: 'fx', sound: 'wrong', toast: HT(`${p.name}: not that one`, `${p.name}: no es esa`), tone: 'bad' });
+  sysChat(HT(`${p.name} guessed wrong and is out of this one`, `${p.name} fall\u00f3 y queda fuera de esta`));
+  if (b.openedAt && !b.armed) armBuzz(b);
+  commit();
+}
 function hostUndo() {
   const L = G.live, h = L.history.pop(); if (!h) return;
   const p = L.players.find(x => x.id === h.id); if (p) p.score -= h.d;
@@ -5579,7 +5643,7 @@ function appendHostChat(m) {
 
 function syncBuzzTop() {
   const bt = $('#buzzTop'); if (!bt || !G) return;
-  const o = G.live.open, can = !!(G.settings.buzzers && o && o.phase === 'clue' && !o.revealed && !o.dd && !o.jester && !o.mime && !o.mg), armed = can && !!(RT.buzz && RT.buzz.armed);
+  const o = G.live.open, can = !!(G.settings.buzzers && o && o.phase === 'clue' && !o.revealed && !o.dd && !o.jester && (!(o.mime || o.mg) || humBuzz(o))), armed = can && !!(RT.buzz && RT.buzz.armed);
   bt.disabled = !can; bt.className = 'btn sm ' + (armed ? 'bad' : can ? 'go' : 'ghost');
   bt.innerHTML = `${icon('bolt', 16)}${armed ? 'Lock buzzers' : 'Open buzzers'}`;
   document.body.classList.toggle('buzz-open', armed && !RT.buzz.order.length);
@@ -5715,16 +5779,35 @@ function mgPin(o) {
   }
   if (k === 'who') {
     const q = o.qLeft ?? WHO_QUESTIONS;
-    return `<div class="mg-box"><div class="mg-q"><button class="btn sm" data-act="mg" data-a="unask" title="Give a question back">+1</button><div class="mq-n"><b data-notr>${q}</b><span>questions left</span></div><button class="btn primary" data-act="mg" data-a="ask"${q ? '' : ' disabled'}>Question asked</button></div>
+    return `<div class="mg-box"><div class="mg-q"><button class="btn sm" data-act="mg" data-a="unask" title="Give a question back">+1</button><div class="mq-n"><b data-notr>${q}</b><span>questions left</span></div><button class="btn primary mq-minus" data-act="mg" data-a="ask"${q ? '' : ' disabled'} title="Take one question away">\u22121 question <span class="kbd">Q</span></button></div>
       <div class="pj-btns mgb"><button class="btn ok jk" data-act="mg" data-a="win"><span class="pj-l">Guessed it</span><b class="pj-v" data-notr>+${esc(pre + fmtNum(v))}</b></button><button class="btn bad jk" data-act="mg" data-a="nobody"><span class="pj-l">${q ? 'Gave up' : 'Out of questions'}</span>${lose}</button></div>
-      <p class="pin-hint">Only yes-or-no questions. Press Question asked after each one.</p></div>`;
+      <p class="pin-hint">Only yes-or-no questions. Take one away after each question.</p></div>`;
   }
+  if (k === 'hum' && G.settings.buzzers) return humPin(o, actor, v, half, pre, lose);
   const others = L.players.filter(p => L.teams || p !== actor);   /* with teams, a teammate can guess too */
   return `<div class="mg-box"><div class="mg-h"><span>Who guessed it?</span><small><span>They and</span> <b data-notr>${esc(perfName(o) || actor.name)}</b> <span>each get</span> <b data-notr>${esc(pre + fmtNum(half))}</b></small></div>
     <div class="mg-others big">${others.map(p => `<button class="btn ok" data-act="mg" data-a="split" data-i="${L.players.indexOf(p)}" data-notr>${esc(p.name)}</button>`).join('') || '<span class="hp-muted small">Add players first</span>'}</div>
     <div class="pj-btns mgb"><button class="btn bad jk" data-act="mg" data-a="nobody"><span class="pj-l">Nobody guessed</span>${lose}</button><button class="btn bad jk" data-act="mg" data-a="rule"><span class="pj-l">${k === 'draw' ? 'Wrote letters' : k === 'hum' ? 'Used words' : k === 'taboo' ? 'Said a banned word' : 'Talked'}</span>${lose}</button></div>
     <div class="pin-sub"><button class="btn sm" data-act="timer" data-s="60">${icon('timer', 16)}60s</button>${k === 'draw' ? '<button class="btn sm ghost" data-act="mg" data-a="inkClear">Clear the drawing</button>' : ''}</div>
     <p class="pin-hint">${k === 'draw' ? 'No letters or numbers in the drawing. Players can also type guesses: the first right one scores by itself.' : k === 'hum' ? 'Humming only: no words or lyrics.' : k === 'taboo' ? 'Describe it with words, without saying it or any banned word.' : 'No words or sounds.'}</p></div>`;
+}
+/* Hum it with buzzers: everyone but the hummer buzzes in, and the host judges the first in line */
+function humPin(o, actor, v, half, pre, lose) {
+  const L = G.live, b = RT.buzz, first = b.order[0];
+  let h = '<div class="mg-box">';
+  if (first) {
+    const i = playerByPid(first.pid);
+    h += `<div class="pin-judge"><div class="pj-who">${icon('bolt', 20)}<b data-notr>${esc(first.name)}</b> buzzed first<span data-notr>${(first.ms / 1000).toFixed(2)}s</span></div>
+      ${i >= 0 ? `<div class="pj-btns"><button class="btn ok jk" data-act="humJudge" data-i="${i}" data-s="1"><span class="pj-l">${icon('check', 16)}<span>Right</span></span><b class="pj-v" data-notr>+${esc(pre + fmtNum(half))}</b><span class="kbd">Y</span></button><button class="btn bad jk" data-act="humJudge" data-i="${i}" data-s="-1"><span class="pj-l">${icon('minus', 16)}<span>Wrong</span></span><small class="pj-v">Out</small><span class="kbd">N</span></button></div>` : `<p class="hp-muted"><span data-notr>${esc(first.name)}</span> isn\u2019t on the scoreboard. <button class="btn sm" data-act="addBuzzer">Add them</button></p>`}
+      ${b.order.length > 1 ? `<div class="pj-next">Next in line: ${b.order.slice(1).map((x, n) => `${ordinal(n + 2)} ${esc(x.name)}`).join(', ')}</div>` : ''}</div>`;
+  } else if (b.armed) h += `<div class="bigbuzz is-open" role="status"><span class="bb-row">${icon('bolt', 34)}<span>Buzzers are open</span></span><small>Waiting for someone to buzz\u2026</small></div>`;
+  else h += `<button class="bigbuzz" data-act="buzz">${icon('bolt', 34)}<span>${b.openedAt ? 'Open buzzers again' : 'Open buzzers'}</span><span class="kbd">B</span></button>`;
+  const outs = L.players.filter(p => b.out.has(entryKey(p))).map(p => `<span data-notr>${esc(p.name)}</span>`);
+  h += `<div class="pj-btns mgb"><button class="btn bad jk" data-act="mg" data-a="nobody"><span class="pj-l">Nobody guessed</span>${lose}</button><button class="btn bad jk" data-act="mg" data-a="rule"><span class="pj-l">Used words</span>${lose}</button></div>
+    ${outs.length ? `<p class="hp-muted small"><span>Out of this one:</span> ${outs.join(', ')}</p>` : ''}
+    <div class="pin-sub"><button class="btn sm" data-act="timer" data-s="60">${icon('timer', 16)}60s</button>${b.armed && !first ? '<button class="btn sm ghost" data-act="buzz">Lock buzzers <span class="kbd">B</span></button>' : ''}</div>
+    <p class="pin-hint">Humming only: no words or lyrics.</p><p class="pin-hint">Everyone else buzzes in. Right: the guesser and the hummer split the points. Wrong: that player is out of this one, no points lost.</p></div>`;
+  return h;
 }
 function fjPin() {
   const L = G.live, f = L.fj, F = G.final || {}, all = L.players;
@@ -6048,6 +6131,7 @@ function bindPanel(pane) {
       case 'buzzReset': { const was = !!RT.buzz.openedAt; resetBuzz(was); commit(); break; }
       case 'addBuzzer': { const f = RT.buzz.order[0]; if (f && playerByPid(f.pid) < 0) { if (teamsOn()) { joinTeam(f.pid, f.name, null, false); commit(); } else if (addPlayer(f.name, f.pid)) commit(); } break; }
       case 'award': hostAward(i, +d.s); break;
+      case 'humJudge': humJudge(i, +d.s); break;
       case 'undo': hostUndo(); break;
       case 'randomPick': hostRandomPicker(); break;
       case 'testPlayer': {
@@ -6124,7 +6208,8 @@ document.addEventListener('keydown', e => {
   else if ((k === 'y' || k === 'Y') && !e.altKey) { judgeFirst(1); }
   else if ((k === 'n' || k === 'N') && !e.altKey) { judgeFirst(-1); }
   else if ((k === 'r' || k === 'R') && !e.altKey) { if (o) { e.preventDefault(); hostReplay(); } }
-  else if ((k === 'b' || k === 'B') && !e.altKey) { if (o && !o.mime && !o.mg) { e.preventDefault(); hostToggleBuzzers(); } }
+  else if ((k === 'b' || k === 'B') && !e.altKey) { if (o && (!(o.mime || o.mg) || humBuzz(o))) { e.preventDefault(); hostToggleBuzzers(); } }
+  else if ((k === 'q' || k === 'Q') && !e.altKey) { if (o && o.mg === 'who' && !o.revealed && (o.actor || o.actorPid)) { e.preventDefault(); hostMg('ask'); } }
   else if (/^[1-9]$/.test(k) && !e.altKey) {
     const i = +k - 1; if (L.players[i]) { RT.selPlayer = RT.selPlayer === i ? -1 : i; renderHostPanel(); }
   } else if (k === 'ArrowUp' || k === 'ArrowDown') {
@@ -6968,8 +7053,9 @@ function startPlayer(code, name, test, team) {
     <div class="chat-log" id="chatLog" aria-live="polite"></div>
     <form class="chat-form" id="chatForm"><input class="txt" id="chatIn" maxlength="300" placeholder="Say something" autocomplete="off"><button class="btn sm primary" type="submit">Send</button></form>
   </aside>
-  <div class="secret hidden" id="secret" role="dialog" aria-modal="true"><div class="sc-card"><div class="sc-lbl" id="scLbl"></div><div class="sc-word" id="scWord" data-notr></div><img class="sc-img hidden" id="scImg" alt=""><div class="sc-hint" id="scHint"></div><button class="btn primary big" id="scHide"></button></div></div>
+  <div class="secret hidden covered" id="secret" role="dialog" aria-modal="true"><div class="sc-card"><div class="sc-lbl" id="scLbl"></div><div class="sc-go" id="scGo" data-notr></div><button class="btn primary big sc-rev" id="scRev" type="button" data-notr></button><div class="sc-word" id="scWord" data-notr></div><img class="sc-img hidden" id="scImg" alt=""><div class="sc-hint" id="scHint"></div><button class="btn primary big" id="scHide"></button></div></div>
   <button class="pill sc-peek hidden" id="scPeek"></button>
+  <div class="pick-view" id="pickView" aria-hidden="true"><div class="pk-bar"><b class="pk-t" data-notr></b><button class="btn sm pk-x" id="pickX" type="button" data-notr></button></div><div class="pk-slot" id="pickSlot"></div></div>
 </div>`;
   const buzz = $('#buzz'), bnote = $('#bnote'), pst = $('#pst'), chat = $('#chat'), chatLog = $('#chatLog'), unreadEl = $('#unread');
   JBUI.send = m => sendToHost(m);
@@ -6980,12 +7066,41 @@ function startPlayer(code, name, test, team) {
   const scr = createScreen($('#scr'), { waitText: I18N.str('Connecting to the host'), muted, onInk: (m, I) => pvOnInk(m, I), onState: st => { S = st; update(); }, onTile: (c, r) => sendToHost({ t: 'pick', c, r }), onReady: (key, side) => sendToHost({ t: 'mready', key, side }) });
   const setSt = (kind, text) => { pst.className = 'pill ' + kind; $('span', pst).textContent = text; if (!S) scr.setWait(I18N.str(text)); };
   const vib = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  /* Picking a tile on the phone: the board fills the whole phone (sideways while it's held upright, or in real full screen
+     where the phone allows it), and it goes back to the buzzer as soon as the tile opens */
+  const scrEl = $('#scr'), scrHome = scrEl.parentNode, scrNext = scrEl.nextSibling;
+  let pickFs = false, myPickNow = false;
   const showBoard = (v, forPick) => {
     boardOn = !!v; boardForPick = !!(v && forPick);
-    document.body.classList.toggle('room-board', boardOn);
+    const full = boardOn && boardForPick && roomNow, slot = $('#pickSlot');
+    document.body.classList.toggle('room-board', boardOn && !full);
+    document.body.classList.toggle('room-pick', full);
+    if (full && scrEl.parentNode !== slot) slot.appendChild(scrEl);
+    else if (!full && scrEl.parentNode !== scrHome) scrHome.insertBefore(scrEl, scrNext);
+    $('#pickView').setAttribute('aria-hidden', full ? 'false' : 'true');
+    $('#pickView .pk-t').textContent = T('Your pick! Tap a tile', '\u00a1Te toca elegir! Toca una casilla');
+    $('#pickX').textContent = T('\u2715 Back to the buzzer', '\u2715 Volver al bot\u00f3n');
+    if (!full && pickFs) {
+      pickFs = false;
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
+    }
     const b = $('#boardBtn'); b.classList.toggle('on', boardOn); $('span', b).textContent = boardOn ? T('Hide board', 'Ocultar tablero') : T('Board', 'Tablero');
     if (boardOn) setTimeout(() => scr.refit(), 30);
   };
+  const pickFull = () => {
+    showBoard(true, true);
+    const de = document.documentElement;
+    if (!roomNow || document.fullscreenElement || !de.requestFullscreen || !matchMedia('(pointer:coarse)').matches) return;
+    try {
+      de.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+        if (!boardForPick) { try { document.exitFullscreen().catch(() => {}); } catch (e) {} return; }   /* the pick was over before full screen came on */
+        pickFs = true;
+        try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      }).catch(() => {});
+    } catch (e) {}
+  };
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) pickFs = false; });
   /* the host says whether everyone is in the room with a big screen; then this phone is just a buzzer: no sound, no videos, no music */
   function setRoom(v) {
     roomNow = !!v;
@@ -6995,8 +7110,9 @@ function startPlayer(code, name, test, team) {
     if (!roomNow) showBoard(false);
     sndReport(false);
   }
-  $('#boardBtn').onclick = e => { showBoard(!boardOn); e.currentTarget.blur(); };
-  $('#rmPick').onclick = () => showBoard(true, true);
+  $('#boardBtn').onclick = e => { if (!boardOn && myPickNow) pickFull(); else showBoard(!boardOn); e.currentTarget.blur(); };
+  $('#rmPick').onclick = () => pickFull();
+  $('#pickX').onclick = () => showBoard(false);
   showBoard(false);
   Wake.on();
   const setMuteIcon = () => { $('#muteBtn').innerHTML = icon(muted ? 'mute' : 'vol', 16); };
@@ -7026,28 +7142,48 @@ function startPlayer(code, name, test, team) {
     : d.kind === 'taboo' ? T('Describe it! Don\u2019t say it or the banned words', '\u00a1Descr\u00edbela! Sin decirla ni usar las palabras prohibidas')
     : T('You\u2019re acting! No talking or sounds', '\u00a1Te toca actuar! Sin hablar ni hacer ruidos');
   const peekLbl = d => d.kind === 'who' ? T('\u2753 Show the character', '\u2753 Ver el personaje') : d.kind === 'hum' ? T('\u{1F3B5} Show my song', '\u{1F3B5} Ver mi canci\u00f3n') : d.kind === 'taboo' ? T('\u{1F6AB} Show my word', '\u{1F6AB} Ver mi palabra') : T('\u{1F3AD} Show my word', '\u{1F3AD} Ver mi palabra');
+  /* covered until they tap: a secret word pops up on a phone that others may be looking at */
+  const coverLbl = d => d.kind === 'who' ? T(`${d.who || 'Someone'} is guessing who they are`, `${d.who || 'Alguien'} est\u00e1 adivinando qui\u00e9n es`) : T('You\u2019re up!', '\u00a1Te toca!');
+  const coverGo = d => d.kind === 'who' ? T('Keep your screen away from them', 'Que no vea tu pantalla') : roomNow ? T('Stand up and go center stage', 'P\u00e1rate y pasa al frente') : T('Get ready, everyone is watching', 'Prep\u00e1rate, todos te miran');
+  const revLbl = d => d.kind === 'who' ? T('Tap to see the character', 'Toca para ver el personaje') : d.kind === 'hum' ? T('Tap to see your song', 'Toca para ver tu canci\u00f3n') : T('Tap to see your word', 'Toca para ver tu palabra');
+  const privLine = d => d.kind === 'who' ? T(`\u2753 Everyone but ${d.who} sees this. The character: ${d.text}`, `\u2753 Todos menos ${d.who} ven esto. El personaje: ${d.text}`) : d.kind === 'hum' ? T(`\u{1F3B5} Only you can see this. Hum: ${d.text}`, `\u{1F3B5} Solo t\u00fa ves esto. Tararea: ${d.text}`) : d.kind === 'taboo' ? T(`\u{1F6AB} Only you can see this. Describe: ${d.text}`, `\u{1F6AB} Solo t\u00fa ves esto. Describe: ${d.text}`) : d.kind === 'draw' ? T(`\u270f\ufe0f Only you can see this. Draw: ${d.text}`, `\u270f\ufe0f Solo t\u00fa ves esto. Dibuja: ${d.text}`) : T(`\u{1F3AD} Only you can see this. Act out: ${d.text}`, `\u{1F3AD} Solo t\u00fa ves esto. Act\u00faa: ${d.text}`);
+  let scLogged = '';
+  const logSecret = d => { const k = d.key + '|' + d.text; if (scLogged !== k) { scLogged = k; addMsg({ priv: true, text: privLine(d) }); } };   /* in the chat only once it's been seen */
+  const paintSecret = () => {
+    const d = secret; if (!d || d.kind === 'draw') return;
+    const cov = secretEl.classList.contains('covered');
+    $('#scLbl').textContent = cov ? coverLbl(d) : secLbl(d);
+    $('#scGo').textContent = cov ? coverGo(d) : '';
+    $('#scRev').textContent = revLbl(d);
+    $('#scWord').textContent = cov ? '' : d.text || '?';
+    $('#scHint').textContent = cov ? '' : d.kind === 'who' ? (d.hint ? T(`Their hint: ${d.hint}`, `Su pista: ${d.hint}`) : '') : (d.hint || '');
+    { const im = $('#scImg'); if (!cov && d.kind === 'who' && /^https?:\/\//.test(d.img || '')) { if (im.getAttribute('src') !== d.img) im.src = d.img; im.classList.remove('hidden'); } else { im.removeAttribute('src'); im.classList.add('hidden'); } }
+    $('#scHide').textContent = T('Accept', 'Aceptar');
+    peekEl.textContent = peekLbl(d);
+  };
   const showSecret = d => {
     const fresh = !secret || secret.key !== d.key || secret.text !== d.text || secret.kind !== d.kind;
     secret = d;
-    if (d.kind === 'draw') { openPad(d); if (fresh) addMsg({ priv: true, text: T(`\u270F\uFE0F Only you can see this. Draw: ${d.text}`, `\u270F\uFE0F Solo t\u00fa ves esto. Dibuja: ${d.text}`) }); return; }
-    $('#scLbl').textContent = secLbl(d);
-    $('#scWord').textContent = d.text || '?';
-    $('#scHint').textContent = d.kind === 'who' ? (d.hint ? T(`Their hint: ${d.hint}`, `Su pista: ${d.hint}`) : '') : (d.hint || '');
-    { const im = $('#scImg'); if (d.kind === 'who' && /^https?:\/\//.test(d.img || '')) { im.src = d.img; im.classList.remove('hidden'); } else { im.removeAttribute('src'); im.classList.add('hidden'); } }
-    const hb = $('#scHide'); hb.textContent = T('Accept', 'Aceptar'); hb.disabled = true; clearTimeout(scT); scT = setTimeout(() => { hb.disabled = false; }, 1300);
-    if (fresh) addMsg({ priv: true, text: d.kind === 'who' ? T(`\u2753 Everyone but ${d.who} sees this. The character: ${d.text}`, `\u2753 Todos menos ${d.who} ven esto. El personaje: ${d.text}`) : d.kind === 'hum' ? T(`\u{1F3B5} Only you can see this. Hum: ${d.text}`, `\u{1F3B5} Solo t\u00fa ves esto. Tararea: ${d.text}`) : d.kind === 'taboo' ? T(`\u{1F6AB} Only you can see this. Describe: ${d.text}`, `\u{1F6AB} Solo t\u00fa ves esto. Describe: ${d.text}`) : T(`\u{1F3AD} Only you can see this. Act out: ${d.text}`, `\u{1F3AD} Solo t\u00fa ves esto. Act\u00faa: ${d.text}`) });
-    peekEl.textContent = peekLbl(d);
+    if (d.kind === 'draw') { openPad(d); return; }
+    if (fresh) secretEl.classList.add('covered');
+    paintSecret();
     secretEl.classList.remove('hidden'); peekEl.classList.add('hidden');
+  };
+  $('#scRev').onclick = () => {
+    if (!secret) return;
+    secretEl.classList.remove('covered'); paintSecret(); vib(15);
+    const hb = $('#scHide'); hb.disabled = true; clearTimeout(scT); scT = setTimeout(() => { hb.disabled = false; }, 900);
+    logSecret(secret);
   };
   const clearSecret = () => { secret = null; secretEl.classList.add('hidden'); peekEl.classList.add('hidden'); closePad(); };
   /* the drawing pad: the drawer's phone. Each step goes to the host as it happens, so everyone watches it live. */
-  let pad = null;
+  let pad = null, padSeen = null;
   function closePad() { if (pad) { pad.stop(); pad.el.remove(); pad = null; document.body.classList.remove('drawing'); } }
   function openPad(d) {
-    if (pad && pad.key === d.key) { $('.pad-word', pad.el).textContent = d.text || '?'; return; }
+    if (pad && pad.key === d.key) { pad.text = d.text || '?'; pad.word(); return; }
     closePad();
     const el = document.createElement('div'); el.className = 'pad'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('Draw it', 'Dib\u00fajalo'));
-    el.innerHTML = `<div class="pad-top"><div class="pad-lbl"><span class="pad-l1"></span><b class="pad-time" data-notr></b></div><div class="pad-word" data-notr></div><div class="pad-sub"></div><div class="pad-feed" data-notr aria-live="polite"></div></div>
+    el.innerHTML = `<div class="pad-top"><div class="pad-lbl"><span class="pad-l1"></span><b class="pad-time" data-notr></b></div><button type="button" class="btn primary pad-rev" data-notr></button><div class="pad-word" data-notr></div><div class="pad-sub"></div><div class="pad-feed" data-notr aria-live="polite"></div></div>
       <div class="pad-cvw"><canvas class="pad-cv" width="${INK_W}" height="${INK_H}"></canvas></div>
       <div class="pad-tools"><div class="pad-colors">${INK_COLORS.map(c => `<button type="button" class="pc" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div>
         <div class="pad-row"><div class="pad-sizes">${INK_SIZES.map((w, i) => `<button type="button" class="ps" data-w="${w}" data-n="${i + 1}"><i style="--s:${5 + i * 6}px"></i></button>`).join('')}</div>
@@ -7071,11 +7207,13 @@ function startPlayer(code, name, test, team) {
       $$('.pc', el).forEach(b => b.setAttribute('aria-label', T('Color', 'Color') + ' ' + b.dataset.c));
     };
     labels();
-    pad = { el, key, labels, timer: t => { tEnd = t ? Date.now() + t.left : 0; tick(); }, feed: line => { const f = $('.pad-feed', el), n = document.createElement('div'); n.textContent = line; f.appendChild(n); while (f.children.length > 2) f.firstChild.remove(); },
+    pad = { el, key, labels, text: d.text || '?',
+      word: () => { const on = padSeen === key, w = $('.pad-word', el), r = $('.pad-rev', el); w.textContent = on ? pad.text : ''; w.classList.toggle('hidden', !on); r.classList.toggle('hidden', on); r.textContent = T('Tap to see your word', 'Toca para ver tu palabra'); },
+      timer: t => { tEnd = t ? Date.now() + t.left : 0; tick(); }, feed: line => { const f = $('.pad-feed', el), n = document.createElement('div'); n.textContent = line; f.appendChild(n); while (f.children.length > 2) f.firstChild.remove(); },
       stop: () => { clearInterval(tiv); if (ro) ro.disconnect(); else removeEventListener('resize', fit); },
       reset: () => { ops.length = 0; cur = null; buf = []; inkReplay(ctx, ops); } };   /* the host cleared the drawing */
     fit();
-    $('.pad-word', el).textContent = d.text || '?';
+    pad.word();
     inkReplay(ctx, ops);
     const sync = () => { $$('.pc', el).forEach(b => b.classList.toggle('on', b.dataset.c === color)); $$('.ps', el).forEach(b => b.classList.toggle('on', +b.dataset.w === size && tool === 'brush')); $('[data-tool="fill"]', el).classList.toggle('on', tool === 'fill'); $$('.ps i', el).forEach(i => { i.style.background = color === '#ffffff' ? '#c1c1c1' : color; }); };
     sync();
@@ -7097,6 +7235,7 @@ function startPlayer(code, name, test, team) {
     const up = () => { if (!cur) return; flush(); cur = null; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
     el.addEventListener('click', e => {
+      if (e.target.closest('.pad-rev')) { padSeen = key; pad.word(); vib(15); logSecret({ kind: 'draw', key, text: pad.text }); return; }
       const c = e.target.closest('.pc'); if (c) { color = c.dataset.c; if (tool === 'fill' && color === '#ffffff') tool = 'brush'; sync(); return; }
       const s = e.target.closest('.ps'); if (s) { size = +s.dataset.w; tool = 'brush'; sync(); return; }
       const t = e.target.closest('[data-tool]'); if (t) { tool = tool === 'fill' ? 'brush' : 'fill'; sync(); return; }
@@ -7107,7 +7246,7 @@ function startPlayer(code, name, test, team) {
   }
   $('#scHide').onclick = () => { secretEl.classList.add('hidden'); peekEl.classList.remove('hidden'); };
   peekEl.onclick = () => { secretEl.classList.remove('hidden'); peekEl.classList.add('hidden'); };
-  window.__onLang = () => { scr.relang(); update(); if (pad) pad.labels(); if (secret) { $('#scLbl').textContent = secLbl(secret); $('#scHide').textContent = T('Accept', 'Aceptar'); peekEl.textContent = peekLbl(secret); } };
+  window.__onLang = () => { scr.relang(); update(); if (pad) pad.labels(); if (secret) paintSecret(); if (pad) pad.word(); };
   $('#muteBtn').onclick = () => openMyVol();
   $('#fsBtn').onclick = toggleFullscreen;
   $('#chatBtn').onclick = () => showChat(!chatOpen);
@@ -7166,12 +7305,12 @@ function startPlayer(code, name, test, team) {
   /* what a phone says during a mini-game */
   function mgNote(k, o, me, iAct) {
     if (k === 'sim') return me && o.turn === me.id ? T('Your turn! Name one, quick.', '\u00a1Tu turno! Di uno, r\u00e1pido.') : o.turnName ? T(`${o.turnName}\u2019s turn. Get yours ready!`, `Turno de ${o.turnName}. \u00a1Prepara el tuyo!`) : T('Similarities: take turns naming one.', 'Similitudes: digan uno por turno.');
-    if (k === 'who') return iAct ? T(`You\u2019re guessing! Ask yes-or-no questions: ${o.qLeft} left.`, `\u00a1Te toca adivinar! Haz preguntas de s\u00ed o no: quedan ${o.qLeft}.`) : o.actor ? T(`${o.actor} is guessing. Answer only yes or no!`, `${o.actor} est\u00e1 adivinando. \u00a1Respondan solo s\u00ed o no!`) : T('What character am I? The host is picking who guesses.', '\u00bfQu\u00e9 personaje soy? El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n adivina.');
-    if (k === 'hum') return iAct ? T('You\u2019re humming! Look at your song. No words.', '\u00a1Te toca tararear! Mira tu canci\u00f3n. Sin palabras.') : o.actor ? T(`${o.actor} is humming. Shout your guess!`, `${o.actor} est\u00e1 tarareando. \u00a1Griten la respuesta!`) : T('Hum it! The host is picking who hums.', '\u00a1Tarar\u00e9alo! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n tararea.');
-    if (k === 'taboo') return iAct ? T('Describe your word! Don\u2019t say it or the banned words.', '\u00a1Describe tu palabra! Sin decirla ni usar las prohibidas.') : o.actor ? T(`${o.actor} is describing it. Shout your guess!`, `${o.actor} la est\u00e1 describiendo. \u00a1Griten la respuesta!`) : T('Taboo! The host is picking who describes it.', '\u00a1Tab\u00fa! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n describe.');
-    if (k === 'dare') return iAct ? T('Your challenge! Do it now.', '\u00a1Tu reto! Hazlo ahora.') : o.actor ? T(`${o.actor} is doing the challenge. Watch!`, `${o.actor} est\u00e1 haciendo el reto. \u00a1Miren!`) : T('Challenge! The host is picking who does it.', '\u00a1Reto! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n lo hace.');
+    if (k === 'who') return iAct ? T(`You\u2019re guessing! Go center stage and ask yes-or-no questions: ${o.qLeft} left.`, `\u00a1Te toca adivinar! Pasa al frente y haz preguntas de s\u00ed o no: quedan ${o.qLeft}.`) : o.actor ? T(`${o.actor} is guessing. Answer only yes or no!`, `${o.actor} est\u00e1 adivinando. \u00a1Respondan solo s\u00ed o no!`) : T('What character am I? The host is picking who guesses.', '\u00bfQu\u00e9 personaje soy? El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n adivina.');
+    if (k === 'hum') return iAct ? T('You\u2019re humming! Go center stage and hum your song. No words.', '\u00a1Te toca tararear! Pasa al frente y tararea tu canci\u00f3n. Sin palabras.') : o.actor ? T(`${o.actor} is humming. Shout your guess!`, `${o.actor} est\u00e1 tarareando. \u00a1Griten la respuesta!`) : T('Hum it! The host is picking who hums.', '\u00a1Tarar\u00e9alo! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n tararea.');
+    if (k === 'taboo') return iAct ? T('Go center stage and describe your word! Don\u2019t say it or the banned words.', '\u00a1Pasa al frente y describe tu palabra! Sin decirla ni usar las prohibidas.') : o.actor ? T(`${o.actor} is describing it. Shout your guess!`, `${o.actor} la est\u00e1 describiendo. \u00a1Griten la respuesta!`) : T('Taboo! The host is picking who describes it.', '\u00a1Tab\u00fa! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n describe.');
+    if (k === 'dare') return iAct ? T('Your challenge! Go center stage and do it now.', '\u00a1Tu reto! Pasa al frente y hazlo ahora.') : o.actor ? T(`${o.actor} is doing the challenge. Watch!`, `${o.actor} est\u00e1 haciendo el reto. \u00a1Miren!`) : T('Challenge! The host is picking who does it.', '\u00a1Reto! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n lo hace.');
     if (k === 'draw') return iAct ? T('You\u2019re drawing! No letters or numbers.', '\u00a1Te toca dibujar! Sin letras ni n\u00fameros.') : o.actor ? T(`${o.actor} is drawing. Type or shout your guess!`, `${o.actor} est\u00e1 dibujando. \u00a1Escribe o grita tu respuesta!`) : T('Draw it! The host is picking who draws.', '\u00a1Dib\u00fajalo! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n dibuja.');
-    return iAct ? T('You\u2019re acting! Look at your word. No talking.', '\u00a1Te toca actuar! Mira tu palabra. Sin hablar.') : o.actor ? T(`${o.actor} is acting it out. Shout your guess!`, `${o.actor} est\u00e1 haciendo la m\u00edmica. \u00a1Griten la respuesta!`) : T('Act it out! The host is picking who acts.', '\u00a1M\u00edmica! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n act\u00faa.');
+    return iAct ? T('You\u2019re acting! Go center stage and act it out. No talking.', '\u00a1Te toca actuar! Pasa al frente y act\u00faalo. Sin hablar.') : o.actor ? T(`${o.actor} is acting it out. Shout your guess!`, `${o.actor} est\u00e1 haciendo la m\u00edmica. \u00a1Griten la respuesta!`) : T('Act it out! The host is picking who acts.', '\u00a1M\u00edmica! El anfitri\u00f3n est\u00e1 eligiendo qui\u00e9n act\u00faa.');
   }
   $('#guessBox').onsubmit = e => {
     e.preventDefault();
@@ -7194,9 +7333,11 @@ function startPlayer(code, name, test, team) {
     if (secret && (!o || o.key !== secret.key || o.revealed || (secret.kind === 'who' ? iAct : ((o.actorId || o.actorPid) && !iAct)))) clearSecret();
     { const tb = $('#teamBtn'); tb.classList.toggle('hidden', !S.teams); if (S.teams) $('span', tb).textContent = me && me.team ? me.name : T('Pick a team', 'Elige equipo'); }
     const mgk = o && o.phase === 'clue' && !o.revealed ? mgKind(o) : '', mimeOpen = !!mgk;
+    const humB = mgk === 'hum' && !iAct && !!(o.actorId || o.actorPid) && !!b.on;   /* Hum it: everyone but the hummer buzzes in */
     { const gb = $('#guessBox'), on = mgk === 'draw' && !iAct && !!(o.actorId || o.actorPid); if (gb.classList.contains('hidden') === on) { gb.classList.toggle('hidden', !on); if (!on) $('#guessIn').value = ''; } }
     pvShow(o, !roomNow && mgk === 'draw' && !iAct);
     const myPick = !!(me && picker && me.id === picker.id && S.pick && S.phase === 'board' && !o);
+    myPickNow = myPick;
     scr.setPickable(myPick);
     if (roomNow) {
       $('#rmName').textContent = me && me.team ? `${name} \u00b7 ${me.name}` : me ? me.name : name;
@@ -7218,7 +7359,7 @@ function startPlayer(code, name, test, team) {
     else if (S.phase === 'final') note = T('That\u2019s the game. Thanks for playing!', 'Se acab\u00f3 el juego. \u00a1Gracias por jugar!');
     else if (o && o.phase === 'jester') note = T('Jester! A surprise mini-game is coming.', '\u00a1Buf\u00f3n! Viene un minijuego sorpresa.');
     else if (o && o.dd && !o.revealed) note = picker && me && picker.id === me.id ? (me.team ? T('Daily Double! Only your team answers this one.', '\u00a1Apuesta doble! Solo responde tu equipo.') : T('Daily Double! Only you answer this one.', '\u00a1Apuesta doble! Solo t\u00fa respondes esta.')) : T(`Daily Double: only ${picker ? picker.name : 'the picker'} answers`, `Apuesta doble: solo responde ${picker ? picker.name : 'quien eligi\u00f3'}`);
-    else if (mimeOpen) note = mgNote(mgk, o, me, iAct);
+    else if (mimeOpen && !humB) note = mgNote(mgk, o, me, iAct);
     else if (!inClue) note = myPick ? T('Your pick! Tap a tile on the board.', '\u00a1Te toca elegir! Toca una casilla del tablero.') : picker && S.phase === 'board' && !o ? T(`${picker.name} is picking`, `${picker.name} est\u00e1 eligiendo`) : T('Wait for the next clue', 'Espera la siguiente pregunta');
     else if (!b.on) note = T('Answer out loud when the host asks', 'Responde en voz alta cuando el anfitri\u00f3n te pregunte');
     else if (early) { label = T('Locked', 'Bloqueado'); cls = 'out'; note = me && me.team ? T('Too early! Your team is locked out of this one.', '\u00a1Muy pronto! Tu equipo queda fuera de esta.') : T('Too early! You\u2019re locked out of this one.', '\u00a1Muy pronto! Quedas fuera de esta.'); }
@@ -7227,17 +7368,17 @@ function startPlayer(code, name, test, team) {
     else if (idx === 0) { label = mate ? T('Your team', 'Tu equipo') : T('You\u2019re first', '\u00a1Primero!'); cls = 'first'; note = mate ? T(`Your team is first: ${mate} answers`, `Tu equipo va primero: responde ${mate}`) : T('Answer now!', '\u00a1Responde ahora!'); }
     else if (idx > 0) { label = `#${idx + 1}`; cls = 'queued'; note = mate ? T(`Your team is number ${idx + 1} in line (${mate} buzzed)`, `Tu equipo es el n\u00famero ${idx + 1} en la fila (toc\u00f3 ${mate})`) : T(`You\u2019re number ${idx + 1} in line`, `Eres el n\u00famero ${idx + 1} en la fila`); }
     else if (!b.armed && !b.opened && S.early > 0) { label = T('Wait\u2026', 'Espera\u2026'); cls = 'wait'; enabled = true; note = T(`Wait for the host. Buzzing early costs ${S.early}.`, `Espera al anfitri\u00f3n. Tocar antes de tiempo cuesta ${S.early}.`); }
-    else if (!b.armed) { note = b.opened ? T('The buzzers are closed', 'Los botones est\u00e1n cerrados') : T('The buzzer shows up here when the host opens it', 'El bot\u00f3n aparece aqu\u00ed cuando el anfitri\u00f3n lo active'); }
-    else { label = T('Buzz!', '\u00a1Tocar!'); cls = 'go'; enabled = true; note = T('Buzz now!', '\u00a1Toca ahora!'); }
+    else if (!b.armed) { note = b.opened ? T('The buzzers are closed', 'Los botones est\u00e1n cerrados') : humB ? T(`${o.actor} is humming. Your buzzer lights up here.`, `${o.actor} est\u00e1 tarareando. Tu bot\u00f3n se enciende aqu\u00ed.`) : T('The buzzer shows up here when the host opens it', 'El bot\u00f3n aparece aqu\u00ed cuando el anfitri\u00f3n lo active'); }
+    else { label = T('Buzz!', '\u00a1Tocar!'); cls = 'go'; enabled = true; note = humB ? T('Know the song? Buzz!', '\u00bfSabes la canci\u00f3n? \u00a1Toca!') : T('Buzz now!', '\u00a1Toca ahora!'); }
     if (inClue && buzzedKey === o.key + ':' + (b.opened ? 1 : 0) && idx < 0 && !out) { enabled = false; note = T('Buzzed\u2026', 'Tocaste\u2026'); }
     if (!roomNow && b.armed && b.go && ackGo !== b.go) { ackGo = b.go; const sh = scr.shown; sendToHost({ t: 'shown', go: b.go, late: sh && sh.go === b.go ? sh.late : 0 }); }   /* online: tell the host when the buzzers showed here */
     if (cls === 'go' && S.keys !== false && matchMedia('(pointer:fine)').matches) note = T('Buzz now! (Space)', '\u00a1Toca ahora! (Espacio)');
     if (roomNow && myPick && !boardOn) note = T('Your pick! Say it out loud, or choose it here.', '\u00a1Te toca elegir! Dila en voz alta o el\u00edgela aqu\u00ed.');
-    const showBuzz = !!b.on && inClue && !mimeOpen && (!!b.armed || idx >= 0 || out || early || (S.early > 0 && !b.opened));
+    const showBuzz = !!b.on && inClue && (!mimeOpen || humB) && (!!b.armed || idx >= 0 || out || early || (S.early > 0 && !b.opened));
     if (showBuzz && !buzzShown) popUntil = Date.now() + 600;
     buzzShown = showBuzz;
     buzz.textContent = label; buzz.disabled = !enabled;
-    const inView = showBuzz || (roomNow && S.phase !== 'fj' && S.phase !== 'final' && !mimeOpen);   /* in the room the buzzer is always there, lit only when it counts */
+    const inView = showBuzz || (roomNow && S.phase !== 'fj' && S.phase !== 'final' && (!mimeOpen || humB));   /* in the room the buzzer is always there, lit only when it counts */
     if (roomNow && idx === 0 && lastIdx !== 0) vib([70, 50, 70]);
     lastIdx = idx;
     buzz.className = 'buzzbtn ' + cls + (inView ? '' : ' hidden') + (Date.now() < popUntil ? ' pop' : '');
