@@ -1924,7 +1924,6 @@ body.room #app .chat-float{width:min(64%,290px)}
 @keyframes cfLife{0%{opacity:0;transform:translate(-22px,8px) scale(.9)}5%{opacity:1;transform:translate(0,0) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(0,-30px)}}
 @media (prefers-reduced-motion:reduce){.cf-m{animation:cfFade 9s linear forwards}}
 @keyframes cfFade{0%,85%{opacity:1}100%{opacity:0}}
-@media (min-width:901px){.chat-float,.chat-opt{display:none}}
 .chat-opt{display:flex;align-items:flex-start;gap:10px;margin:2px 12px 6px 20px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.06);cursor:pointer}
 .chat-opt input{flex:none;width:18px;height:18px;margin-top:1px;accent-color:var(--gold)}
 .chat-opt span{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -1969,6 +1968,20 @@ body.room.room-pick #app .pick-view{display:flex;flex-direction:column;position:
 .pick-view .pk-slot{flex:1 1 auto;min-height:0;position:relative}
 body.room #app .pv .pick-view .screen-host{display:block;position:absolute;inset:0;width:auto;height:auto;max-height:none;aspect-ratio:auto}
 .mg-q .mq-minus{min-height:46px;font-size:17px}
+</style>
+<style id="v18-chat">
+/* the chat on the big screen: messages float up in the corner, above the scores */
+.chatfeed{position:absolute;left:22px;bottom:calc(var(--scoresH) + 18px);z-index:19;display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:800px;pointer-events:none}
+.chatfeed:empty{display:none}
+.tvc{display:flex;align-items:baseline;gap:14px;max-width:100%;padding:14px 26px 16px 22px;border-radius:22px 22px 22px 6px;background:rgba(3,6,30,.9);box-shadow:inset 0 0 0 3px rgba(255,255,255,.14),6px 6px 0 #000;font:600 36px/1.25 var(--f-ui);color:#fff;animation:tvcIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.tvc b{flex:none;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;color:var(--gold)}
+.tvc span{min-width:0;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.tvc span a{color:#ffe08a}
+.tvc.tvc-host b{color:#7fe3ff}
+.tvc.out{animation:tvcOut .7s ease-in forwards}
+@keyframes tvcIn{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+@keyframes tvcOut{to{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.tvc,.tvc.out{animation:none}.tvc.out{opacity:0}}
 </style>
 </head>
 <body>
@@ -2032,7 +2045,7 @@ const LANG_PREF = () => { try { const v = JSON.parse(localStorage.getItem('tn.la
 let LANG = LANG_PREF() || (new URLSearchParams(location.search).get('lang') === 'es' ? 'es' : 'en');
 const T = (en, es) => (LANG === 'es' ? es : en);
 const HT = (en, es) => (LANG === 'es' ? es : en);
-let MASTER = 0.5;  /* master volume from the host, 0 to 1 */
+let MASTER = 1;  /* master volume from the host, 0 to 1 */
 /* Loudness curve: ears hear volume logarithmically, so a straight 0-1 slider jumps too fast. Every sound goes through this. */
 const LOUD = v => Math.pow(Math.max(0, Math.min(1, +v || 0)), 1.6);
 /* Your own volume (players set it on their device); it multiplies the host's master, so the host's master still caps everyone. */
@@ -3103,6 +3116,7 @@ function createScreen(container, opts = {}) {
     <div class="toasts"></div>
   </div>
   <div class="scores"></div>
+  <div class="chatfeed" aria-live="polite"></div>
 </div></div>`;
   const wrap = $('.stage-wrap', container), stage = $('.stage', container), q = s => $(s, stage);
   const el = {
@@ -3158,6 +3172,18 @@ function createScreen(container, opts = {}) {
     else if (m.t === 'pre') preload(m.urls);
     else if (m.t === 'fx') fx(m);
     else if (m.t === 'ink') ink(m);
+    else if (m.t === 'chat') chatFeed(m.m);
+  }
+  /* the chat on the big screen, like a video call: each message floats up in the corner and stays a while */
+  function chatFeed(c) {
+    if (!opts.chat || !c || c.sys || c.priv || c.g || !String(c.text || '').trim()) return;
+    if (self.S && self.S.chat === false) return;
+    const box = $('.chatfeed', stage); if (!box) return;
+    const d = document.createElement('div'); d.className = 'tvc' + (c.host ? ' tvc-host' : '');
+    d.innerHTML = `<b>${esc(c.host ? T('Host', 'Anfitri\u00f3n') : c.name || T('Guest', 'Invitado'))}</b><span>${richText(String(c.text))}</span>`;
+    box.appendChild(d);
+    while (box.children.length > 4) box.firstChild.remove();
+    setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 700); }, 16000);
   }
 
   function applyState(s) {
@@ -4735,7 +4761,7 @@ function openValue() {
 function pubState() {
   const L = G.live, o = L.open, b = RT.buzz;
   return {
-    v: 1, lang: LANG, vol: typeof RT.vol === 'number' ? RT.vol : 50, theme: G.settings.theme || null, texture: G.settings.texture || null, fx: G.settings.fx || null, priv: G.settings.privColor || null, keys: G.settings.keys !== false, pingPlayers: !!G.settings.pingPlayers, early: G.settings.earlyPen ? Math.max(0, G.settings.earlyAmt | 0) : 0, title: G.title, phase: L.phase, prefix: G.settings.prefix || '',
+    v: 1, lang: LANG, vol: typeof RT.vol === 'number' ? RT.vol : 100, theme: G.settings.theme || null, texture: G.settings.texture || null, fx: G.settings.fx || null, priv: G.settings.privColor || null, keys: G.settings.keys !== false, pingPlayers: !!G.settings.pingPlayers, early: G.settings.earlyPen ? Math.max(0, G.settings.earlyAmt | 0) : 0, title: G.title, phase: L.phase, prefix: G.settings.prefix || '',
     cats: G.cats.map(c => c.name), rows: G.rows.slice(),
     vals: G.cats.map((c, ci) => c.cells.map((_, ri) => cellValue(G, ci, ri))),
     empty: G.cats.map(c => c.cells.map(x => !cellFilled(x))),
@@ -4971,7 +4997,7 @@ function hostGuess(rec, m) {
   const cell = G.cats[o.c].cells[o.r], a = normGuess(actWord(cell.a));
   if (gi >= 0 && guessOk(normGuess(txt), a)) { RT.outbox.push({ t: 'fx', toast: HT(`${who} guessed it!`, `¡${who} adivinó!`), tone: 'gold' }); hostMg('split', { i: gi }); return; }
   sendAll({ t: 'fx', toast: `${who}: ${txt}` });
-  chatPush({ id: uid(), name: who, text: txt, t: now, host: false, pid: rec.pid });
+  chatPush({ id: uid(), name: who, text: txt, t: now, host: false, pid: rec.pid, g: 1 });   /* a Draw it guess: the screens already show it */
 }
 
 function hostShowDDClue() {
@@ -5232,6 +5258,8 @@ function chatPush(m) {
   const L = G.live;
   L.chat.push(m); if (L.chat.length > 100) L.chat.splice(0, L.chat.length - 100);
   sendRemote({ t: 'chat', m });
+  if (Net.bc) { try { Net.bc.postMessage({ t: 'chat', m }); } catch (e) {} }   /* the display tab shows it too */
+  if (Host.screen) Host.screen.handle({ t: 'chat', m });
   appendHostChat(m);
   saveSoon();
 }
@@ -5543,7 +5571,7 @@ async function endTestRun(silent) {
 
 function renderHost() {
   UI.mode = 'host'; lsSet('tn.mode', 'host');
-  if (typeof RT.vol !== 'number') RT.vol = Math.max(0, Math.min(100, +lsGet('tn.vol', 50) || 0));
+  if (typeof RT.vol !== 'number') { const sv = ssGet('tn.vol'); RT.vol = sv == null ? 100 : Math.max(0, Math.min(100, +sv || 0)); }   /* every game starts at full volume; only the host turns it down */
   document.body.className = 'is-host';
   if (!RT.chatSet) { RT.chatSet = true; const pref = lsGet('tn.hostChat', null); RT.chatMin = pref == null ? (innerWidth <= 1100 || innerHeight < 860) : !pref; }   /* the chat starts open only where there is room for it */
   RT.setOpen = false; RT.chatUnread = 0; RT.chatLast = ''; RT.chatNoFit = false; RT.chatForce = false;
@@ -5580,7 +5608,7 @@ function renderHost() {
   $('#homeBtn').onclick = () => exitHost('home');
   $('#buzzTop').onclick = e => { hostToggleBuzzers(); e.currentTarget.blur(); };
   $('#jbTop').onclick = e => { openJukebox('host'); e.currentTarget.blur(); };
-  $('#mvol').oninput = e => { RT.vol = +e.target.value; $('#mvolPct').textContent = RT.vol + '%'; lsSet('tn.vol', RT.vol); MASTER = RT.vol / 100; broadcastSoon(); };
+  $('#mvol').oninput = e => { RT.vol = +e.target.value; $('#mvolPct').textContent = RT.vol + '%'; ssSet('tn.vol', RT.vol); MASTER = RT.vol / 100; broadcastSoon(); };
   $('#resetGameBtn').onclick = async () => {
     const v = await choose('Reset the game?', 'Every clue goes back on the board, all scores go to 0, and everyone sees the title screen again. Players stay in the game.', [['reset', 'Yes, reset the game', 'primary']]);
     if (v !== 'reset' || !G) return;
@@ -5616,7 +5644,7 @@ function applyPreview() {
   document.body.classList.toggle('no-preview', !on);
   if (!on) { if (Host.screen) { Host.screen = null; mon.innerHTML = ''; } }
   else if (!Host.screen) {
-    Host.screen = createScreen(mon, { interactive: true, qr: true, muted: !RT.hostSound, onTile: hostOpenTile, onStage: hostStage });
+    Host.screen = createScreen(mon, { interactive: true, qr: true, chat: true, muted: !RT.hostSound, onTile: hostOpenTile, onStage: hostStage });
     if (G) syncTo(m => { if (Host.screen) Host.screen.handle(m); });
     if (RT.sel) Host.screen.setSel(RT.sel);
   }
@@ -6603,9 +6631,10 @@ async function startRemote() {
   go();
 }
 function lobbyMsg() {
-  return { t: 'lobby', title: G ? G.title : '', live: UI.mode === 'host', local: roomOn(), host: !!(UI.mode === 'host' && RT.wantHost), teams: teamsOn() ? teamList().map(t => ({ id: t.id, name: t.name, n: t.members.length })) : null };
+  return { t: 'lobby', title: G ? G.title : '', live: UI.mode === 'host', local: roomOn(), host: !!(UI.mode === 'host' && RT.wantHost && !RT.handingOff), tv: UI.mode === 'host' && (!!RT.wantHost || liveRecs().some(r => r.tv)), teams: teamsOn() ? teamList().map(t => ({ id: t.id, name: t.name, n: t.members.length })) : null };
 }
-function lobbyPush() { if (!Net.lobby.size) return; const m = lobbyMsg(); Net.lobby.forEach(c => safeSend(c, m)); }
+function lobbyPush(force) { if (!Net.lobby.size) return; const m = lobbyMsg(), k = JSON.stringify(m); if (!force && k === RT.lobbyK) return; RT.lobbyK = k; Net.lobby.forEach(c => safeSend(c, m)); }
+setInterval(() => { if (UI.mode === 'host' && G) lobbyPush(); }, 2000);   /* a big screen or a host came or went: the join page hears it */
 function setupConn(conn) {
   const md = conn.metadata || {};
   if (md.role === 'host') {   /* wants to run the game: it gets the whole game, never game messages */
@@ -6719,12 +6748,12 @@ function bootDisplay() {
   $('#app').innerHTML = `<div class="viewer"><div class="screen-host" id="scr"></div>
     <div class="chrome"><button class="pill" id="fsBtn" title="Full screen">${icon('full', 16)}Full screen</button></div>
     <div class="cover" id="cover"><button class="btn primary big" id="startBtn">Start the display</button><p>Click once so videos and sounds can play. Then screen-share this tab, or drag it to the screen everyone watches. Answers never show here until you reveal them.</p></div></div>`;
-  const scr = createScreen($('#scr'), { qr: true, waitText: 'Waiting for the host tab', onReady: (key, side) => { try { bc.postMessage({ t: 'mready', id, key, side }); } catch (e) {} } });
+  const scr = createScreen($('#scr'), { qr: true, chat: true, waitText: 'Waiting for the host tab', onReady: (key, side) => { try { bc.postMessage({ t: 'mready', id, key, side }); } catch (e) {} } });
   $('#fsBtn').onclick = toggleFullscreen;
   idleCursor();
   if (!('BroadcastChannel' in window)) { scr.setWait('This browser can\u2019t run the display tab. Use Chrome, Edge or Firefox.'); return; }
   const id = uid(), bc = new BroadcastChannel(BC_NAME);
-  bc.onmessage = e => { const m = e.data; if (!m) return; if (m.t === 'jb' && m.s) { JBP.apply(m.s); return; } if (['state', 'clue', 'answer', 'media', 'fx', 'pre', 'ink'].includes(m.t)) scr.handle(m); };
+  bc.onmessage = e => { const m = e.data; if (!m) return; if (m.t === 'jb' && m.s) { JBP.apply(m.s); return; } if (['state', 'clue', 'answer', 'media', 'fx', 'pre', 'ink', 'chat'].includes(m.t)) scr.handle(m); };
   const hello = () => bc.postMessage({ t: 'hello', id });
   hello();
   setInterval(() => bc.postMessage({ t: 'ping', id }), 3000);
@@ -6748,8 +6777,9 @@ function bootTV(raw, go) {
       <button class="btn primary big wide" id="startBtn" type="button">${icon('play', 20)}${T('Start the big screen', 'Iniciar la pantalla grande')}</button>
       <p class="hint">${T('Click once so the sound and videos can play here. Then it goes full screen. Connect this computer to the TV or projector: the host runs the game from their phone.', 'Haz clic una vez para que aquí puedan sonar el audio y los videos. Después se pone en pantalla completa. Conecta este computador a la tele o al proyector: el anfitrión dirige el juego desde su teléfono.')}</p></div></div></div>`;
   let started = false, S = null, link = null, sndSent = '', live = false;
+  try { JBP.setLocal(100, false); } catch (e) {}   /* nothing on the big screen turns the sound down: the host's volume is the only one */
   const pst = $('#pst');
-  const scr = createScreen($('#scr'), { qr: true, waitText: `${T('Room', 'Sala')} ${code} · ${T('Connecting', 'Conectando')}`, onState: st => { S = st; }, onReady: (key, side) => { if (link) link.send({ t: 'mready', key, side }); } });
+  const scr = createScreen($('#scr'), { qr: true, chat: true, waitText: `${T('Room', 'Sala')} ${code} · ${T('Connecting', 'Conectando')}`, onState: st => { S = st; }, onReady: (key, side) => { if (link) link.send({ t: 'mready', key, side }); } });
   const setSt = (kind, text) => {
     pst.className = 'pill ' + kind; $('span', pst).textContent = I18N.str(text);
     if (kind === 'ok') live = true;
@@ -6768,7 +6798,7 @@ function bootTV(raw, go) {
     onGiveUp: () => scr.setWait(T(`Can’t reach room ${code} yet. Check that the host pressed Host on their phone and that the room code matches. Still trying…`, `Todavía no se encuentra la sala ${code}. Revisa que el anfitrión haya apretado Host en su teléfono y que el código de sala sea el mismo. Seguimos intentando…`)),
     onData: d => {
       if (d.t === 'jb' && d.s) { JBP.apply(d.s); return; }
-      if (['state', 'clue', 'answer', 'media', 'fx', 'pre', 'ink'].includes(d.t)) scr.handle(d);
+      if (['state', 'clue', 'answer', 'media', 'fx', 'pre', 'ink', 'chat'].includes(d.t)) scr.handle(d);
     } });
   const start = () => {
     started = true; window.__tapped = true; SFX.unlock(); Wake.on();
@@ -6924,7 +6954,7 @@ function bootJoin(raw, autoName, test) {
   const code = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
   document.title = T('Join \u2013 Trivia Night', 'Unirse \u2013 Noche de Trivia');
   if (autoName && autoName.trim()) { startPlayer(code, autoName.trim().slice(0, 28), !!test); return; }
-  let local = new URLSearchParams(location.search).get('local') === '1', teams = null, role = 'player', team = null, gone = false, wantsHost = false;
+  let local = new URLSearchParams(location.search).get('local') === '1', teams = null, role = 'player', team = null, gone = false, wantsHost = false, tvTaken = false;
   $('#app').innerHTML = `<div class="join-screen"><form class="join-card" id="jf" novalidate>${langSwHTML()}
     <div class="jc-brand">${T('Trivia Night', 'Noche de Trivia')}</div><h1 id="jcTitle">${T('Join the game', '\u00danete al juego')}</h1>
     <p class="hint">${T('Room', 'Sala')} <span class="room">${esc(code)}</span><span class="jc-mode" id="jcMode"></span></p>
@@ -6945,9 +6975,11 @@ function bootJoin(raw, autoName, test) {
   const apply = () => {
     if (!local) role = 'player';
     if (role === 'host' && !wantsHost) role = 'player';
-    $('#jcRole').classList.toggle('hidden', !local);
-    $('#jcRole').classList.toggle('three', local && wantsHost);
+    if (role === 'tv' && tvTaken) role = 'player';   /* the room already has its big screen */
+    $('#jcRole').classList.toggle('hidden', !local || (tvTaken && !wantsHost));   /* nothing to choose but Player */
+    $('#jcRole').classList.toggle('three', local && wantsHost && !tvTaken);
     $('#jcRole .jr[data-role="host"]').classList.toggle('hidden', !(local && wantsHost));
+    $('#jcRole .jr[data-role="tv"]').classList.toggle('hidden', tvTaken);
     $('#jcHo').classList.toggle('hidden', role !== 'host');
     $$('#jcRole .jr').forEach(b => { const on = b.dataset.role === role; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     $('#jcPlayer').classList.toggle('hidden', role !== 'player');
@@ -6964,7 +6996,7 @@ function bootJoin(raw, autoName, test) {
   const lobby = hostLink({ code, id: 'lb' + uid(), role: 'lobby', onData: d => {
     if (gone || !d || d.t !== 'lobby') return;
     if (d.title) { const h = $('#jcTitle'); h.textContent = d.title; h.setAttribute('data-notr', ''); }
-    local = !!d.local; wantsHost = !!d.host; teams = Array.isArray(d.teams) && d.teams.length ? d.teams : null;
+    local = !!d.local; wantsHost = !!d.host; tvTaken = !!d.tv; teams = Array.isArray(d.teams) && d.teams.length ? d.teams : null;
     if (team && !(teams || []).some(t => t.id === team)) team = null;
     apply();
   } });
@@ -7264,7 +7296,7 @@ function startPlayer(code, name, test, team) {
     cfEl.style.bottom = Math.max(0, Math.round(box.bottom - top + 8)) + 'px';
   }
   function floatMsg(m) {
-    if (!cfOn || chatOpen || (S && S.chat === false) || !matchMedia('(max-width:900px)').matches) return;
+    if (!cfOn || chatOpen || (S && S.chat === false)) return;
     cfPlace();
     const w = document.createElement('div');
     w.className = 'cf-m' + (m.host ? ' host' : '') + (m.pid && m.pid === pid ? ' me' : '');
