@@ -1970,18 +1970,19 @@ body.room #app .pv .pick-view .screen-host{display:block;position:absolute;inset
 .mg-q .mq-minus{min-height:46px;font-size:17px}
 </style>
 <style id="v18-chat">
-/* the chat on the big screen: messages float up in the corner, above the scores */
-.chatfeed{position:absolute;left:22px;bottom:calc(var(--scoresH) + 18px);z-index:19;display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:800px;pointer-events:none}
+/* the chat on the big screen, like a stream overlay: messages pop in at the bottom and stay; older ones move up and fade at the top */
+.chatfeed{position:absolute;left:18px;bottom:calc(var(--scoresH) + 14px);z-index:19;display:flex;flex-direction:column;justify-content:flex-end;width:720px;max-height:540px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 110px);mask-image:linear-gradient(to bottom,transparent 0,#000 110px)}
 .chatfeed:empty{display:none}
-.tvc{display:flex;align-items:baseline;gap:14px;max-width:100%;padding:14px 26px 16px 22px;border-radius:22px 22px 22px 6px;background:rgba(3,6,30,.9);box-shadow:inset 0 0 0 3px rgba(255,255,255,.14),6px 6px 0 #000;font:600 36px/1.25 var(--f-ui);color:#fff;animation:tvcIn .45s cubic-bezier(.2,.9,.3,1.2) both}
-.tvc b{flex:none;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;color:var(--gold)}
-.tvc span{min-width:0;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.tvc span a{color:#ffe08a}
-.tvc.tvc-host b{color:#7fe3ff}
-.tvc.out{animation:tvcOut .7s ease-in forwards}
-@keyframes tvcIn{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
-@keyframes tvcOut{to{opacity:0;transform:translateY(14px)}}
-@media (prefers-reduced-motion:reduce){.tvc,.tvc.out{animation:none}.tvc.out{opacity:0}}
+.tvc{display:grid;grid-template-rows:1fr;animation:tvcGrow .3s ease-out both}
+.tvc-b{min-height:0;overflow:hidden;padding:10px 12px 8px 0}
+.tvc-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;width:fit-content;max-width:100%;overflow:hidden;padding:11px 22px 13px 18px;border-radius:20px 20px 20px 6px;background:rgba(3,6,30,.86);box-shadow:inset 0 0 0 2px rgba(255,255,255,.13),5px 5px 0 #000;font:600 34px/1.27 var(--f-ui);color:#fff;overflow-wrap:anywhere;transform-origin:0 100%;animation:tvcPop .55s cubic-bezier(.2,1.5,.4,1) both}
+.tvc-t b{margin-right:12px;font-weight:800;color:var(--nc,#ffd166)}
+.tvc-t a{color:#ffe08a}
+.tvc-host .tvc-t{box-shadow:inset 0 0 0 3px rgba(127,227,255,.6),5px 5px 0 #000}
+.tvc.quiet,.tvc.quiet .tvc-t{animation:none}
+@keyframes tvcGrow{from{grid-template-rows:0fr}}
+@keyframes tvcPop{0%{opacity:0;transform:translate(-26px,10px) scale(.55)}55%{opacity:1}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tvc,.tvc-t{animation:none}}
 </style>
 </head>
 <body>
@@ -3173,22 +3174,27 @@ function createScreen(container, opts = {}) {
     else if (m.t === 'fx') fx(m);
     else if (m.t === 'ink') ink(m);
     else if (m.t === 'chat') chatFeed(m.m);
+    else if (m.t === 'chatlog' && Array.isArray(m.list)) { const box = $('.chatfeed', stage); if (box) box.innerHTML = ''; m.list.slice(-20).forEach(c => chatFeed(c, true)); }   /* just joined: the latest messages, already there */
   }
-  /* the chat on the big screen, like a video call: each message floats up in the corner and stays a while */
-  function chatFeed(c) {
+  /* the chat on the big screen, like a stream overlay: each message pops in at the bottom and stays,
+     older ones move up and fade out at the top, so the room always sees the latest */
+  const TVC_COLORS = ['#ff7a7a', '#ffd166', '#5ee08a', '#5ab0ff', '#c792ff', '#ff9f43', '#3ee0c8', '#ff7ab8', '#8be9ff', '#d4ff6a'];
+  const tvcColor = n => { let h = 7; for (const ch of String(n)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return TVC_COLORS[h % TVC_COLORS.length]; };
+  function chatFeed(c, quiet) {
     if (!opts.chat || !c || c.sys || c.priv || c.g || !String(c.text || '').trim()) return;
     if (self.S && self.S.chat === false) return;
     const box = $('.chatfeed', stage); if (!box) return;
-    const d = document.createElement('div'); d.className = 'tvc' + (c.host ? ' tvc-host' : '');
-    d.innerHTML = `<b>${esc(c.host ? T('Host', 'Anfitri\u00f3n') : c.name || T('Guest', 'Invitado'))}</b><span>${richText(String(c.text))}</span>`;
+    const nm = c.host ? T('Host', 'Anfitri\u00f3n') : c.name || T('Guest', 'Invitado');
+    const d = document.createElement('div'); d.className = 'tvc' + (c.host ? ' tvc-host' : '') + (quiet ? ' quiet' : '');
+    d.innerHTML = `<div class="tvc-b"><div class="tvc-t" style="--nc:${c.host ? '#7fe3ff' : tvcColor(nm)}"><b>${esc(nm)}</b><span>${richText(String(c.text))}</span></div></div>`;
     box.appendChild(d);
-    while (box.children.length > 4) box.firstChild.remove();
-    setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 700); }, 16000);
+    while (box.children.length > 7) box.firstChild.remove();
   }
 
   function applyState(s) {
     const prev = self.S || {};
     self.S = s;
+    if (s.chat === false && opts.chat) { const box = $('.chatfeed', stage); if (box && box.firstChild) box.innerHTML = ''; }   /* the host turned the chat off */
     const bb = s.buzz;   /* how late this screen showed the buzzers: online, each player answers to their own screen */
     if (bb && bb.armed && bb.go && (!self.shown || self.shown.go !== bb.go)) { const l = HostClock.ok ? Math.max(0, Math.round(hostNow() - bb.go)) : 0; self.shown = { go: bb.go, late: l <= LATE_MAX ? l : 0 }; }
     if ('theme' in s || 'texture' in s || 'fx' in s) applyLook(s.theme, s.texture, s.fx);
@@ -5645,7 +5651,7 @@ function applyPreview() {
   if (!on) { if (Host.screen) { Host.screen = null; mon.innerHTML = ''; } }
   else if (!Host.screen) {
     Host.screen = createScreen(mon, { interactive: true, qr: true, chat: true, muted: !RT.hostSound, onTile: hostOpenTile, onStage: hostStage });
-    if (G) syncTo(m => { if (Host.screen) Host.screen.handle(m); });
+    if (G) syncTo(m => { if (Host.screen) Host.screen.handle(m); }, true);
     if (RT.sel) Host.screen.setSel(RT.sel);
   }
   const b = $('#prevBtn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
@@ -6652,7 +6658,7 @@ function setupConn(conn) {
   if (md.role === 'tv') Object.assign(rec, { tv: true, pid: '', name: 'Big screen', sid: String(md.sid || '').slice(0, 40) });
   conn.on('open', () => {
     Net.conns.set(conn.connectionId, rec);
-    syncTo(m => safeSend(conn, m), !rec.tv);
+    syncTo(m => safeSend(conn, m), true);
     onScreenMsg(rec.tv ? { t: 'hello', role: 'tv', sid: rec.sid } : { t: 'hello', name: rec.name, pid: rec.pid, test: rec.test, team: md.team || null }, { rec });
   });
   conn.on('data', d => onScreenMsg(d, { rec }));
@@ -6677,7 +6683,7 @@ function onScreenMsg(m, from) {
     if (m.t === 'hello') {
       const had = Net.locals.size; Net.locals.set(id, Date.now());
       if (!had) { RT.hostSound = false; updateHostAudio(); }
-      syncTo(x => { try { Net.bc.postMessage(x); } catch (e) {} });
+      syncTo(x => { try { Net.bc.postMessage(x); } catch (e) {} }, true);
       renderHostPanel();
     } else if (m.t === 'ping') Net.locals.set(id, Date.now());
     else if (m.t === 'mready') { Net.lready = Net.lready || {}; (Net.lready[id] = Net.lready[id] || new Set()).add(m.key + ':' + m.side); readySoon(); }
@@ -6753,7 +6759,7 @@ function bootDisplay() {
   idleCursor();
   if (!('BroadcastChannel' in window)) { scr.setWait('This browser can\u2019t run the display tab. Use Chrome, Edge or Firefox.'); return; }
   const id = uid(), bc = new BroadcastChannel(BC_NAME);
-  bc.onmessage = e => { const m = e.data; if (!m) return; if (m.t === 'jb' && m.s) { JBP.apply(m.s); return; } if (['state', 'clue', 'answer', 'media', 'fx', 'pre', 'ink', 'chat'].includes(m.t)) scr.handle(m); };
+  bc.onmessage = e => { const m = e.data; if (!m) return; if (m.t === 'jb' && m.s) { JBP.apply(m.s); return; } if (['state', 'clue', 'answer', 'media', 'fx', 'pre', 'ink', 'chat', 'chatlog'].includes(m.t)) scr.handle(m); };
   const hello = () => bc.postMessage({ t: 'hello', id });
   hello();
   setInterval(() => bc.postMessage({ t: 'ping', id }), 3000);
@@ -6798,7 +6804,7 @@ function bootTV(raw, go) {
     onGiveUp: () => scr.setWait(T(`Can’t reach room ${code} yet. Check that the host pressed Host on their phone and that the room code matches. Still trying…`, `Todavía no se encuentra la sala ${code}. Revisa que el anfitrión haya apretado Host en su teléfono y que el código de sala sea el mismo. Seguimos intentando…`)),
     onData: d => {
       if (d.t === 'jb' && d.s) { JBP.apply(d.s); return; }
-      if (['state', 'clue', 'answer', 'media', 'fx', 'pre', 'ink', 'chat'].includes(d.t)) scr.handle(d);
+      if (['state', 'clue', 'answer', 'media', 'fx', 'pre', 'ink', 'chat', 'chatlog'].includes(d.t)) scr.handle(d);
     } });
   const start = () => {
     started = true; window.__tapped = true; SFX.unlock(); Wake.on();
