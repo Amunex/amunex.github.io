@@ -630,14 +630,30 @@ button.hcard:hover{border-color:var(--gold);transform:translateY(-2px)}
 @media (prefers-reduced-motion:reduce){.buzzbtn.pop{animation:none!important}}
 
 /* silhouette pictures: black on a burst of rays until the reveal, then in color */
-.mbox.sil{border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(255,246,190,.95) 0,rgba(255,213,64,.75) 20%,rgba(255,213,64,0) 50%),repeating-conic-gradient(from 3deg at 50% 50%,#1b5bd0 0deg 9deg,#2f87f2 9deg 18deg)}
+.mbox.sil,.mbox.frame.bg{border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(255,246,190,.95) 0,rgba(255,213,64,.75) 20%,rgba(255,213,64,0) 50%),repeating-conic-gradient(from 3deg at 50% 50%,#1b5bd0 0deg 9deg,#2f87f2 9deg 18deg)}
 .mbox.sil>img{padding:4%;box-sizing:border-box}
-.mbox.sil img{filter:brightness(0) drop-shadow(0 0 3px rgba(255,255,255,.55));transition:filter 1.1s ease}
+.mbox.sil img{filter:brightness(0) drop-shadow(0 0 3px rgba(255,255,255,.55));transition:filter .7s ease}
 .mbox.sil .zframe{background:transparent;box-shadow:none}
 .clue.revealed .mbox.sil img{filter:none}
 .clue.revealed.apic .mbox.pic[data-side="q"]{display:none}   /* the answer's own picture takes the clue picture's place */
 .mitem .mctl .btn.sil-on,.mitem .mctl .btn.sil-on:hover{background:var(--gold);border-color:var(--gold);color:#1b1400}
 @media (prefers-reduced-motion:reduce){.mbox.sil img{transition:none}}
+/* "Who's that?" pictures sit in a frame that keeps its spot and size. At the reveal it flashes, and the shadow turns into the
+   character, or into the answer's own picture in the same frame, still on its background. The answer takes the question's place. */
+.clue.framed .clue-body{align-self:stretch}   /* full width, so the frame doesn't follow the length of the words above it */
+.clue.framed .clue-media{position:relative;align-items:center}
+.mbox.frame{flex:none;display:block;position:relative;width:min(100%,calc(var(--mh,600px) * 16 / 9));height:auto;aspect-ratio:16/9;max-height:100%;border-radius:14px;overflow:hidden}
+.mbox.frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mbox.frame[data-side="a"]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.clue.framed .clue-media .mbox.frame[data-side="a"]{animation:frIn .35s ease both}
+.clue.framed.revealed.apic .mbox.frame[data-side="q"]{display:block}
+.clue.framed.revealed.apic .mbox.frame[data-side="q"]>img{opacity:0;transition:opacity .3s ease .1s}
+.mbox.frame::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.clue.framed.revealed .mbox.frame::after{animation:frFlash .8s ease-out both}
+.clue.framed .clue-ans{order:-1;border-top:0;padding-top:0}
+@keyframes frIn{from{opacity:0}}
+@keyframes frFlash{0%{opacity:0}12%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mbox.frame::after{display:none}.clue.framed .clue-media .mbox.frame[data-side="a"]{animation:none}}
 
 /* zoomed-in pictures */
 .zframe{position:relative;overflow:hidden;aspect-ratio:var(--ar,1.7778);width:min(100%,calc(var(--mh,600px) * var(--ar,1.7778)));max-height:100%;background:#000;box-shadow:0 0 0 4px #000}
@@ -2105,7 +2121,7 @@ Object.assign(ES, {
   'sees the word on their phone and describes it': 've la palabra en su tel\u00e9fono y la describe', 'Taboo:': 'Tab\u00fa:', 'choose who describes it': 'elige qui\u00e9n describe',
   'They haven\u2019t joined on their own screen, so they can\u2019t draw. Choose someone who has.': 'No se uni\u00f3 desde su propia pantalla, as\u00ed que no puede dibujar. Elige a alguien que s\u00ed.',
   'They open by themselves as the sound starts playing.': 'Se activan solos cuando empieza a sonar.' });
-Object.assign(ES, { 'Silhouette': 'Silueta', 'Show it as a black shape until you reveal the answer. Best with a picture that has a see-through background.': 'Se ve como una figura negra hasta que reveles la respuesta. Funciona mejor con una imagen de fondo transparente.' });
+Object.assign(ES, { 'Shadow pic': 'Imagen sombra', 'Your own shadow picture, like a “Who’s that?” frame: it keeps its spot and turns into the answer’s picture at the reveal.': 'Tu propia imagen de sombra, como un “¿Quién es?”: se queda en su lugar y se convierte en la imagen de la respuesta al revelar.', 'Silhouette': 'Silueta', 'Show it as a black shape until you reveal the answer. Best with a picture that has a see-through background.': 'Se ve como una figura negra hasta que reveles la respuesta. Funciona mejor con una imagen de fondo transparente.' });
 ES_RX.push([/^everyone but one person sees the character on their phone\. That person gets one hint and (\d+) yes-or-no questions to guess it\.$/, 'todos menos una persona ven el personaje en su tel\u00e9fono. Esa persona tiene una pista y $1 preguntas de s\u00ed o no para adivinarlo.']);
 /* Translates the interface on the fly when LANG is Spanish, and puts the English back when it isn't.
    Content (clues, answers, names, chat, the board itself) is skipped. */
@@ -2810,6 +2826,7 @@ function normMedia(x, trustKind) {
   }
   if (typeof x.thumb === 'string' && x.thumb.startsWith('data:image/') && x.thumb.length < 60000) m.thumb = x.thumb;
   if (x.sil) m.sil = true;
+  if (x.shadow) m.shadow = true;   /* the host's own shadow picture, like a "Who's that?" frame: it turns into the answer's picture */
   return m;
 }
 const mediaArr = (v, trust) => (Array.isArray(v) ? v : (v ? [v] : [])).map(x => normMedia(x, trust)).filter(Boolean);
@@ -3387,6 +3404,11 @@ function createScreen(container, opts = {}) {
       el.media.innerHTML = c ? (o.mg === 'draw' ? `<div class="mbox inkbox" data-side="q"><canvas class="ink-cv" width="${INK_W}" height="${INK_H}"></canvas><div class="ink-bl"></div></div>`
         : (o.mg === 'who' && !o.revealed ? '<div class="mbox whobox" data-side="q"><div class="who-n"><b></b><span></span></div></div>' : '') + c.qm.map((m, i) => mediaHTML(m, 'q' + i, 'q')).join('')) : '';
       if (o.mg === 'draw') { const cv0 = $('.ink-cv', el.media); if (cv0) inkReplay(inkCtx(cv0), self.ink && self.ink.key === o.key ? self.ink.ops : []); }
+      /* a "Who's that?" clue: one picture, shown as a silhouette or the host's own shadow picture, in a frame that keeps its spot */
+      const qp = c ? c.qm.filter(m => m && safeSrc(m.src)) : [];
+      const fr = !!(c && !o.mg && !o.mime && qp.length === 1 && kindOf(qp[0]) === 'image' && !qp[0].zoom && (qp[0].sil || qp[0].shadow));
+      el.clue.classList.toggle('framed', fr);
+      if (fr) { const b0 = $('.mbox[data-side="q"]', el.media); if (b0) b0.classList.add('frame'); }
       const mNodes = Array.from(el.media.children);
       /* the host can have the clue come out letter by letter, read by a voice, or both; sound and video wait until it is out */
       const rv = o.rv && c && c.q.trim() && !o.revealed && (wasHidden || cardLeft > 0) && self.primed ? o.rv : null;
@@ -3418,10 +3440,15 @@ function createScreen(container, opts = {}) {
       $$('.mbox[data-side="a"]', el.media).forEach(n => n.remove());
       el.ansIn.innerHTML = a ? richText(a.a) : '';
       if (a) { wordWrap(el.ansIn); el.ans.classList.remove('anim'); void el.ans.offsetWidth; el.ans.classList.add('anim'); }
+      if (a && el.clue.classList.contains('framed')) {   /* the answer's own picture goes in the same frame; anything more and the frame steps aside */
+        const ap = a.am.filter(m => m && safeSrc(m.src));
+        if (ap.length > 1 || (ap.length === 1 && (kindOf(ap[0]) !== 'image' || ap[0].zoom))) el.clue.classList.remove('framed');
+      }
       if (a && a.am.length) {
         const tmp = document.createElement('div');
         tmp.innerHTML = a.am.map((m, i) => mediaHTML(m, 'a' + i, 'a')).join('');
         const nodes = Array.from(tmp.children);
+        if (el.clue.classList.contains('framed') && nodes.length === 1) { nodes[0].classList.add('frame'); if ($('.mbox.sil[data-side="q"]', el.media)) nodes[0].classList.add('bg'); }
         nodes.forEach(n => el.media.appendChild(n));
         initMedia(nodes, o.key, 'a');
       }
@@ -3478,21 +3505,23 @@ function createScreen(container, opts = {}) {
   }
 
   function layoutClue(c, a) {
-    const lk = [keys.q, keys.a, scoresH, keys.fonts || 0].join('|');
+    const fr = el.clue.classList.contains('framed');
+    const lk = [keys.q, keys.a, scoresH, keys.fonts || 0, fr ? 1 : 0].join('|');
     if (keys.layout === lk) return;
     keys.layout = lk;
     const bodyH = (H - scoresH) - 44 - 52 - 64 - 20, bodyW = W - 220, gap = 28;
     const hasQ = !!(c && c.q.trim()), nM = el.media.children.length, hasA = !!(a && a.a.trim());
     const share = $('.inkbox', el.media) ? 0.17 : $('.whobox', el.media) ? 0.5 : 0.3;   /* Draw it: the drawing gets the room; What character am I: the hint does */
-    const ansH = hasA ? Math.round(bodyH * (nM ? 0.22 : hasQ ? 0.36 : 0.6)) : 0;
-    const rest = bodyH - ansH - (hasA ? gap : 0);
-    const textH = hasQ ? (nM ? Math.round(rest * share) : rest) : 0;
-    const mediaH = nM ? rest - textH - (hasQ ? gap : 0) : 0;
-    el.text.classList.toggle('hidden', !hasQ); el.text.style.height = textH + 'px';
+    const fa = fr && hasA;   /* a "Who's that?" frame: the answer takes the question's place, so the picture keeps its spot and size */
+    const ansH = hasA && !fr ? Math.round(bodyH * (nM ? 0.22 : hasQ ? 0.36 : 0.6)) : 0;
+    const rest = bodyH - ansH - (ansH ? gap : 0);
+    const textH = hasQ || fr ? (nM ? Math.round(rest * share) : rest) : 0;
+    const mediaH = nM ? rest - textH - (textH ? gap : 0) : 0;
+    el.text.classList.toggle('hidden', fr ? fa : !hasQ); el.text.style.height = textH + 'px';
     el.media.classList.toggle('hidden', !nM); el.media.style.height = mediaH + 'px'; el.media.style.setProperty('--mh', mediaH + 'px');
-    el.ans.classList.toggle('hidden', !hasA); el.ans.style.height = ansH + 'px';
-    if (hasQ) fitText(el.textIn, nM ? 86 : 124, 24, bodyW, textH);
-    if (hasA) fitText(el.ansIn, nM ? 72 : 106, 22, bodyW, ansH - 24);
+    el.ans.classList.toggle('hidden', !hasA); el.ans.style.height = (fa ? textH : ansH) + 'px';
+    if (hasQ && !fa) fitText(el.textIn, nM ? 86 : 124, 24, bodyW, textH);
+    if (hasA) fitText(el.ansIn, fa ? 86 : nM ? 72 : 106, 22, bodyW, fa ? textH - 4 : ansH - 24);
   }
 
   function mediaHTML(m, mk, side) {
@@ -4411,7 +4440,7 @@ function openCellEditor(c, r) {
   const current = () => UI.edit && UI.edit.c === c && UI.edit.r === r;
   const renderList = s => {
     if (!current()) return;
-    $(`[data-list="${s}"]`, bg).innerHTML = list(s).map((m, i) => `<div class="mitem">${mediaThumb(m)}<div class="minfo"><div class="mkind">${esc(KIND_LABEL[kindOf(m)])}${m.zoom ? ` (zoomed in ${m.zoom.s}x)` : ''}</div><div class="msrc" title="${esc(srcLabel(m))}">${esc(srcLabel(m))}</div><div class="mctl"><select data-kind="${s}${i}" aria-label="Media type">${KINDS.map(k => `<option value="${k}"${(m.kind || 'auto') === k ? ' selected' : ''}>${k === 'auto' ? `Auto (${KIND_LABEL[detectKind(m.src)]})` : KIND_LABEL[k]}</option>`).join('')}</select>${kindOf(m) === 'image' ? `<button class="btn sm" data-m="zoom" data-side="${s}" data-i="${i}" title="Show a close-up first">${icon('zoom', 16)}Zoom</button><button class="btn sm${m.sil ? ' sil-on' : ''}" data-m="sil" data-side="${s}" data-i="${i}" aria-pressed="${m.sil ? 'true' : 'false'}" title="Show it as a black shape until you reveal the answer. Best with a picture that has a see-through background.">${icon('sil', 16)}Silhouette</button>` : ''}</div></div><button class="btn sm icon ghost" data-m="mdel" data-side="${s}" data-i="${i}" title="Remove" aria-label="Remove media">${icon('x')}</button></div>`).join('');
+    $(`[data-list="${s}"]`, bg).innerHTML = list(s).map((m, i) => `<div class="mitem">${mediaThumb(m)}<div class="minfo"><div class="mkind">${esc(KIND_LABEL[kindOf(m)])}${m.zoom ? ` (zoomed in ${m.zoom.s}x)` : ''}</div><div class="msrc" title="${esc(srcLabel(m))}">${esc(srcLabel(m))}</div><div class="mctl"><select data-kind="${s}${i}" aria-label="Media type">${KINDS.map(k => `<option value="${k}"${(m.kind || 'auto') === k ? ' selected' : ''}>${k === 'auto' ? `Auto (${KIND_LABEL[detectKind(m.src)]})` : KIND_LABEL[k]}</option>`).join('')}</select>${kindOf(m) === 'image' ? `<button class="btn sm" data-m="zoom" data-side="${s}" data-i="${i}" title="Show a close-up first">${icon('zoom', 16)}Zoom</button><button class="btn sm${m.sil ? ' sil-on' : ''}" data-m="sil" data-side="${s}" data-i="${i}" aria-pressed="${m.sil ? 'true' : 'false'}" title="Show it as a black shape until you reveal the answer. Best with a picture that has a see-through background.">${icon('sil', 16)}Silhouette</button>${s === 'q' ? `<button class="btn sm${m.shadow ? ' sil-on' : ''}" data-m="shadow" data-side="${s}" data-i="${i}" aria-pressed="${m.shadow ? 'true' : 'false'}" title="Your own shadow picture, like a “Who’s that?” frame: it keeps its spot and turns into the answer’s picture at the reveal.">${icon('sil', 16)}Shadow pic</button>` : ''}` : ''}</div></div><button class="btn sm icon ghost" data-m="mdel" data-side="${s}" data-i="${i}" title="Remove" aria-label="Remove media">${icon('x')}</button></div>`).join('');
   };
   const addText = (s, text) => {
     let src = String(text || '').trim(), kind = 'auto';
@@ -4453,6 +4482,7 @@ function openCellEditor(c, r) {
     else if (m === 'add') { const inp = $(`[data-url="${b.dataset.side}"]`, bg); if (addText(b.dataset.side, inp.value)) inp.value = ''; }
     else if (m === 'zoom') { const s = b.dataset.side, item = list(s)[+b.dataset.i]; if (item) openZoomEditor(item, z => { if (z) item.zoom = z; else delete item.zoom; saveSoon(); renderList(s); }); }
     else if (m === 'sil') { const s = b.dataset.side, item = list(s)[+b.dataset.i]; if (item) { if (item.sil) delete item.sil; else item.sil = true; saveSoon(); renderList(s); } }
+    else if (m === 'shadow') { const s = b.dataset.side, item = list(s)[+b.dataset.i]; if (item) { if (item.shadow) delete item.shadow; else item.shadow = true; saveSoon(); renderList(s); } }
     else if (m === 'copyEx') copyText(YT_EXAMPLE).then(() => flashMsg('Example link copied'));
     else if (m === 'addEx') addText('q', YT_EXAMPLE);
     else if (m === 'mdel') { list(b.dataset.side).splice(+b.dataset.i, 1); saveSoon(); renderList(b.dataset.side); }
@@ -4692,7 +4722,7 @@ const tvRecs = () => allRecs().filter(r => r.tv);
 const roomOn = () => !!(G && G.live.mode === 'local');
 const siteHost = () => (location.host + location.pathname.replace(/\/(index\.html)?$/, ''));
 const tvUrl = () => location.origin + location.pathname + '?tv=' + Net.code + (LANG === 'es' ? '&lang=es' : '');
-const mediaOut = list => list.filter(m => safeSrc(m.src)).map(m => { const o = { src: m.src, kind: m.kind || 'auto' }; if (m.zoom) o.zoom = m.zoom; if (m.sil) o.sil = 1; return o; });
+const mediaOut = list => list.filter(m => safeSrc(m.src)).map(m => { const o = { src: m.src, kind: m.kind || 'auto' }; if (m.zoom) o.zoom = m.zoom; if (m.sil) o.sil = 1; if (m.shadow) o.shadow = 1; return o; });
 function clueMsg() { const o = G.live.open, cell = G.cats[o.c].cells[o.r]; return { key: o.key, q: cell.q, qm: mediaOut(cell.qm) }; }
 function answerMsg() { const o = G.live.open, cell = G.cats[o.c].cells[o.r]; return { key: o.key, a: o.jester ? '' : cell.a, am: mediaOut(cell.am) }; }
 const mediaUrls = list => (list || []).filter(m => /^https?:\/\//.test(m.src) && ['image', 'audio'].includes(kindOf(m))).map(m => directSrc(m.src));
