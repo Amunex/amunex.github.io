@@ -1970,19 +1970,19 @@ body.room #app .pv .pick-view .screen-host{display:block;position:absolute;inset
 .mg-q .mq-minus{min-height:46px;font-size:17px}
 </style>
 <style id="v18-chat">
-/* the chat on the big screen, like a stream overlay: messages pop in at the bottom and stay; older ones move up and fade at the top */
-.chatfeed{position:absolute;left:18px;bottom:calc(var(--scoresH) + 14px);z-index:19;display:flex;flex-direction:column;justify-content:flex-end;width:720px;max-height:540px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 110px);mask-image:linear-gradient(to bottom,transparent 0,#000 110px)}
+/* the chat on the big screen, like a stream: a message pops in at the bottom left, then keeps rising and fading until it leaves the screen */
+.chatfeed{position:absolute;left:18px;bottom:calc(var(--scoresH) + 14px);z-index:19;display:flex;flex-direction:column;justify-content:flex-end;width:720px;pointer-events:none}
 .chatfeed:empty{display:none}
-.tvc{display:grid;grid-template-rows:1fr;animation:tvcGrow .3s ease-out both}
+.tvc{display:grid;grid-template-rows:1fr;animation:tvcGrow .3s ease-out both,tvcRise 20s linear forwards}
 .tvc-b{min-height:0;overflow:hidden;padding:10px 12px 8px 0}
 .tvc-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;width:fit-content;max-width:100%;overflow:hidden;padding:11px 22px 13px 18px;border-radius:20px 20px 20px 6px;background:rgba(3,6,30,.86);box-shadow:inset 0 0 0 2px rgba(255,255,255,.13),5px 5px 0 #000;font:600 34px/1.27 var(--f-ui);color:#fff;overflow-wrap:anywhere;transform-origin:0 100%;animation:tvcPop .55s cubic-bezier(.2,1.5,.4,1) both}
 .tvc-t b{margin-right:12px;font-weight:800;color:var(--nc,#ffd166)}
 .tvc-t a{color:#ffe08a}
 .tvc-host .tvc-t{box-shadow:inset 0 0 0 3px rgba(127,227,255,.6),5px 5px 0 #000}
-.tvc.quiet,.tvc.quiet .tvc-t{animation:none}
 @keyframes tvcGrow{from{grid-template-rows:0fr}}
+@keyframes tvcRise{0%{transform:translateY(0);opacity:1}12%{opacity:1}100%{transform:translateY(-1000px);opacity:0}}
 @keyframes tvcPop{0%{opacity:0;transform:translate(-26px,10px) scale(.55)}55%{opacity:1}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.tvc,.tvc-t{animation:none}}
+@media (prefers-reduced-motion:reduce){.tvc{animation:tvcRise 16s steps(1,jump-end) forwards}.tvc-t{animation:none}}
 </style>
 </head>
 <body>
@@ -3174,10 +3174,9 @@ function createScreen(container, opts = {}) {
     else if (m.t === 'fx') fx(m);
     else if (m.t === 'ink') ink(m);
     else if (m.t === 'chat') chatFeed(m.m);
-    else if (m.t === 'chatlog' && Array.isArray(m.list)) { const box = $('.chatfeed', stage); if (box) box.innerHTML = ''; m.list.slice(-20).forEach(c => chatFeed(c, true)); }   /* just joined: the latest messages, already there */
   }
-  /* the chat on the big screen, like a stream overlay: each message pops in at the bottom and stays,
-     older ones move up and fade out at the top, so the room always sees the latest */
+  /* the chat on the big screen, like a stream: each message pops in at the bottom, then keeps drifting up,
+     fading as it goes, until it leaves the screen. Newer ones push in underneath, so they never overlap */
   const TVC_COLORS = ['#ff7a7a', '#ffd166', '#5ee08a', '#5ab0ff', '#c792ff', '#ff9f43', '#3ee0c8', '#ff7ab8', '#8be9ff', '#d4ff6a'];
   const tvcColor = n => { let h = 7; for (const ch of String(n)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return TVC_COLORS[h % TVC_COLORS.length]; };
   function chatFeed(c, quiet) {
@@ -3187,8 +3186,9 @@ function createScreen(container, opts = {}) {
     const nm = c.host ? T('Host', 'Anfitri\u00f3n') : c.name || T('Guest', 'Invitado');
     const d = document.createElement('div'); d.className = 'tvc' + (c.host ? ' tvc-host' : '') + (quiet ? ' quiet' : '');
     d.innerHTML = `<div class="tvc-b"><div class="tvc-t" style="--nc:${c.host ? '#7fe3ff' : tvcColor(nm)}"><b>${esc(nm)}</b><span>${richText(String(c.text))}</span></div></div>`;
+    d.addEventListener('animationend', e => { if (e.animationName === 'tvcRise') d.remove(); });
     box.appendChild(d);
-    while (box.children.length > 7) box.firstChild.remove();
+    while (box.children.length > 14) box.firstChild.remove();
   }
 
   function applyState(s) {
