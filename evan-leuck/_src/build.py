@@ -161,7 +161,6 @@ def load():
     for p in data["photos"]:
         p["src"] = f"assets/img/photos/{p['slug']}.webp"
         p["frame"] = f"assets/img/photos/{p['slug']}-frame.webp"
-        p["tall"] = p["w"] / p["h"] < 1.15
     data["photo_by_id"] = {p["id"]: p for p in data["photos"]}
     for g in data["photo_groups"]:
         g["photos"] = [p for p in data["photos"] if p["group"] == g["id"]]
@@ -220,24 +219,17 @@ def load():
     if not site["form"]["endpoint"].startswith("https://") and "EVAN_FORM_ENDPOINT" not in os.environ:
         sys.exit("data.json: site > form > endpoint must be a full https:// address")
 
-    # The film strip: every video still and photo is in the pool. Wide pictures fill a frame, upright ones share one.
-    pool = []
-    for v in data["videos"]:
-        small = next((src for w, src in v["still_set"] if w == 360), None)
-        big_w = max(w for w in v["still_sizes"] if w <= 640)
-        pool.append({"key": v["slug"], "src": v["still"], "small": small, "src_w": big_w, "alt": v["still_alt"], "label": v["title"], "href": v["url"], "tall": False})
-    for p in data["photos"]:
-        pool.append({"key": p["id"], "src": p["frame"], "small": None, "src_w": 0, "alt": p["alt"], "label": data["group_by_id"][p["group"]]["name"], "href": f"photo/#{p['group']}", "tall": p["tall"]})
+    # The film strip: every video still and photo takes part, all cropped to the same frame.
+    pool = [{"key": v["slug"], "base": f"assets/img/video/{v['slug']}", "alt": v["still_alt"], "label": v["title"], "href": v["url"]} for v in data["videos"]]
+    pool += [{"key": p["id"], "base": f"assets/img/photos/{p['slug']}", "alt": p["alt"], "label": data["group_by_id"][p["group"]]["name"], "href": f"photo/#{p['group']}"} for p in data["photos"]]
+    for f in pool:
+        f["src"], f["small"] = f"{f['base']}-frame.webp", f"{f['base']}-frame-360.webp"
+        f["w"] = (image_size(SITE / f["src"]) or (544, 0))[0]
     data["strip_pool"] = pool
     # The order in the HTML itself, for the moment before the script runs and for browsers without JavaScript.
-    wide, tall, cards = [f for f in pool if not f["tall"]], [f for f in pool if f["tall"]], []
-    first = ["evantodd-salon-recruitment-video", "a7cc850a", "the-loft-lsg-association", "1ccb7ba5", "gumaelius-art-as-music", "5967635e"]
-    wide.sort(key=lambda f: first.index(f["key"]) if f["key"] in first else 99)
-    while wide or tall:
-        cards += [[wide.pop(0)] for _ in range(3) if wide]
-        if len(tall) > 1:
-            cards.append([tall.pop(0), tall.pop(len(tall) // 2)])
-    data["strip_cards"] = cards[:len(cards) - len(cards) % 2]
+    first = ["evantodd-salon-recruitment-video", "1ccb7ba5", "a7cc850a", "61762c5a", "gumaelius-art-as-music", "20537986", "the-loft-lsg-association", "f80734d9"]
+    order = sorted(pool, key=lambda f: first.index(f["key"]) if f["key"] in first else 99)
+    data["strip_cards"] = order[:len(order) - len(order) % 2]
     return data
 
 

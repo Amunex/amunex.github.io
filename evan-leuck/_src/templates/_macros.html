@@ -69,25 +69,21 @@
 </div>
 {%- endmacro %}
 
-{# The film strip. These sixteen frames go round as they are when JavaScript is off; with it, the script below deals all
+{# The film strip. These frames go round as they are when JavaScript is off; with it, the script below deals all
    the photos at random. Everything on the strip is also on the video and photo pages, so screen readers and the Tab key skip it. #}
 {% macro strip() -%}
 {% set n = data.strip_cards|length %}
 <div class="strip-wrap">
   <div class="strip" data-strip aria-hidden="true" style="--n:{{ n }}">
     <ul class="strip__reel">
-      {% for card in data.strip_cards %}
-      <li class="frame" style="--i:{{ n - loop.index }}">
-        {% for f in card %}
-        <a class="frame__pic" href="{{ url(f.href) }}" tabindex="-1"><img src="{{ root }}{{ f.src }}" alt="{{ f.alt }}" width="{{ 154 if f.tall else 316 }}" height="178" loading="lazy" decoding="async"><span class="frame__label">{{ f.label }}</span></a>
-        {% endfor %}
-      </li>
+      {% for f in data.strip_cards %}
+      <li class="frame" style="--i:{{ n - loop.index }}"><a class="frame__pic" href="{{ url(f.href) }}" tabindex="-1"><img src="{{ root }}{{ f.src }}" srcset="{{ root }}{{ f.small }} 360w, {{ root }}{{ f.src }} {{ f.w }}w" sizes="(max-width: 760px) 168px, 272px" alt="{{ f.alt }}" width="272" height="181" loading="lazy" decoding="async"><span class="frame__label">{{ f.label }}</span></a></li>
       {% endfor %}
     </ul>
   </div>
   <button class="strip-pause" type="button" data-strip-pause aria-label="Pause the film strip" hidden><svg class="is-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg><svg class="is-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg></button>
 </div>
-<script type="application/json" id="strip-photos">[{% for f in data.strip_pool %}{{ {"src": root ~ f.src, "set": (root ~ f.small ~ " 360w, " ~ root ~ f.src ~ " " ~ f.src_w ~ "w") if f.small else "", "alt": f.alt, "label": f.label, "href": url(f.href), "tall": f.tall}|tojson }}{% if not loop.last %},{% endif %}{% endfor %}]</script>
+<script type="application/json" id="strip-photos">[{% for f in data.strip_pool %}{{ {"src": root ~ f.src, "set": root ~ f.small ~ " 360w, " ~ root ~ f.src ~ " " ~ f.w ~ "w", "alt": f.alt, "label": f.label, "href": url(f.href)}|tojson }}{% if not loop.last %},{% endif %}{% endfor %}]</script>
 <script>{{ inline("strip.js") }}</script>
 {%- endmacro %}
 

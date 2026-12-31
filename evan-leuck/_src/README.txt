@@ -54,11 +54,12 @@ drive times, the FAQs and the search data all read from there. The map is to sca
 
 The film strip
 --------------
-The holes and the gaps between photos are really cut out, so Evan shows through them.
+Every picture on it is the same size (3:2, a 35mm film frame) with solid black film between them.
+Only the square holes are cut out, so Evan shows through those and nothing else.
 Photos are dealt like a pack of cards: shuffled on every visit, every photo is used before any
-comes round again, and the same photo is never on the strip twice. Upright photos share a
-frame in pairs, paired up differently each time. All 16 photos and 6 video stills take part;
-add a photo or a video and it joins in by itself. The yellow edge print is on every other
+comes round again, and the same photo is never on the strip twice. All 16 photos and 6 video
+stills take part; add a photo or a video and it joins in by itself. If a crop cuts something off,
+"strip_pos" in data.json moves it (see make_images.py). The yellow edge print is on every other
 frame, as on real film. It stops when the pointer is on it, when it is off the screen, and
 with the pause button. People who turn motion off on their device see it standing still.
 
@@ -66,7 +67,7 @@ Photos and stills
 -----------------
 Every picture is hosted here, named in words, described (alt text) and saved as WebP:
 
-  assets/img/photos/   the photos, and a "-frame" crop of each for the strip
+  assets/img/photos/   the photos, and a "-frame" crop of each for the strip (two sizes)
   assets/img/video/    video stills in three sizes, plus a JPG for search engines and link previews
   assets/img/color/    the before and after pictures (see below)
 

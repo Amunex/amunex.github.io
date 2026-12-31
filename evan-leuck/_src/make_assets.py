@@ -17,7 +17,7 @@ site = json.loads((SRC / "data.json").read_text(encoding="utf-8"))["site"]
 
 W, H = 1200, 630
 SKY_TOP, SKY, SKY_DEEP = (219, 230, 244), (211, 223, 240), (180, 198, 223)
-NAVY, INK_SOFT, FILM, AMBER, BLUE = (18, 29, 49), (59, 74, 99), (11, 17, 28), (233, 181, 75), (143, 176, 227)
+NAVY, INK_SOFT, FILM, BLUE = (18, 29, 49), (59, 74, 99), (11, 17, 28), (143, 176, 227)
 
 
 def display(size):
@@ -58,36 +58,25 @@ def share_image():
     layer.alpha_composite(person, (x0, y0))
     img.alpha_composite(layer.crop((0, 0, W, H)))
 
-    # The film strip crosses in front of him. Its holes and gaps are cut out, so he shows through, as on the site.
+    # The film strip crosses in front of him: pictures all one size, black film between them, and only the holes cut out.
     k = 3                                           # drawn three times larger, then reduced: smooth edges
-    pitch, rail_t, rail_b, pic_h = 324, 32, 40, 143
+    pitch, pic_w, rail_t, rail_b, pic_h = 252, 236, 32, 40, 157
     sw, sh = W + 260, rail_t + pic_h + rail_b
     strip = Image.new("RGBA", (sw * k, sh * k), FILM + (255,))
     cut = Image.new("L", strip.size, 255)
     c = ImageDraw.Draw(cut)
-    c.rectangle([0, rail_t * k, sw * k, (rail_t + pic_h) * k], fill=0)
-    for x in range(11, sw, 36):
+    for x in range(10, sw, 36):
         for y in (8, rail_t + pic_h + 6):
             c.rounded_rectangle([x * k, y * k, (x + 16) * k, (y + 17) * k], 4 * k, fill=0)
     strip.putalpha(cut)
-    frames = ["photos/musician-acoustic-guitar-white-cowboy-hat-frame", "video/evantodd-salon-recruitment-video-640", "photos/two-graduates-diplomas-on-stage-frame",
-              "photos/salon-interior-lit-mirrors-styling-chairs-frame", "photos/empire-state-building-at-night-moonlit-clouds-frame"]
+    frames = ["photos/musician-acoustic-guitar-white-cowboy-hat", "video/evantodd-salon-recruitment-video", "photos/graduation-portrait-orange-stole",
+              "photos/salon-interior-lit-mirrors-styling-chairs", "photos/father-and-daughter-family-portrait", "photos/empire-state-building-at-night-moonlit-clouds"]
     for i, name in enumerate(frames):
-        pic = Image.open(IMG / f"{name}.webp").convert("RGB")
-        w, h = (pitch - 8) * k, pic_h * k
-        z = max(w / pic.width, h / pic.height)
-        pic = pic.resize((round(pic.width * z), round(pic.height * z)), Image.LANCZOS)
-        left, top = (pic.width - w) // 2, round((pic.height - h) * .4)
+        w, h = pic_w * k, pic_h * k
+        pic = Image.open(IMG / f"{name}-frame.webp").convert("RGB").resize((w, h), Image.LANCZOS)
         mask = Image.new("L", (w, h), 0)
         ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], 3 * k, fill=255)
-        strip.paste(pic.crop((left, top, left + w, top + h)), ((i * pitch - 40) * k, rail_t * k), mask)
-    d = ImageDraw.Draw(strip)
-    edge = text(9 * k, 700)
-    for x in range(470, sw, 648):
-        y = (sh - 13) * k
-        d.text((x * k, y), "EVAN LEUCK", font=edge, fill=AMBER)
-        d.polygon([((x + 66) * k, y + 5), ((x + 73) * k, y + 5 + 10), ((x + 66) * k, y + 5 + 20)], fill=AMBER)
-        d.text(((x + 82) * k, y), "PHOTO AND VIDEO", font=edge, fill=AMBER)
+        strip.paste(pic, ((i * pitch + 8) * k, rail_t * k), mask)
     strip = strip.rotate(2.4, resample=Image.BICUBIC, expand=True)
     strip = strip.resize((round(strip.width / k), round(strip.height / k)), Image.LANCZOS)
     shadow = Image.new("RGBA", strip.size, NAVY + (0,))
@@ -96,7 +85,7 @@ def share_image():
     shade.paste(shadow, (60, 60))
     shade.putalpha(shade.getchannel("A").filter(ImageFilter.GaussianBlur(18)))
     full = Image.new("RGBA", (W + 400, H + 400), (0, 0, 0, 0))
-    at = (-128 + 200, 398 + 200)
+    at = (-128 + 200, 400 + 200)
     full.alpha_composite(shade, (at[0] - 60, at[1] - 60 + 16))
     full.alpha_composite(strip, at)
     img.alpha_composite(full.crop((200, 200, 200 + W, 200 + H)))

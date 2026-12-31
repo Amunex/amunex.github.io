@@ -40,7 +40,7 @@
           {% for g in s.group_items %}
           {% for p in g.photos[:2] %}
           <a class="sample" href="{{ url('photo/#' ~ g.id) }}" aria-label="See photos: {{ g.name }}">
-            <img src="{{ root }}{{ p.frame }}" alt="{{ p.alt }}" width="{{ 154 if p.tall else 316 }}" height="178" loading="lazy" decoding="async">
+            <img src="{{ root }}{{ p.frame }}" alt="{{ p.alt }}" width="272" height="181" loading="lazy" decoding="async">
           </a>
           {% endfor %}
           {% endfor %}

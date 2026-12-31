@@ -261,7 +261,8 @@
         360,
         640,
         1280
-      ]
+      ],
+      "strip_pos": "88% 50%"
     },
     {
       "slug": "the-loft-lsg-association",
@@ -285,7 +286,8 @@
         360,
         640,
         1280
-      ]
+      ],
+      "strip_pos": "14% 50%"
     },
     {
       "slug": "gumaelius-art-as-music",
@@ -332,7 +334,8 @@
       "still_sizes": [
         360,
         480
-      ]
+      ],
+      "strip_fill": true
     },
     {
       "slug": "keywords-in-card-games-youtube-edit",
@@ -357,7 +360,8 @@
         360,
         640,
         1280
-      ]
+      ],
+      "strip_fill": true
     },
     {
       "slug": "pokemon-champions-tournament-recap",
@@ -379,7 +383,8 @@
       "still_sizes": [
         360,
         640
-      ]
+      ],
+      "strip_fill": true
     }
   ],
   "photo_groups": [
@@ -421,7 +426,8 @@
       "h": 416,
       "group": "portraits",
       "pos": "50% 40%",
-      "alt": "Father and young daughter smiling close together in a family portrait"
+      "alt": "Father and young daughter smiling close together in a family portrait",
+      "strip_pos": "50% 14%"
     },
     {
       "id": "69c037bd",
@@ -430,7 +436,8 @@
       "h": 416,
       "group": "portraits",
       "pos": "50% 12%",
-      "alt": "Man in a white cowboy hat and black leather jacket leaning on a pasture fence"
+      "alt": "Man in a white cowboy hat and black leather jacket leaning on a pasture fence",
+      "strip_pos": "50% 10%"
     },
     {
       "id": "710b4d69",
@@ -448,7 +455,8 @@
       "h": 416,
       "group": "graduations",
       "pos": "50% 22%",
-      "alt": "Graduate with long dark hair in a navy cap and gown, holding a diploma cover"
+      "alt": "Graduate with long dark hair in a navy cap and gown, holding a diploma cover",
+      "strip_pos": "50% 9%"
     },
     {
       "id": "61762c5a",
@@ -457,7 +465,8 @@
       "h": 416,
       "group": "graduations",
       "pos": "50% 20%",
-      "alt": "Smiling graduate in a navy cap and gown with an orange stole, holding a diploma cover"
+      "alt": "Smiling graduate in a navy cap and gown with an orange stole, holding a diploma cover",
+      "strip_pos": "50% 7%"
     },
     {
       "id": "f80734d9",
@@ -475,7 +484,8 @@
       "h": 416,
       "group": "graduations",
       "pos": "50% 26%",
-      "alt": "Graduate in a white shirt and tie under a navy gown and orange stole, holding a diploma cover"
+      "alt": "Graduate in a white shirt and tie under a navy gown and orange stole, holding a diploma cover",
+      "strip_pos": "50% 11%"
     },
     {
       "id": "a7cc850a",
@@ -529,7 +539,8 @@
       "h": 416,
       "group": "art",
       "pos": "50% 30%",
-      "alt": "Sculpture of a fragmented face with a finger raised to its lips"
+      "alt": "Sculpture of a fragmented face with a finger raised to its lips",
+      "strip_pos": "50% 26%"
     },
     {
       "id": "bdde6107",
