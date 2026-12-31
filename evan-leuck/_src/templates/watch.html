@@ -5,17 +5,17 @@
   <section class="page-hero">
     <div class="wrap">
       <ol class="crumbs">
-        <li><a href="{{ root }}video/">Video</a></li>
+        <li><a href="{{ url('video/') }}">Video</a></li>
         <li aria-current="page">{{ v.title }}</li>
       </ol>
-      <span class="kind">{{ v.kind }}</span>
       <h1>{{ v.title }}</h1>
+      <p class="meta" style="margin-top:16px">{{ v.kind }}, {{ v.spoken_length }}, {{ v.year }}</p>
     </div>
   </section>
 
   <div class="wrap">
     {# The real player sits in the page here (not click-to-load) so search engines can see the video. #}
-    <div class="player watch__player">
+    <div class="player watch__player" data-watch data-yt="{{ v.yt }}" data-title="{{ v.title }}" data-thumb="{{ v.img_lg }}">
       <iframe src="https://www.youtube-nocookie.com/embed/{{ v.yt }}?rel=0" title="{{ v.title }}" width="1280" height="720" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
 
@@ -35,10 +35,10 @@
           {% if v.note %}<dt>Reach</dt><dd>{{ v.note }}</dd>{% endif %}
         </dl>
         <div class="panel">
-          <h2 style="font-size:1.5rem">Need something like this?</h2>
-          <p style="margin-top:10px"><strong>{{ svc.name }}:</strong> {{ svc.price|lower if svc.min is none else svc.price }}{% if svc.min is not none %}, {{ svc.price_note }}{% endif %}.</p>
+          <h2 class="aside-title">Need something like this?</h2>
+          <p><strong>{{ svc.name }}:</strong> {{ svc.price|lower if svc.min is none else svc.price }}{% if svc.min is not none %}, {{ svc.price_note }}{% endif %}.</p>
           <div class="actions" style="margin-top:18px">
-            <a class="pill pill--dark" href="{{ root }}contact/?service={{ svc.slug }}">{{ svc.ask }} {{ m.icon('mail') }}</a>
+            <a class="pill" href="{{ url('contact/?service=' ~ svc.slug) }}">{{ svc.ask }} {{ m.icon('mail') }}</a>
           </div>
         </div>
       </aside>
@@ -50,7 +50,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2>More video work</h2>
-      <p><a class="text-link" href="{{ root }}video/">All video work</a></p>
+      <p><a class="text-link" href="{{ url('video/') }}">All video work</a></p>
     </div>
     <div class="vgrid">
       {% for x in more %}

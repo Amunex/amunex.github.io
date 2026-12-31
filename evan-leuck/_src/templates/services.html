@@ -22,9 +22,7 @@
       <section class="panel service" id="{{ s.slug }}">
         <div class="service__top">
           <h2>{{ s.name }}</h2>
-          <div>
-            <p class="service__price">{{ s.price }}</p>
-          </div>
+          <p class="service__price">{{ s.price }}</p>
         </div>
         <p class="service__note">{{ s.price_note|capitalize }}.</p>
         <p class="service__summary">{{ s.summary }}</p>
@@ -33,13 +31,13 @@
         {% if s.video_items or s.group_items %}
         <div class="service__samples">
           {% for v in s.video_items %}
-          <a class="sample" href="{{ root }}{{ v.url }}" aria-label="Watch: {{ v.title }}">
+          <a class="sample" href="{{ url(v.url) }}" aria-label="Watch: {{ v.title }}">
             <img src="{{ v.img_sm }}" alt="" width="320" height="180" loading="lazy" decoding="async">
           </a>
           {% endfor %}
           {% for g in s.group_items %}
           {% for p in g.photos[:2] %}
-          <a class="sample" href="{{ root }}photo/#{{ g.id }}" aria-label="See photos: {{ g.name }}">
+          <a class="sample" href="{{ url('photo/#' ~ g.id) }}" aria-label="See photos: {{ g.name }}">
             <img src="{{ p.src }}" alt="" width="{{ p.w }}" height="{{ p.h }}" loading="lazy" decoding="async" style="object-position:{{ p.pos }}"{% if site.image_base_is_remote %} referrerpolicy="no-referrer"{% endif %}>
           </a>
           {% endfor %}
@@ -48,8 +46,8 @@
         {% endif %}
 
         <div class="service__foot">
-          <a class="pill pill--dark" href="{{ root }}contact/?service={{ s.slug }}">{{ s.ask }} {{ m.icon('mail') }}</a>
-          {% if s.landing %}<a class="text-link" href="{{ root }}services/{{ s.slug }}/">More about {{ s.name|lower }}</a>{% endif %}
+          <a class="pill" href="{{ url('contact/?service=' ~ s.slug) }}">{{ s.ask }} {{ m.icon('mail') }}</a>
+          {% if s.landing %}<a class="text-link" href="{{ url('services/' ~ s.slug ~ '/') }}">More about {{ s.name_inline }}</a>{% endif %}
         </div>
       </section>
       {% endfor %}

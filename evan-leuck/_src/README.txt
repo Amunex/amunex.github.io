@@ -7,6 +7,9 @@ A rebuild of Evan Leuck's portfolio (was leuckafilm.carrd.co) as a plain HTML, C
 JavaScript site. It is published here as a preview at /evan-leuck/ and is marked
 "noindex", so search engines ignore it until it moves to Evan's own domain.
 
+The look: a photographer's light table. Pale blue field, silver panels, navy lettering,
+a strip of film across the top of the home page with Evan looking over it.
+
 Pages
 -----
   index.html                 Home
@@ -14,7 +17,7 @@ Pages
   photo/                     Photo portfolio, grouped
   services/                  Services and rates, plus one landing page each for
                              business video, event photography and YouTube editing
-  about/                     Bio and experience (replaces the resume screenshot)
+  about/                     Bio, experience, CV downloads
   contact/                   Form that opens an email addressed to Evan
 
 How to change something
@@ -28,25 +31,79 @@ Do not edit the generated HTML by hand. Everything comes from this folder:
 
 After a change, rebuild and check:
 
-  python3 _src/build.py      (needs: pip install jinja2)
+  python3 _src/build.py      (needs: pip install jinja2 pillow)
   python3 _src/check.py      (titles, descriptions, headings, links, image sizes, structured data)
 
 To add a video: copy one entry in "videos" in data.json, change the YouTube id ("yt"),
 title, date, length in seconds and text. Order in the list is the order on the site.
 The first video is the featured one.
 
+Logos on the "Worked with" tiles
+--------------------------------
+Each tile shows the name until a logo file is listed for it. To add one:
+
+  1. Put the file in assets/img/logos/. SVG is best: it stays sharp at any size and on any phone.
+  2. In data.json, under credits > wall, add "logo": "file-name.svg" to that entry.
+  3. Rebuild.
+
+Use only logos the owner has agreed to. Optional settings per tile are explained in the
+comment at the top of the wall list in data.json.
+
+Where the three current logos came from:
+  * the-loft-by-evan-todd.svg and modern-marvels.svg were converted from the supplied
+    picture files by tracing their outlines. Nothing was redrawn by hand.
+  * panic-911.webp is a crop of a video title card. It could not be converted cleanly
+    (the frame is glitched video), so it stays a picture until a real logo file turns up.
+
+Photos stay photos (WebP and JPG). Turning a photograph into an SVG makes it bigger and
+worse, not sharper. The share image (og.png) also stays a PNG because social sites do
+not accept SVG.
+
+The CV
+------
+  assets/docs/Evan-Leuck-CV.docx and .pdf     European-format CV, two pages, A4
+  _src/cv/build_cv.js                          the script that writes the Word file
+
+To change it: edit the text in build_cv.js, then
+  npm install docx
+  node _src/cv/build_cv.js
+and export the Word file to PDF (Word: Save as PDF, or LibreOffice).
+His home address and phone number are left off on purpose. This is a public website.
+
+The download copy
+-----------------
+  python3 _src/build.py --download <folder>
+
+writes a copy that opens by double-clicking index.html: links name the files, and the
+fonts are packed into the stylesheet. Opened from a folder, videos open on YouTube
+(YouTube will not play inside a page that is not on a web address).
+It is still a preview copy (noindex). Do not upload it as the finished site.
+
+Phones
+------
+  * Every page is checked at 320, 360, 390 and 430 pixels wide: nothing scrolls sideways,
+    and every link and button is at least 40 pixels tall.
+  * Photos: on wide screens each set is one row. On phones build.py cuts each set into
+    full-width rows of one to three photos (see phone_shares in build.py).
+  * The home headline is three set lines on wide screens ("headline_lines" in data.json)
+    and re-wraps on phones.
+
 Going live on Evan's domain
 ---------------------------
   1. In data.json set "site_url" to the domain (no trailing slash) and "preview" to false.
   2. Run build.py. It turns indexing on and writes sitemap.xml and robots.txt.
-  3. Move the contents of this folder to the root of the new site.
-  4. Add the domain to Google Search Console and submit sitemap.xml.
+  3. Run make_assets.py if the name, role or area changed (it redraws the share image).
+  4. Move the contents of this folder to the root of the new site.
+  5. Add the domain to Google Search Console and submit sitemap.xml.
 
 Still needed before launch
 --------------------------
   * Original photo files. The photos still load from the old Carrd site, where they are
     only 416 pixels tall. Put originals in assets/img/photos/ and set "image_base".
-  * A proper portrait of Evan.
+    Until then, do not delete the Carrd site.
+  * Logo files for the other tiles, and a real logo file for Panic 911.
+  * Numbers for the CV that only Evan has (see the note in build_cv.js): events and
+    graduates photographed, videos delivered, turnaround time, repeat clients.
   * Evan's sign-off on the wording. All facts come from his old site and resume, but the
     sentences are new. Per-video roles (filmed, edited or both) were not stated anywhere.
   * His service area. "the Indianapolis area" is taken from his resume.
@@ -64,7 +121,8 @@ What was built in for search and ads
   * Unique title, description, canonical link and share image on every page.
   * Landing pages per service, with the price, examples and one clear next step.
   * Contact links carry the service (contact/?service=business-video) and pre-select it.
-  * Clicks on email links, video plays and form submits are pushed to "dataLayer", so
-    Google Tag Manager, GA4 or Google Ads conversion tracking work as soon as a tag is added.
-  * Speed: one small stylesheet and script, one self-hosted font file, lazy-loaded images
-    with set sizes, and YouTube only loads when someone presses play.
+  * Clicks on email links, video plays, CV downloads and form submits are pushed to
+    "dataLayer", so Google Tag Manager, GA4 or Google Ads conversion tracking work as soon
+    as a tag is added.
+  * Speed: one small stylesheet and script, two small self-hosted font files, lazy-loaded
+    images with set sizes, and YouTube only loads when someone presses play.

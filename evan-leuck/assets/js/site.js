@@ -37,10 +37,28 @@
     });
   }
 
+  /* Opened straight from a folder on a computer (not from a web address), YouTube will not play inside the page.
+     There, every video opens on YouTube in a new tab instead. */
+  var fromFolder = window.location.protocol === 'file:';
+  if (fromFolder) {
+    Array.prototype.forEach.call(doc.querySelectorAll('a.player[data-yt]'), function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-watch]'), function (holder) {
+      var a = doc.createElement('a');
+      a.className = holder.className;
+      a.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(holder.getAttribute('data-yt'));
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute('aria-label', 'Play on YouTube: ' + (holder.getAttribute('data-title') || 'video'));
+      a.innerHTML = '<img alt="" width="1280" height="720"><span class="player__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';
+      a.querySelector('img').src = holder.getAttribute('data-thumb');
+      holder.replaceWith(a);
+    });
+  }
+
   /* Video: the thumbnail is a link to YouTube. A click swaps in the player, so no YouTube code loads until someone presses play. */
   doc.addEventListener('click', function (e) {
     var link = e.target.closest ? e.target.closest('a.player[data-yt]') : null;
-    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+    if (!link || fromFolder || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
     e.preventDefault();
     var id = link.getAttribute('data-yt');
     var title = link.getAttribute('data-title') || 'Video';
@@ -152,5 +170,7 @@
   doc.addEventListener('click', function (e) {
     var mail = e.target.closest ? e.target.closest('a[href^="mailto:"]') : null;
     if (mail) track('email_click', { location: window.location.pathname });
+    var file = e.target.closest ? e.target.closest('a[download]') : null;
+    if (file) track('file_download', { file: (file.getAttribute('href') || '').split('/').pop() });
   });
 })();

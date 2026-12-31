@@ -2,13 +2,18 @@
 {% import "_macros.html" as m with context %}
 {% block main %}
 <section class="hero">
-  <div class="wrap">
-    <h1>{{ site.role }} in {{ site.area }}</h1>
-    <p class="lede">I'm Evan Leuck. I film and photograph businesses, events and people across {{ site.area_short }}, and I edit everything myself. Most short videos run $250 to $450.</p>
-    <div class="actions">
-      <a class="pill" href="video/">Watch the work {{ m.icon('play') }}</a>
-      <a class="pill pill--ghost" href="services/">See rates {{ m.icon('tag') }}</a>
-      <span class="hero__mail">or write to <a class="text-link" href="mailto:{{ site.email }}">{{ site.email }}</a></span>
+  <div class="wrap hero__in">
+    <div class="hero__text">
+      <h1>{% for line in site.headline_lines %}<span>{{ line }}</span>{% if not loop.last %} {% endif %}{% endfor %}</h1>
+      <p class="lede">I'm Evan Leuck. I film and photograph businesses, events and people across {{ site.area_short }}, and I edit everything myself. Most short videos run $250 to $450.</p>
+      <div class="actions">
+        <a class="pill" href="{{ url('video/') }}">Watch the work {{ m.icon('play') }}</a>
+        <a class="pill pill--ghost" href="{{ url('services/') }}">See rates {{ m.icon('tag') }}</a>
+        <span class="hero__mail">or write to <a class="text-link" href="mailto:{{ site.email }}">{{ site.email }}</a></span>
+      </div>
+    </div>
+    <div class="hero__person">
+      <img src="{{ root }}assets/img/evan-leuck-hero-760.webp" srcset="{{ root }}assets/img/evan-leuck-hero-480.webp 480w, {{ root }}assets/img/evan-leuck-hero-760.webp 760w, {{ root }}assets/img/evan-leuck-hero-1100.webp 1100w" sizes="(max-width: 860px) 82vw, 540px" alt="Evan Leuck" width="1887" height="2380" fetchpriority="high" decoding="async">
     </div>
   </div>
 </section>
@@ -17,8 +22,12 @@
 
 <section class="section section--tight">
   <div class="wrap">
-    {{ m.credits_sentence() }}
-    <p><a class="text-link" href="about/#experience">Full experience</a></p>
+    <div class="section-head">
+      <h2>Worked with</h2>
+      <p>Productions, clients and organisations, with what I did for each.</p>
+    </div>
+    {{ m.wall() }}
+    <p><a class="text-link" href="{{ url('about/#experience') }}">Full experience</a></p>
   </div>
 </section>
 
@@ -34,7 +43,7 @@
       {{ m.vcard(data.videos[2]) }}
       {{ m.vcard(data.videos[4]) }}
     </div>
-    <p class="more"><a class="text-link" href="video/">All video work</a></p>
+    <p class="more"><a class="text-link" href="{{ url('video/') }}">All video work</a></p>
   </div>
 </section>
 
@@ -44,13 +53,8 @@
       <h2>Photography</h2>
       <p>Portraits, graduations, interiors and artwork.</p>
     </div>
-    <div class="rows rows--teaser">
-      {{ m.photo(data.photo_by_file['gallery02/1ccb7ba5.jpg']) }}
-      {{ m.photo(data.photo_by_file['gallery02/a7cc850a.jpg']) }}
-      {{ m.photo(data.photo_by_file['gallery02/bd2b1882.jpg']) }}
-      {{ m.photo(data.photo_by_file['gallery01/710b4d69.jpg']) }}
-    </div>
-    <p class="more"><a class="text-link" href="photo/">All photography</a></p>
+    {{ m.photo_rows([data.photo_by_file['gallery02/1ccb7ba5.jpg'], data.photo_by_file['gallery02/a7cc850a.jpg'], data.photo_by_file['gallery02/bd2b1882.jpg'], data.photo_by_file['gallery01/710b4d69.jpg']]) }}
+    <p class="more"><a class="text-link" href="{{ url('photo/') }}">All photography</a></p>
   </div>
 </section>
 
@@ -64,7 +68,7 @@
       {{ m.rate_card() }}
       <div class="rates-foot">
         <p>Travel is $0.70 per mile.</p>
-        <a class="pill pill--dark" href="services/">Services and rates {{ m.icon('tag') }}</a>
+        <a class="pill" href="{{ url('services/') }}">Services and rates {{ m.icon('tag') }}</a>
       </div>
     </div>
   </div>
@@ -72,13 +76,11 @@
 
 <section class="section">
   <div class="wrap about about--teaser">
-    <div class="portrait">
-      <img src="{{ site.image_base }}{{ site.portrait }}" alt="Evan Leuck at an event with a camera strap around his neck" width="{{ site.portrait_w }}" height="{{ site.portrait_h }}" loading="lazy" decoding="async"{% if site.image_base_is_remote %} referrerpolicy="no-referrer"{% endif %}>
-    </div>
+    {{ m.portrait() }}
     <div class="prose">
       <h2>Who you'd be working with</h2>
       <p class="muted">I studied film at Purdue and have freelanced since {{ site.since }}. Since 2019 I've also worked as a production assistant on shows like Modern Marvels and Panic 911, and I bring those set habits to every small shoot.</p>
-      <p><a class="text-link" href="about/">More about Evan</a></p>
+      <p><a class="text-link" href="{{ url('about/') }}">More about Evan</a></p>
     </div>
   </div>
 </section>

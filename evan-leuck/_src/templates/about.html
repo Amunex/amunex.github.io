@@ -10,16 +10,14 @@
 
 <section class="section section--tight">
   <div class="wrap about">
-    <div class="portrait">
-      <img src="{{ site.image_base }}{{ site.portrait }}" alt="Evan Leuck at an event with a camera strap around his neck" width="{{ site.portrait_w }}" height="{{ site.portrait_h }}" decoding="async"{% if site.image_base_is_remote %} referrerpolicy="no-referrer"{% endif %}>
-    </div>
+    {{ m.portrait(lazy=false) }}
     <div class="prose">
-      <p class="lede" style="color:var(--white)">I've been making things with cameras since junior high.</p>
+      <p class="lede" style="color:var(--navy)">I've been making things with cameras since junior high.</p>
       <p>I studied Film and Visual Studies at Purdue, graduated in 2017, and have freelanced as a photographer, videographer and editor since {{ site.since }}. Along the way I've made videos for salons, shops, galleries and a foundation, photographed graduation ceremonies, and documented artwork for a gallery.</p>
       <p>Since 2019 I've also worked as a production assistant on commercial shoots and on episodes of Modern Marvels, Panic 911 and Should I Stay or Go?. Sets like those teach you to be organized, be early and keep going when the day runs long. I bring the same habits to a salon, a gallery or a graduation stage.</p>
       <p>When I'm not on a job I'm usually near a card table. I've volunteered with Bushiroad at conventions since 2017, teaching people their games, and I make videos about competitive Pokémon on my own YouTube channel.</p>
       <div class="actions" style="margin-top:26px">
-        <a class="pill" href="{{ root }}contact/">Contact Evan {{ m.icon('mail') }}</a>
+        <a class="pill" href="{{ url('contact/') }}">Contact Evan {{ m.icon('mail') }}</a>
         <a class="text-link" href="{{ site.linkedin }}" rel="me noopener">Evan on LinkedIn</a>
       </div>
     </div>
@@ -44,6 +42,19 @@
       </div>
       {% endfor %}
     </div>
+    <div class="downloads" id="cv">
+      <p>The same experience as a two-page CV in European format. The Word file is editable.</p>
+      {{ m.cv_downloads() }}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Worked with</h2>
+    </div>
+    {{ m.wall() }}
   </div>
 </section>
 

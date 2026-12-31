@@ -4,14 +4,14 @@
 <section class="page-hero">
   <div class="wrap">
     <ol class="crumbs">
-      <li><a href="{{ root }}services/">Services</a></li>
+      <li><a href="{{ url('services/') }}">Services</a></li>
       <li aria-current="page">{{ svc.name }}</li>
     </ol>
     <h1>{{ svc.landing_h1 }}</h1>
     <p class="lede">{{ svc.summary }}</p>
     <div class="actions" style="margin-top:28px">
-      <a class="pill" href="{{ root }}contact/?service={{ svc.slug }}">{{ svc.ask }} {{ m.icon('mail') }}</a>
-      <span class="hero__mail"><strong style="color:var(--white)">{{ svc.price }}</strong> {{ svc.price_note }}</span>
+      <a class="pill" href="{{ url('contact/?service=' ~ svc.slug) }}">{{ svc.ask }} {{ m.icon('mail') }}</a>
+      <span class="hero__mail" style="flex-basis:auto"><strong style="color:var(--navy)">{{ svc.price }}</strong> {{ svc.price_note }}</span>
     </div>
   </div>
 </section>
@@ -46,18 +46,13 @@
   <div class="wrap">
     <div class="section-head">
       <h2>Recent examples</h2>
-      <p><a class="text-link" href="{{ root }}photo/">All photography</a></p>
+      <p><a class="text-link" href="{{ url('photo/') }}">All photography</a></p>
     </div>
     {% for g in svc.group_items %}
     <div class="photo-group">
       <h3>{{ g.name }}</h3>
       <p class="photo-group__intro">{{ g.intro }}</p>
-      <div class="rows">
-        {% set first_group = loop.first %}
-        {% for p in g.photos %}
-        {{ m.photo(p, lazy=not first_group) }}
-        {% endfor %}
-      </div>
+      {{ m.photo_rows(g.photos, lazy=not loop.first) }}
     </div>
     {% endfor %}
   </div>
@@ -82,9 +77,12 @@
 
 <section class="section section--tight">
   <div class="wrap">
-    {% if svc.proof %}<p class="lede" style="margin-bottom:22px">{{ svc.proof }}</p>{% endif %}
-    {{ m.credits_sentence() }}
-    <p><a class="text-link" href="{{ root }}about/#experience">Full experience</a></p>
+    <div class="section-head">
+      <h2>Worked with</h2>
+      {% if svc.proof %}<p>{{ svc.proof }}</p>{% endif %}
+    </div>
+    {{ m.wall() }}
+    <p><a class="text-link" href="{{ url('about/#experience') }}">Full experience</a></p>
   </div>
 </section>
 

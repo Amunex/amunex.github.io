@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
 """Builds Evan Leuck's site from data.json and the templates in this folder.
 
-    python3 _src/build.py
+    python3 _src/build.py                      the site itself, written next to this folder
+    python3 _src/build.py --download <folder>  a copy that opens by double-clicking index.html
 
-Output is plain HTML written next to this folder (index.html, video/, photo/ ...).
-Nothing here runs on the server: GitHub Pages serves the generated files as they are.
-The _src folder itself is not published (GitHub Pages skips folders that start with "_").
+Output is plain HTML (index.html, video/, photo/ ...). Nothing here runs on the server:
+GitHub Pages serves the generated files as they are. The _src folder itself is not published
+(GitHub Pages skips folders that start with "_").
+
+The download copy differs in two small ways so it works straight from a folder on a computer:
+links point at index.html files by name, and the fonts are packed inside the stylesheet.
 """
-import json
-import hashlib
+import base64
 import datetime
+import hashlib
+import json
+import re
+import shutil
+import sys
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 SRC = Path(__file__).resolve().parent
-OUT = SRC.parent
+SITE = SRC.parent
 THUMB_W = {"maxresdefault.jpg": 1280, "sddefault.jpg": 640, "hqdefault.jpg": 480, "mqdefault.jpg": 320}
 
 
@@ -36,6 +44,56 @@ def spoken_length(seconds):
     if m < 3:
         return f"{m} min {s} sec"
     return f"{round(seconds / 60)} minutes"
+
+
+def image_size(path):
+    """Pixel size of an image file. For an SVG, the size given by its viewBox."""
+    try:
+        if path.suffix.lower() == ".svg":
+            box = re.search(r'viewBox="[\d.\-]+[ ,]+[\d.\-]+[ ,]+([\d.]+)[ ,]+([\d.]+)"', path.read_text(encoding="utf-8")[:2000])
+            return (round(float(box.group(1))), round(float(box.group(2)))) if box else None
+        from PIL import Image
+        with Image.open(path) as im:
+            return im.size
+    except Exception:
+        return None
+
+
+def phone_shares(photos, width=350, gap=6, target=195):
+    """How photos share a phone-width row. Returns one number per photo: its share of the row, in percent.
+
+    On wide screens each set of photos sits in a single row. A phone has no room for that, so the set is cut
+    into consecutive rows of one to three photos, chosen so every row fills the width and lands near the
+    target height (no stray thumbnail left on its own, no photo taller than the screen is comfortable with).
+    """
+    ratios = [p["w"] / p["h"] for p in photos]
+    n = len(ratios)
+
+    def cost(i, j):                                   # photos i..j-1 as one row
+        height = (width - gap * (j - i - 1)) / sum(ratios[i:j])
+        c = (height - target) ** 2
+        if height > 300:
+            c += 8 * (height - 300) ** 2
+        if height < 110:
+            c += 8 * (110 - height) ** 2
+        return c
+
+    best = [0.0] + [float("inf")] * n                 # best[j]: lowest cost for the first j photos
+    cut = [0] * (n + 1)
+    for j in range(1, n + 1):
+        for i in range(max(0, j - 3), j):
+            c = best[i] + cost(i, j)
+            if c < best[j]:
+                best[j], cut[j] = c, i
+    shares = [0.0] * n
+    j = n
+    while j > 0:
+        i = cut[j]
+        total = sum(ratios[i:j])
+        for k in range(i, j):
+            shares[k] = round(100 * ratios[k] / total, 2)
+        j = i
+    return shares
 
 
 def load():
@@ -68,7 +126,21 @@ def load():
         s["video_items"] = [data["video_by_slug"][x] for x in s["videos"]]
         s["group_items"] = [data["group_by_id"][x] for x in s["photo_groups"]]
         s["url"] = f"services/{s['slug']}/" if s.get("landing") else f"services/#{s['slug']}"
+        # the name as it reads in the middle of a sentence ("More about wedding films", but "YouTube" keeps its capitals)
+        s["name_inline"] = s["name"] if s["name"].startswith("YouTube") else s["name"][0].lower() + s["name"][1:]
     data["service_by_slug"] = {s["slug"]: s for s in data["services"]}
+
+    # "Worked with" wall: a tile shows the real logo only when its file is in assets/img/logos/.
+    for w in data["credits"]["wall"]:
+        w["logo_src"] = None
+        if w.get("logo"):
+            f = SITE / "assets" / "img" / "logos" / w["logo"]
+            size = image_size(f) if f.exists() else None
+            if size:
+                w["logo_src"] = f"assets/img/logos/{w['logo']}"
+                w["logo_w"], w["logo_h"] = size
+            else:
+                print(f"  note: logo file missing or unreadable for {w['name']}: {w['logo']} (showing the name instead)")
 
     frames = []
     for f in data["strip"]:
@@ -94,6 +166,7 @@ def person(site):
         "name": site["name"],
         "jobTitle": site["role"],
         "url": f"{u}/",
+        "image": f"{u}/assets/img/evan-leuck-portrait-880.jpg",
         "email": f"mailto:{site['email']}",
         "sameAs": [site["linkedin"]],
         "alumniOf": {"@type": "CollegeOrUniversity", "name": "Purdue University"},
@@ -157,25 +230,72 @@ def graph(*nodes):
     return {"@context": "https://schema.org", "@graph": list(nodes)}
 
 
+def make_url(root, local):
+    """Internal links. On the web a folder address is enough; in the download copy the file is named."""
+    def url(path=""):
+        base, tail = path, ""
+        for mark in ("?", "#"):
+            if mark in base:
+                i = base.index(mark)
+                base, tail = base[:i], base[i:]
+                break
+        if local:
+            return root + base + "index.html" + tail
+        return (root + base + tail) or "./"
+    return url
+
+
+def prepare_download_folder(out):
+    """Copies the assets and packs the fonts into the stylesheet so nothing depends on a web server."""
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(SITE / "assets", out / "assets")
+    css_file = out / "assets" / "css" / "site.css"
+    css = css_file.read_text(encoding="utf-8")
+    for font in (SITE / "assets" / "fonts").glob("*.woff2"):
+        packed = "data:font/woff2;base64," + base64.b64encode(font.read_bytes()).decode("ascii")
+        css = css.replace(f'url("../fonts/{font.name}")', f'url("{packed}")')
+    css_file.write_text(css, encoding="utf-8")
+    for font in (out / "assets" / "fonts").glob("*.woff2"):   # now inside the stylesheet; the licence texts stay
+        font.unlink()
+    (out / "READ-ME-FIRST.txt").write_text(
+        "EVAN LEUCK - PORTFOLIO SITE, DOWNLOAD COPY\n"
+        "==========================================\n\n"
+        "To look at the site: double-click index.html. It opens in your browser. No install, no server.\n\n"
+        "Good to know\n"
+        "- You need to be online: the photos and video thumbnails load from the web.\n"
+        "- Opened from a folder like this, videos open on YouTube in a new tab. On a real web address they play inside the page.\n"
+        "- The CV is in assets/docs (Word and PDF).\n"
+        "- This is a preview copy. It tells search engines not to list it. Do not upload it as the finished site:\n"
+        "  the live version is built from the _src folder in the GitHub repo once Evan has his own web address.\n",
+        encoding="utf-8")
+
+
 # ---------- pages ----------
 
-def build():
+def build(download_to=None):
+    local = download_to is not None
+    out = Path(download_to).resolve() if local else SITE
+    if local:
+        prepare_download_folder(out)
+
     data = load()
     site = data["site"]
     u = site["site_url"]
     env = Environment(loader=FileSystemLoader(SRC / "templates"), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
+    env.globals["phone_shares"] = phone_shares
     pages = []
 
     # A short fingerprint on the stylesheet and script addresses, so browsers fetch a new copy whenever they change.
     def stamp(rel):
-        return hashlib.md5((OUT / rel).read_bytes()).hexdigest()[:8]
+        return hashlib.md5((out / rel).read_bytes()).hexdigest()[:8]
 
-    assets = {"css": stamp("assets/css/site.css"), "js": stamp("assets/js/site.js")}
+    assets = {"css": stamp("assets/css/site.css"), "js": stamp("assets/js/site.js"), "css_file": "site.css"}
 
     def render(template, path, depth, **ctx):
         root = "../" * depth
-        html = env.get_template(template).render(root=root, site=site, data=data, assets=assets, **ctx)
-        target = OUT / path / "index.html" if path else OUT / "index.html"
+        html = env.get_template(template).render(root=root, site=site, data=data, assets=assets, local=local, url=make_url(root, local), **ctx)
+        target = out / path / "index.html" if path else out / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8")
         pages.append(path)
@@ -183,7 +303,7 @@ def build():
     website = {"@type": "WebSite", "@id": f"{u}/#website", "url": f"{u}/", "name": site["name"], "inLanguage": "en-US", "publisher": {"@id": f"{u}/#evan"}}
 
     render("home.html", "", 0, page={
-        "path": "", "current": "home",
+        "path": "", "current": "home", "hero_image": True,
         "title": "Evan Leuck | Photographer & Videographer near Indianapolis",
         "desc": "Freelance photographer, videographer and editor in the Indianapolis area. Business videos, events, weddings and YouTube edits. Most short videos run $250 to $450.",
         "schema": [graph(website, person(site), business(site, data["services"]))],
@@ -202,9 +322,7 @@ def build():
     for i, v in enumerate(data["videos"]):
         svc = data["service_by_slug"][v["service"]]
         others = [x for x in data["videos"] if x is not v]
-        prev_v = data["videos"][i - 1] if i > 0 else None
-        next_v = data["videos"][i + 1] if i + 1 < len(data["videos"]) else None
-        render("watch.html", v["url"], 2, v=v, svc=svc, prev_v=prev_v, next_v=next_v, more=others[:3], page={
+        render("watch.html", v["url"], 2, v=v, svc=svc, more=others[:3], page={
             "path": v["url"], "current": "video", "og_type": "video.other", "og_image": v["img_lg"],
             "title": watch_title(v),
             "desc": v["blurb"] + f" {v['kind']} by Evan Leuck, Indianapolis-area videographer.",
@@ -253,7 +371,6 @@ def build():
         "path": "about/", "current": "about", "og_type": "profile",
         "title": "About Evan Leuck | Photographer, Videographer & Editor",
         "desc": "Evan Leuck is a freelance photographer, videographer and editor near Indianapolis: Purdue film graduate, freelancing since 2015, with TV set experience.",
-        "remote_photos": True,
         "schema": [crumbs(site, [("About", "about/")]), {"@context": "https://schema.org", "@type": "ProfilePage", "url": f"{u}/about/", "mainEntity": person(site)}],
     })
 
@@ -265,19 +382,24 @@ def build():
     })
 
     # Search-engine files only make sense on the real domain.
-    for name in ("sitemap.xml", "robots.txt"):
-        f = OUT / name
-        if f.exists():
-            f.unlink()
-    if not site["preview"]:
-        today = datetime.date.today().isoformat()
-        urls = "\n".join(f"  <url><loc>{u}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages)
-        (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n', encoding="utf-8")
-        (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {u}/sitemap.xml\n", encoding="utf-8")
+    if not local:
+        for name in ("sitemap.xml", "robots.txt"):
+            f = out / name
+            if f.exists():
+                f.unlink()
+        if not site["preview"]:
+            today = datetime.date.today().isoformat()
+            urls = "\n".join(f"  <url><loc>{u}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages)
+            (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n', encoding="utf-8")
+            (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {u}/sitemap.xml\n", encoding="utf-8")
 
-    print(f"Built {len(pages)} pages into {OUT} ({'PREVIEW, noindex' if site['preview'] else 'LIVE, indexable'})")
+    kind = "download copy" if local else ("PREVIEW, noindex" if site["preview"] else "LIVE, indexable")
+    print(f"Built {len(pages)} pages into {out} ({kind})")
     return pages
 
 
 if __name__ == "__main__":
-    build()
+    if len(sys.argv) >= 3 and sys.argv[1] == "--download":
+        build(sys.argv[2])
+    else:
+        build()

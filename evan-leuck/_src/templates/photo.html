@@ -14,12 +14,7 @@
     <div class="photo-group" id="{{ g.id }}">
       <h2>{{ g.name }}</h2>
       <p class="photo-group__intro">{{ g.intro }}</p>
-      <div class="rows">
-        {% set first_group = loop.first %}
-        {% for p in g.photos %}
-        {{ m.photo(p, lazy=not first_group) }}
-        {% endfor %}
-      </div>
+      {{ m.photo_rows(g.photos, lazy=not loop.first) }}
     </div>
     {% endfor %}
   </div>

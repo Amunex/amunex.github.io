@@ -20,14 +20,20 @@
 <meta property="og:image" content="{{ page.og_image or site.site_url ~ '/assets/img/og.png' }}">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1c171d">
+<meta name="theme-color" content="#d3dff0">
 <link rel="icon" href="{{ root }}assets/img/favicon.svg" type="image/svg+xml">
+{% if not local %}
+<link rel="preload" href="{{ root }}assets/fonts/league-gothic-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ root }}assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+{% endif %}
+{% if page.hero_image %}
+<link rel="preload" as="image" type="image/webp" imagesrcset="{{ root }}assets/img/evan-leuck-hero-480.webp 480w, {{ root }}assets/img/evan-leuck-hero-760.webp 760w, {{ root }}assets/img/evan-leuck-hero-1100.webp 1100w" imagesizes="(max-width: 860px) 82vw, 540px" fetchpriority="high">
+{% endif %}
 <link rel="preconnect" href="https://i.ytimg.com">
 {% if page.remote_photos and site.image_base_is_remote %}
 <link rel="preconnect" href="https://leuckafilm.carrd.co">
 {% endif %}
-<link rel="stylesheet" href="{{ root }}assets/css/site.css?v={{ assets.css }}">
+<link rel="stylesheet" href="{{ root }}assets/css/{{ assets.css_file }}?v={{ assets.css }}">
 <script>document.documentElement.classList.add('js')</script>
 {% for s in page.schema %}
 <script type="application/ld+json">{{ s|tojson }}</script>
@@ -37,14 +43,14 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="site-header" data-header>
-  <a class="wordmark" href="{{ root or './' }}">{{ site.name }}</a>
+  <a class="wordmark" href="{{ url('') }}">{{ site.name }}</a>
   <button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="nav"><span class="menu-btn__bars" aria-hidden="true"></span>Menu</button>
   <nav class="nav" id="nav" aria-label="Main">
-    <a class="nav__link" href="{{ root }}video/"{% if page.current == 'video' %} aria-current="page"{% endif %}>Video</a>
-    <a class="nav__link" href="{{ root }}photo/"{% if page.current == 'photo' %} aria-current="page"{% endif %}>Photo</a>
-    <a class="nav__link" href="{{ root }}services/"{% if page.current == 'services' %} aria-current="page"{% endif %}>Services</a>
-    <a class="nav__link" href="{{ root }}about/"{% if page.current == 'about' %} aria-current="page"{% endif %}>About</a>
-    <a class="pill pill--small" href="{{ root }}contact/"{% if page.current == 'contact' %} aria-current="page"{% endif %}>Contact {{ m.icon('mail') }}</a>
+    <a class="nav__link" href="{{ url('video/') }}"{% if page.current == 'video' %} aria-current="page"{% endif %}>Video</a>
+    <a class="nav__link" href="{{ url('photo/') }}"{% if page.current == 'photo' %} aria-current="page"{% endif %}>Photo</a>
+    <a class="nav__link" href="{{ url('services/') }}"{% if page.current == 'services' %} aria-current="page"{% endif %}>Services</a>
+    <a class="nav__link" href="{{ url('about/') }}"{% if page.current == 'about' %} aria-current="page"{% endif %}>About</a>
+    <a class="pill pill--small" href="{{ url('contact/') }}"{% if page.current == 'contact' %} aria-current="page"{% endif %}>Contact {{ m.icon('mail') }}</a>
   </nav>
 </header>
 
@@ -59,15 +65,16 @@
       <p>{{ site.role }}, based in {{ site.area }}. Available to travel.</p>
     </div>
     <ul class="site-footer__links">
-      <li><a href="{{ root }}video/">Video</a></li>
-      <li><a href="{{ root }}photo/">Photo</a></li>
-      <li><a href="{{ root }}services/">Services and rates</a></li>
-      <li><a href="{{ root }}about/">About</a></li>
+      <li><a href="{{ url('video/') }}">Video</a></li>
+      <li><a href="{{ url('photo/') }}">Photo</a></li>
+      <li><a href="{{ url('services/') }}">Services and rates</a></li>
+      <li><a href="{{ url('about/') }}">About</a></li>
     </ul>
     <ul class="site-footer__links">
       <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
       <li><a href="{{ site.linkedin }}" rel="me noopener">LinkedIn</a></li>
-      <li><a href="{{ root }}contact/">Contact form</a></li>
+      <li><a href="{{ url('contact/') }}">Contact form</a></li>
+      <li><a href="{{ root }}assets/docs/Evan-Leuck-CV.pdf" download>CV (PDF)</a></li>
     </ul>
   </div>
   <p class="site-footer__legal">&copy; {{ site.name }}</p>

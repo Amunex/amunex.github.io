@@ -2,6 +2,12 @@
   "site": {
     "name": "Evan Leuck",
     "role": "Photographer, videographer and editor",
+    "_comment_headline": "The home page headline, one entry per line on wide screens. Phones re-wrap it to fit.",
+    "headline_lines": [
+      "Photographer, videographer",
+      "and editor in the",
+      "Indianapolis area"
+    ],
     "area": "the Indianapolis area",
     "area_short": "Central Indiana",
     "email": "evan.leuck@gmail.com",
@@ -12,20 +18,66 @@
     "preview": true,
     "_comment_images": "Photos still load from the old Carrd site, where they are only 416px tall. When Evan sends originals, put them in assets/img/photos/ and set image_base to 'assets/img/photos/'.",
     "image_base": "https://leuckafilm.carrd.co/assets/images/",
-    "image_base_is_remote": true,
-    "portrait": "image01.jpg",
-    "portrait_w": 573,
-    "portrait_h": 430
+    "image_base_is_remote": true
   },
   "credits": {
-    "strip": [
-      "Modern Marvels",
-      "Panic 911",
-      "Big Ten Network",
-      "GradImages",
-      "Long-Sharp Gallery",
-      "EvanTodd Salon & Spa",
-      "Women Like Us Foundation"
+    "_comment_wall": "The 'Worked with' tiles. To show a logo on a tile, put the file in assets/img/logos/ (SVG is best: it stays sharp at any size) and add \"logo\": \"file-name.svg\" to that entry. Use only logos the owner has agreed to. Optional: logo_alt (what the logo says), logo_show_h (display height in px, default 52), logo_frame (true for a picture with its own dark background, such as a title card).",
+    "wall": [
+      {
+        "name": "Modern Marvels",
+        "role": "Production assistant",
+        "logo": "modern-marvels.svg"
+      },
+      {
+        "name": "Panic 911",
+        "role": "Production assistant",
+        "logo": "panic-911.webp",
+        "logo_frame": true,
+        "logo_show_h": 50
+      },
+      {
+        "name": "EvanTodd Salon & Spa",
+        "role": "Business videos",
+        "logo": "the-loft-by-evan-todd.svg",
+        "logo_alt": "The Loft by Evan Todd",
+        "logo_show_h": 74
+      },
+      {
+        "name": "Should I Stay or Go?",
+        "role": "Production assistant"
+      },
+      {
+        "name": "Big Ten Network",
+        "role": "Sports promotion, as a Purdue student"
+      },
+      {
+        "name": "GradImages",
+        "role": "Graduation photography"
+      },
+      {
+        "name": "Long-Sharp Gallery",
+        "role": "Gallery films and artwork photography"
+      },
+      {
+        "name": "GumaeliusArt",
+        "role": "Arts film"
+      },
+      {
+        "name": "Artists' Own",
+        "role": "Gallery film"
+      },
+      {
+        "name": "The Sages' Shoppe",
+        "role": "Business video"
+      },
+      {
+        "name": "Women Like Us Foundation",
+        "role": "Conference coverage"
+      },
+      {
+        "name": "Magic Thread Cabaret",
+        "role": "Event promo"
+      }
     ],
     "groups": [
       {
