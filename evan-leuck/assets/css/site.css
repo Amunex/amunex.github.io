@@ -142,7 +142,7 @@ p { text-wrap: pretty; }
 .wordmark { font-family: var(--display); font-size: 2rem; line-height: 1; letter-spacing: .02em; text-transform: uppercase; color: var(--navy); text-decoration: none; display: inline-block; padding-block: 7px; margin-block: -7px; }
 
 .nav { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 30px); }
-.nav__link { position: relative; color: var(--navy); text-decoration: none; font-weight: 600; padding-block: 6px; }
+.nav__link { position: relative; color: var(--navy); text-decoration: none; font-weight: 600; padding-block: 7px; }
 .nav__link::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--denim);
   transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease);
@@ -625,15 +625,12 @@ a.rate__name:hover { text-decoration: underline; text-decoration-color: var(--de
 /* ---------- Footer ---------- */
 
 .site-footer { margin-top: clamp(40px, 7vw, 100px); padding: clamp(36px, 5vw, 64px) var(--gutter) 40px; background: #0f1828; color: #c9d5e8; }
-.site-footer__in { width: min(100%, 1180px); margin-inline: auto; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px 40px; }
-@media (max-width: 760px) {
-  .site-footer__in { grid-template-columns: 1fr; }
-  .site-footer ul { gap: 0; }
-  .site-footer li a { display: inline-block; padding-block: 9px; }
-}
+.site-footer__in { width: min(100%, 1180px); margin-inline: auto; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px 40px; align-items: start; }
+@media (max-width: 760px) { .site-footer__in { grid-template-columns: 1fr; } }
 .site-footer p, .site-footer li { color: #c9d5e8; font-size: 1.05rem; }
 .site-footer a { color: var(--white); text-underline-offset: .2em; }
-.site-footer ul { display: grid; gap: 6px; }
+.site-footer ul { display: grid; gap: 0; }
+.site-footer li a { display: inline-block; padding-block: 9px; } /* 42px tall at every width: tablets are touch screens too */
 .site-footer .site-footer__name { font-family: var(--display); text-transform: uppercase; letter-spacing: .02em; font-size: 2rem; line-height: 1; color: var(--white); margin-bottom: 10px; }
 .site-footer .site-footer__legal { width: min(100%, 1180px); margin: 32px auto 0; font-size: .95rem; color: #93a5c2; }
 
