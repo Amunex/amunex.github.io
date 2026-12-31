@@ -27,7 +27,7 @@
 {% if page.remote_photos and site.image_base_is_remote %}
 <link rel="preconnect" href="https://leuckafilm.carrd.co">
 {% endif %}
-<link rel="stylesheet" href="{{ root }}assets/css/site.css">
+<link rel="stylesheet" href="{{ root }}assets/css/site.css?v={{ assets.css }}">
 <script>document.documentElement.classList.add('js')</script>
 {% for s in page.schema %}
 <script type="application/ld+json">{{ s|tojson }}</script>
@@ -73,6 +73,6 @@
   <p class="site-footer__legal">&copy; {{ site.name }}</p>
 </footer>
 
-<script src="{{ root }}assets/js/site.js" defer></script>
+<script src="{{ root }}assets/js/site.js?v={{ assets.js }}" defer></script>
 </body>
 </html>

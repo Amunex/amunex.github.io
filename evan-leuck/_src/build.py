@@ -8,6 +8,7 @@ Nothing here runs on the server: GitHub Pages serves the generated files as they
 The _src folder itself is not published (GitHub Pages skips folders that start with "_").
 """
 import json
+import hashlib
 import datetime
 from pathlib import Path
 
@@ -165,9 +166,15 @@ def build():
     env = Environment(loader=FileSystemLoader(SRC / "templates"), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
     pages = []
 
+    # A short fingerprint on the stylesheet and script addresses, so browsers fetch a new copy whenever they change.
+    def stamp(rel):
+        return hashlib.md5((OUT / rel).read_bytes()).hexdigest()[:8]
+
+    assets = {"css": stamp("assets/css/site.css"), "js": stamp("assets/js/site.js")}
+
     def render(template, path, depth, **ctx):
         root = "../" * depth
-        html = env.get_template(template).render(root=root, site=site, data=data, **ctx)
+        html = env.get_template(template).render(root=root, site=site, data=data, assets=assets, **ctx)
         target = OUT / path / "index.html" if path else OUT / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8")
