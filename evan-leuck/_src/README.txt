@@ -91,27 +91,23 @@ His home address and phone number are left off on purpose. This is a public webs
 
 The contact form
 ----------------
-The form sends itself: no email app opens. It posts to Web3Forms (web3forms.com), a free
-form-to-email service, which emails each message to Evan.
+The form sends itself: no email app opens. It posts to sendm8 (sendm8.com), a free, open-source
+form-to-email service that needs no account and no key, which emails each message to Evan.
 
-  * IT NEEDS ONE THING: an access key for Evan's inbox. Until the key is in, the form is
-    switched off: the page says so, gives his email address, and the Send button is greyed.
-      1. Go to https://web3forms.com and press "Create your Form".
-      2. Sign up free with the email address the messages should reach (Google sign-in,
-         or a link it emails). It then gives a form access key, which looks like
-         1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d.
-      3. Paste it in data.json > site > form > access_key, then rebuild and check.
-    The key is made to be public. All it can do is send this form's messages to that inbox.
-    The free plan carries 250 messages a month.
-  * Replies go to the visitor (reply-to is set). The subject names the service and the person.
-  * A hidden box catches simple spam bots, and Web3Forms filters spam on its side.
-  * Web3Forms keeps a copy of each message in Evan's account (3 years unless he shortens
-    it in its settings).
+  * ONE CLICK, ONCE. The first time an address is used, sendm8 emails it "Confirm form
+    submissions". Evan opens it, clicks "Confirm and deliver", then "Yes, deliver them".
+    From then on every message arrives, including any sent before he clicked. The link works
+    for 24 hours; the next message sent after that brings a new one. If he chooses "Not me",
+    the form is stopped for good.
+  * Until he has clicked, the page tells whoever sends a message that it is saved and waiting.
+  * Evan answers with Reply: it goes to the visitor. The subject names the service and person.
+  * A hidden box catches simple spam bots, and sendm8 filters spam on its side.
   * If the service is down or slow, the visitor is told the message did not send, keeps what
     they typed, and is given Evan's address. The form gives up after 25 seconds.
-  * check.py prints a note while the key is missing on a preview, and FAILS on the live site.
-  * Why not FormSubmit, which needs no key: when this was built (31 December 2026) its
-    address, formsubmit.co, no longer resolved, after weeks of reported outages.
+  * The address messages go to is in data.json > site > form > endpoint. Change it there.
+  * To move to another service, change that same line. The form uses the common Formspree
+    field names (_subject, _replyto, _next, _gotcha), so any Formspree-style address works.
+  * Why not FormSubmit: its address, formsubmit.co, stopped working in December 2026.
 
 The download copy
 -----------------
@@ -149,7 +145,7 @@ Still needed before launch
   * Original photo files. The photos still load from the old Carrd site, where they are
     only 416 pixels tall. Put originals in assets/img/photos/ and set "image_base".
     Until then, do not delete the Carrd site.
-  * The Web3Forms access key for Evan's inbox (see "The contact form"). The form is off until then.
+  * Evan's one click on the "Confirm form submissions" email (see "The contact form").
   * Logo files for the other tiles, and a real logo file for Panic 911.
   * Numbers for the CV that only Evan has (see the note in build_cv.js): events and
     graduates photographed, videos delivered, turnaround time, repeat clients.

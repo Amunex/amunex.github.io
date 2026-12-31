@@ -13,22 +13,15 @@
     <div class="panel">
       {# The form sends by itself through {{ site.form.service }} and lands in Evan's inbox: no email app opens.
          With JavaScript it sends in place and shows the result here. Without JavaScript it posts the same fields and lands on contact/sent/.
-         It needs the access key from data.json (site > form > access_key). Without the key it is switched off and says so. #}
-      {% if site.form_ready %}
-      <form class="form" data-inquiry data-endpoint="{{ site.form.endpoint }}" data-to="{{ site.email }}" action="{{ site.form.endpoint }}" method="post">
-        <input type="hidden" name="access_key" value="{{ site.form.access_key }}">
-        <input type="hidden" name="subject" value="New inquiry from the website">
-        <input type="hidden" name="from_name" value="{{ site.name }} website">
-        <input type="hidden" name="redirect" value="{{ site.site_url }}/contact/sent/">
-        <p class="form__trap" aria-hidden="true"><label>Leave this box unticked <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></p>
-      {% else %}
-      <form class="form" data-inquiry data-off data-to="{{ site.email }}" method="post">
-        <p class="form__off">This form is not switched on yet, so it cannot send. For now, write to <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
-      {% endif %}
+         The field names are what Evan reads in the email, so they are written as plain labels. "email" keeps its name: it is the address his reply goes to. #}
+      <form class="form" data-inquiry data-to="{{ site.email }}" action="{{ site.form.endpoint }}" method="post">
+        <input type="hidden" name="_subject" value="New inquiry from your website">
+        <input type="hidden" name="_next" value="{{ site.site_url }}/contact/sent/">
+        <p class="form__trap" aria-hidden="true"><label>Leave this box empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
         <div class="form__row">
           <div class="field">
             <label for="f-name">Your name</label>
-            <input id="f-name" name="name" type="text" autocomplete="name" required>
+            <input id="f-name" name="Name" type="text" autocomplete="name" required>
           </div>
           <div class="field">
             <label for="f-email">Your email</label>
@@ -37,7 +30,7 @@
         </div>
         <div class="field">
           <label for="f-service">What do you need?</label>
-          <select id="f-service" name="service">
+          <select id="f-service" name="Service">
             {% for s in data.services %}
             <option data-slug="{{ s.slug }}">{{ s.name }}</option>
             {% endfor %}
@@ -47,28 +40,28 @@
         <div class="form__row">
           <div class="field">
             <label for="f-date">Date or deadline <span class="hint">(if you have one)</span></label>
-            <input id="f-date" name="date" type="text" placeholder="June 14, or end of March">
+            <input id="f-date" name="Date or deadline" type="text" placeholder="June 14, or end of March">
           </div>
           <div class="field">
             <label for="f-place">Where <span class="hint">(city or venue)</span></label>
-            <input id="f-place" name="place" type="text" autocomplete="address-level2">
+            <input id="f-place" name="Where" type="text" autocomplete="address-level2">
           </div>
         </div>
         <div class="field">
           <label for="f-details">The project</label>
-          <textarea id="f-details" name="details" required placeholder="What it is for, how long it should be, anything else I should know."></textarea>
+          <textarea id="f-details" name="Project" required placeholder="What it is for, how long it should be, anything else I should know."></textarea>
         </div>
         <div class="actions">
-          <button class="pill" type="submit" data-send{% if not site.form_ready %} disabled{% endif %}>Send message {{ m.icon('send') }}</button>
+          <button class="pill" type="submit" data-send>Send message {{ m.icon('send') }}</button>
         </div>
-        {% if site.form_ready %}
-        <p class="form__note">Your message goes straight to Evan's inbox. Nothing to install and no email app to open. Delivered by {{ site.form.service }}.</p>
-        {% endif %}
+        <p class="form__note">Your message goes straight to Evan's inbox. No email app to open. Delivered by <a href="{{ site.form.service_url }}" rel="noopener nofollow">{{ site.form.service }}</a>.</p>
         <p class="form__status" data-status role="status" aria-live="polite"></p>
       </form>
       <div class="form__done" data-done hidden tabindex="-1">
         <h2>Message sent</h2>
-        <p>Thank you<span data-done-name></span>. Evan has your message and will reply<span data-done-email></span> with one price for the whole project.</p>
+        <p data-done-text>Thank you<span data-done-name></span>. Evan has your message and will reply<span data-done-email></span> with one price for the whole project.</p>
+        {# Only while the address is new to the service: see "The contact form" in README.txt. #}
+        <p data-done-waiting hidden>Your message is saved and waiting. It reaches Evan as soon as he confirms this form, once, from the email {{ site.form.service }} sent him.</p>
         <div class="actions">
           <a class="pill" href="{{ url('video/') }}">Watch the work {{ m.icon('play') }}</a>
         </div>

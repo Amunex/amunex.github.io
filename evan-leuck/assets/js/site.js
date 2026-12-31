@@ -142,7 +142,7 @@
   if (form) {
     var want = new URLSearchParams(window.location.search).get('service');
     if (want) {
-      Array.prototype.forEach.call(form.querySelectorAll('select[name="service"] option'), function (o) {
+      Array.prototype.forEach.call(form.querySelectorAll('select[name="Service"] option'), function (o) {
         if (o.getAttribute('data-slug') === want) o.selected = true;
       });
     }
@@ -150,7 +150,6 @@
     var sendBtn = form.querySelector('[data-send]');
     var done = doc.querySelector('[data-done]');
     var to = form.getAttribute('data-to');
-    var endpoint = form.getAttribute('data-endpoint');
     var say = function (text, withAddress) {
       status.textContent = text;
       if (!withAddress) return;
@@ -161,50 +160,46 @@
       status.appendChild(a);
       status.appendChild(doc.createTextNode('.'));
     };
-    var keyField = form.querySelector('input[name="access_key"]');
-    var key = keyField ? keyField.value : '';
-    var off = form.hasAttribute('data-off') || !endpoint || !key;
     form.addEventListener('submit', function (e) {
-      if (off) { e.preventDefault(); return; }           // no access key yet: the page says so and gives the address
-      if (!window.fetch) return;                         // very old browser: let the plain form post go ahead
+      if (!window.fetch || !window.FormData) return;     // very old browser: let the plain form post go ahead
       e.preventDefault();
+      if (form.getAttribute('aria-busy') === 'true') return;
       var f = new FormData(form);
       var get = function (k) { return String(f.get(k) || '').trim(); };
-      if (f.get('botcheck')) return;                     // the hidden box was ticked: a bot, not a person
-      var service = get('service');
-      var message = {
-        access_key: key,
-        subject: service + ' inquiry from ' + get('name'),
-        from_name: get('from_name') || 'Website',
-        replyto: get('email'),
-        name: get('name'),
-        email: get('email'),
-        Service: service,
-        'Date or deadline': get('date') || 'Not given',
-        Where: get('place') || 'Not given',
-        Project: get('details')
-      };
+      if (get('_gotcha')) return;                        // the hidden box was filled in: a bot, not a person
+      var service = get('Service');
+      var message = new FormData();
+      message.append('Name', get('Name'));
+      message.append('email', get('email'));
+      message.append('Service', service);
+      ['Date or deadline', 'Where'].forEach(function (k) { if (get(k)) message.append(k, get(k)); });
+      message.append('Project', get('Project'));
+      message.append('_subject', service + ' inquiry from ' + get('Name'));
+      message.append('_replyto', get('email'));
       sendBtn.disabled = true;
       form.setAttribute('aria-busy', 'true');
       say('Sending your message…');
       // Give up after 25 seconds instead of leaving the visitor waiting on a service that has stopped answering.
       var ctl = window.AbortController ? new AbortController() : null;
       var timer = ctl ? window.setTimeout(function () { ctl.abort(); }, 25000) : 0;
-      fetch(endpoint, {
+      fetch(form.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(message),
+        headers: { Accept: 'application/json' },
+        body: message,
         signal: ctl ? ctl.signal : undefined
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (body) { return { ok: r.ok, body: body || {} }; });
       }).then(function (res) {
         window.clearTimeout(timer);
-        if (!res.ok || res.body.success !== true) throw new Error(res.body.message || (res.body.body && res.body.body.message) || 'not sent');
+        if (!res.ok || res.body.ok !== true) throw new Error((res.body.error && (res.body.error.code || res.body.error)) || 'not sent');
         form.hidden = true;
         if (done) {
-          var first = get('name').split(' ')[0];
+          var first = get('Name').split(' ')[0];
           done.querySelector('[data-done-name]').textContent = first ? ', ' + first : '';
-          done.querySelector('[data-done-email]').textContent = get('email') ? ' to ' + get('email') : '';
+          done.querySelector('[data-done-email]').textContent = ' to ' + get('email');
+          var waiting = res.body.pending === 'confirmation';
+          done.querySelector('[data-done-text]').hidden = waiting;
+          done.querySelector('[data-done-waiting]').hidden = !waiting;
           done.hidden = false;
           done.focus({ preventScroll: true });
           done.scrollIntoView({ block: 'center' });

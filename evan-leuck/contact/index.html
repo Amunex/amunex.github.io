@@ -20,7 +20,7 @@
 <link rel="preload" href="../assets/fonts/league-gothic-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="../assets/css/site.css?v=a0ac739b">
+<link rel="stylesheet" href="../assets/css/site.css?v=aa1a21f7">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://amunexanimation.com/evan-leuck/", "name": "Home", "position": 1}, {"@type": "ListItem", "item": "https://amunexanimation.com/evan-leuck/contact/", "name": "Contact", "position": 2}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ContactPage", "about": {"@id": "https://amunexanimation.com/evan-leuck/#business"}, "url": "https://amunexanimation.com/evan-leuck/contact/"}</script>
@@ -52,12 +52,14 @@
 <section class="section section--tight">
   <div class="wrap contact">
     <div class="panel">
-      <form class="form" data-inquiry data-off data-to="evan.leuck@gmail.com" method="post">
-        <p class="form__off">This form is not switched on yet, so it cannot send. For now, write to <a href="mailto:evan.leuck@gmail.com">evan.leuck@gmail.com</a>.</p>
+      <form class="form" data-inquiry data-to="evan.leuck@gmail.com" action="https://sendm8.com/f/evan.leuck@gmail.com" method="post">
+        <input type="hidden" name="_subject" value="New inquiry from your website">
+        <input type="hidden" name="_next" value="https://amunexanimation.com/evan-leuck/contact/sent/">
+        <p class="form__trap" aria-hidden="true"><label>Leave this box empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
         <div class="form__row">
           <div class="field">
             <label for="f-name">Your name</label>
-            <input id="f-name" name="name" type="text" autocomplete="name" required>
+            <input id="f-name" name="Name" type="text" autocomplete="name" required>
           </div>
           <div class="field">
             <label for="f-email">Your email</label>
@@ -66,7 +68,7 @@
         </div>
         <div class="field">
           <label for="f-service">What do you need?</label>
-          <select id="f-service" name="service">
+          <select id="f-service" name="Service">
             <option data-slug="business-video">Business and promo video</option>
             <option data-slug="event-photography">Event and portrait photography</option>
             <option data-slug="wedding-films">Wedding films</option>
@@ -78,25 +80,27 @@
         <div class="form__row">
           <div class="field">
             <label for="f-date">Date or deadline <span class="hint">(if you have one)</span></label>
-            <input id="f-date" name="date" type="text" placeholder="June 14, or end of March">
+            <input id="f-date" name="Date or deadline" type="text" placeholder="June 14, or end of March">
           </div>
           <div class="field">
             <label for="f-place">Where <span class="hint">(city or venue)</span></label>
-            <input id="f-place" name="place" type="text" autocomplete="address-level2">
+            <input id="f-place" name="Where" type="text" autocomplete="address-level2">
           </div>
         </div>
         <div class="field">
           <label for="f-details">The project</label>
-          <textarea id="f-details" name="details" required placeholder="What it is for, how long it should be, anything else I should know."></textarea>
+          <textarea id="f-details" name="Project" required placeholder="What it is for, how long it should be, anything else I should know."></textarea>
         </div>
         <div class="actions">
-          <button class="pill" type="submit" data-send disabled>Send message <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l19-8L3 4v6l12 2-12 2z"/></svg></button>
+          <button class="pill" type="submit" data-send>Send message <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l19-8L3 4v6l12 2-12 2z"/></svg></button>
         </div>
+        <p class="form__note">Your message goes straight to Evan's inbox. No email app to open. Delivered by <a href="https://sendm8.com/" rel="noopener nofollow">sendm8</a>.</p>
         <p class="form__status" data-status role="status" aria-live="polite"></p>
       </form>
       <div class="form__done" data-done hidden tabindex="-1">
         <h2>Message sent</h2>
-        <p>Thank you<span data-done-name></span>. Evan has your message and will reply<span data-done-email></span> with one price for the whole project.</p>
+        <p data-done-text>Thank you<span data-done-name></span>. Evan has your message and will reply<span data-done-email></span> with one price for the whole project.</p>
+        <p data-done-waiting hidden>Your message is saved and waiting. It reaches Evan as soon as he confirms this form, once, from the email sendm8 sent him.</p>
         <div class="actions">
           <a class="pill" href="../video/">Watch the work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></a>
         </div>
@@ -151,6 +155,6 @@
   <p class="site-footer__legal">&copy; Evan Leuck</p>
 </footer>
 
-<script src="../assets/js/site.js?v=4df2c104" defer></script>
+<script src="../assets/js/site.js?v=d1f34ae8" defer></script>
 </body>
 </html>

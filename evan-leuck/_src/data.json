@@ -19,12 +19,11 @@
     "_comment_images": "Photos still load from the old Carrd site, where they are only 416px tall. When Evan sends originals, put them in assets/img/photos/ and set image_base to 'assets/img/photos/'.",
     "image_base": "https://leuckafilm.carrd.co/assets/images/",
     "image_base_is_remote": true,
-    "_comment_form": "The contact form sends through Web3Forms (web3forms.com), a free form-to-email service, so no email app opens. It needs ONE thing: an access key for the inbox the messages should reach. To get it, go to https://web3forms.com , press 'Create your Form', and sign up free with that email address (Google sign-in, or a link it emails). It then gives a form access key. Paste the key in 'access_key' and rebuild. The key is made to be public: all it can do is send this form's messages to that inbox. While 'access_key' is empty the form is switched off and the page shows the email address instead.",
+    "_comment_form": "The contact form sends itself through sendm8 (sendm8.com), a free, open-source form-to-email service: no account, no key, and no email app opens. The address messages go to is the end of 'endpoint'. The first time a new address is used, sendm8 emails it one 'Confirm form submissions' message: whoever owns the inbox clicks 'Confirm and deliver' once, and everything sent before that arrives too. To change service, change 'endpoint': any Formspree-style address works with this form as it is (it uses the same _subject, _replyto, _next and _gotcha fields).",
     "form": {
-      "service": "Web3Forms",
-      "endpoint": "https://api.web3forms.com/submit",
-      "access_key": "",
-      "get_key": "https://web3forms.com/"
+      "service": "sendm8",
+      "service_url": "https://sendm8.com/",
+      "endpoint": "https://sendm8.com/f/evan.leuck@gmail.com"
     }
   },
   "credits": {
