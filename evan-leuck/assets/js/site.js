@@ -1,5 +1,5 @@
 /* Evan Leuck site scripts. No dependencies. Everything here is an enhancement:
-   with JavaScript off, videos open on YouTube, photos open as files, and the form posts to mailto. */
+   with JavaScript off, videos open on YouTube, photos open as files, and the contact form posts the ordinary way. */
 (function () {
   'use strict';
 
@@ -136,7 +136,8 @@
     Object.keys(byId).forEach(function (id) { var el = doc.getElementById(id); if (el) seen.observe(el); });
   }
 
-  /* Contact form: writes the email for the visitor and opens it in their own mail app, addressed to Evan. */
+  /* Contact form: sends by itself through a form-to-email service and lands in Evan's inbox. No email app opens.
+     Without JavaScript the same form posts normally and the visitor lands on contact/sent/. */
   var form = doc.querySelector('form[data-inquiry]');
   if (form) {
     var want = new URLSearchParams(window.location.search).get('service');
@@ -146,24 +147,65 @@
       });
     }
     var status = form.querySelector('[data-status]');
+    var sendBtn = form.querySelector('[data-send]');
+    var done = doc.querySelector('[data-done]');
+    var to = form.getAttribute('data-to');
+    var endpoint = form.getAttribute('data-endpoint');
+    var say = function (text, withAddress) {
+      status.textContent = text;
+      if (!withAddress) return;
+      var a = doc.createElement('a');
+      a.href = 'mailto:' + to;
+      a.textContent = to;
+      status.appendChild(doc.createTextNode(' '));
+      status.appendChild(a);
+      status.appendChild(doc.createTextNode('.'));
+    };
     form.addEventListener('submit', function (e) {
+      if (!window.fetch || !endpoint) return;            // very old browser: let the plain form post go ahead
       e.preventDefault();
       var f = new FormData(form);
       var get = function (k) { return String(f.get(k) || '').trim(); };
-      var to = form.getAttribute('data-to');
+      if (get('_honey')) return;                         // the hidden box was filled in: a bot, not a person
       var service = get('service');
-      var lines = [
-        'Name: ' + get('name'),
-        'Reply to: ' + get('email'),
-        'Service: ' + service
-      ];
-      if (get('date')) lines.push('Date: ' + get('date'));
-      if (get('place')) lines.push('Location: ' + get('place'));
-      lines.push('', get('details'));
-      var subject = service + ' inquiry from ' + get('name');
-      window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
-      if (status) status.textContent = 'Your email app should open with the message written. Press send there. If nothing opened, email ' + to + ' directly.';
-      track('inquiry_submit', { service: service });
+      var message = {
+        Name: get('name'),
+        Email: get('email'),
+        Service: service,
+        'Date or deadline': get('date') || 'Not given',
+        Where: get('place') || 'Not given',
+        Project: get('details'),
+        _subject: service + ' inquiry from ' + get('name'),
+        _replyto: get('email'),
+        _captcha: 'false'
+      };
+      sendBtn.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      say('Sending your message…');
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(message)
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (body) { return { ok: r.ok, body: body }; });
+      }).then(function (res) {
+        if (!res.ok || String(res.body.success) !== 'true') throw new Error(res.body.message || 'not sent');
+        form.hidden = true;
+        if (done) {
+          var first = get('name').split(' ')[0];
+          done.querySelector('[data-done-name]').textContent = first ? ', ' + first : '';
+          done.querySelector('[data-done-email]').textContent = get('email') ? ' to ' + get('email') : '';
+          done.hidden = false;
+          done.focus({ preventScroll: true });
+          done.scrollIntoView({ block: 'center' });
+        }
+        track('inquiry_submit', { service: service });
+      }).catch(function (err) {
+        sendBtn.disabled = false;
+        form.removeAttribute('aria-busy');
+        say('That did not send. Nothing you wrote is lost: try again in a moment, or email Evan at', true);
+        track('inquiry_error', { reason: String((err && err.message) || err).slice(0, 80) });
+      });
     });
   }
 

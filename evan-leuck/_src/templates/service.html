@@ -59,6 +59,16 @@
 </section>
 {% endif %}
 
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>What is included</h2>
+      <p>{{ svc.price }} {{ svc.price_note }}. No extras added later for the edit.</p>
+    </div>
+    {{ m.includes(svc) }}
+  </div>
+</section>
+
 <section class="section">
   <div class="wrap">
     <div class="section-head">
@@ -82,7 +92,7 @@
       {% if svc.proof %}<p>{{ svc.proof }}</p>{% endif %}
     </div>
     {{ m.wall() }}
-    <p><a class="text-link" href="{{ url('about/#experience') }}">Full experience</a></p>
+    <p><a class="text-link" href="{{ url('clients/') }}">All clients and credits</a></p>
   </div>
 </section>
 

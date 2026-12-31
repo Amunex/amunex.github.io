@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup, escape
 
 SRC = Path(__file__).resolve().parent
 SITE = SRC.parent
@@ -96,6 +97,17 @@ def phone_shares(photos, width=350, gap=6, target=195):
     return shares
 
 
+def rich(text):
+    """**Two stars** around words make them bold. Everything else is shown as typed."""
+    parts = re.split(r"(\*\*[^*]+\*\*)", str(text))
+    return Markup("".join(f"<strong>{escape(p[2:-2])}</strong>" if p.startswith("**") and p.endswith("**") else str(escape(p)) for p in parts))
+
+
+def plain(text):
+    """The same text with the bold markers taken out (for structured data and descriptions)."""
+    return re.sub(r"\*\*([^*]+)\*\*", r"\1", str(text))
+
+
 def load():
     data = json.loads((SRC / "data.json").read_text(encoding="utf-8"))
     site = data["site"]
@@ -131,7 +143,11 @@ def load():
     data["service_by_slug"] = {s["slug"]: s for s in data["services"]}
 
     # "Worked with" wall: a tile shows the real logo only when its file is in assets/img/logos/.
+    # Every tile opens its write-up on the clients page.
     for w in data["credits"]["wall"]:
+        w["href"] = f"clients/#{w['slug']}"
+        w["video_items"] = [data["video_by_slug"][x] for x in w.get("videos", [])]
+        w["photo_items"] = data["group_by_id"][w["photos"]]["photos"] if w.get("photos") else []
         w["logo_src"] = None
         if w.get("logo"):
             f = SITE / "assets" / "img" / "logos" / w["logo"]
@@ -141,6 +157,13 @@ def load():
                 w["logo_w"], w["logo_h"] = size
             else:
                 print(f"  note: logo file missing or unreadable for {w['name']}: {w['logo']} (showing the name instead)")
+
+    for g in data["credits"]["wall_groups"]:
+        g["clients"] = [w for w in data["credits"]["wall"] if w["group"] == g["id"]]
+
+    form = site["form"]
+    site["form_ajax"] = form["ajax"] + form["to"]
+    site["form_post"] = form["post"] + form["to"]
 
     frames = []
     for f in data["strip"]:
@@ -170,7 +193,9 @@ def person(site):
         "email": f"mailto:{site['email']}",
         "sameAs": [site["linkedin"]],
         "alumniOf": {"@type": "CollegeOrUniversity", "name": "Purdue University"},
-        "knowsAbout": ["Videography", "Video editing", "Event photography", "Portrait photography", "YouTube video editing"],
+        "knowsAbout": ["Videography", "Video production", "Video editing", "Color correction", "Color grading", "Sound mixing", "Motion graphics",
+                       "Corporate video", "Wedding videography", "Event photography", "Portrait photography", "Graduation photography",
+                       "Artwork documentation", "YouTube video editing"],
     }
 
 
@@ -284,7 +309,10 @@ def build(download_to=None):
     u = site["site_url"]
     env = Environment(loader=FileSystemLoader(SRC / "templates"), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
     env.globals["phone_shares"] = phone_shares
+    env.filters["rich"] = rich
+    env.filters["plain"] = plain
     pages = []
+    listed = []                                       # pages that belong in the sitemap
 
     # A short fingerprint on the stylesheet and script addresses, so browsers fetch a new copy whenever they change.
     def stamp(rel):
@@ -299,13 +327,15 @@ def build(download_to=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8")
         pages.append(path)
+        if not ctx.get("page", {}).get("noindex"):
+            listed.append(path)
 
     website = {"@type": "WebSite", "@id": f"{u}/#website", "url": f"{u}/", "name": site["name"], "inLanguage": "en-US", "publisher": {"@id": f"{u}/#evan"}}
 
     render("home.html", "", 0, page={
         "path": "", "current": "home", "hero_image": True,
         "title": "Evan Leuck | Photographer & Videographer near Indianapolis",
-        "desc": "Freelance photographer, videographer and editor in the Indianapolis area. Business videos, events, weddings and YouTube edits. Most short videos run $250 to $450.",
+        "desc": "Freelance photographer, videographer and video editor in the Indianapolis area: business video, event photography, weddings, YouTube editing and color correction.",
         "schema": [graph(website, person(site), business(site, data["services"]))],
         "remote_photos": True,
     })
@@ -313,7 +343,7 @@ def build(download_to=None):
     render("video.html", "video/", 1, page={
         "path": "video/", "current": "video",
         "title": "Videography & Editing Portfolio | Evan Leuck",
-        "desc": "Business videos, arts films, event promos and long-form YouTube edits filmed and cut by Evan Leuck, a freelance videographer in the Indianapolis area.",
+        "desc": "Business videos, arts films, event promos and long-form YouTube edits: filmed, edited and color corrected by Evan Leuck, videographer near Indianapolis.",
         "schema": [crumbs(site, [("Video", "video/")]),
                    {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Videography and editing", "url": f"{u}/video/",
                     "hasPart": [{"@type": "VideoObject", "name": v["title"], "url": f"{u}/{v['url']}", "thumbnailUrl": v["img_lg"], "uploadDate": v["date"], "description": v["blurb"]} for v in data["videos"]]}],
@@ -346,7 +376,7 @@ def build(download_to=None):
     render("services.html", "services/", 1, page={
         "path": "services/", "current": "services",
         "title": "Services & Rates | Evan Leuck Photo and Video",
-        "desc": "Per-project pricing for business video, event photography, wedding films, YouTube editing and memorial videos in the Indianapolis area. Short videos from $250.",
+        "desc": "Per-project prices for business video, event photography, wedding films and YouTube editing near Indianapolis. Editing and color correction included.",
         "remote_photos": True,
         "schema": [crumbs(site, [("Services", "services/")]), graph(business(site, data["services"])), faq_schema],
     })
@@ -366,6 +396,37 @@ def build(download_to=None):
                         "provider": {"@id": f"{u}/#business"}, "areaServed": {"@type": "State", "name": "Indiana"}, "offers": offer},
                        faq_schema],
         })
+
+    render("clients.html", "clients/", 1, page={
+        "path": "clients/", "current": "clients",
+        "title": "Clients & Credits | Evan Leuck, Indianapolis Videographer",
+        "desc": "Who Evan Leuck has worked with: Modern Marvels, Panic 911, GradImages, Long-Sharp Gallery, EvanTodd Salon & Spa and more, with the work he did for each.",
+        "remote_photos": True,
+        "schema": [crumbs(site, [("Clients", "clients/")]),
+                   {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Clients and credits", "url": f"{u}/clients/",
+                    "about": {"@id": f"{u}/#evan"},
+                    "mainEntity": {"@type": "ItemList", "itemListElement": [
+                        {"@type": "ListItem", "position": i + 1, "name": w["name"], "url": f"{u}/clients/#{w['slug']}", "description": w["about"][0]}
+                        for i, w in enumerate(data["credits"]["wall"])]}}],
+    })
+
+    cv = data["cv"]
+    render("cv.html", "cv/", 1, page={
+        "path": "cv/", "current": "about", "og_type": "profile",
+        "title": "Evan Leuck CV | Photographer, Videographer & Editor",
+        "desc": "CV of Evan Leuck: freelance photographer, videographer and editor since 2015, production assistant on three TV series. View it here or download PDF or Word.",
+        "schema": [crumbs(site, [("About", "about/"), ("CV", "cv/")]),
+                   {"@context": "https://schema.org", "@type": "ProfilePage", "url": f"{u}/cv/", "mainEntity": {
+                       **person(site), "description": plain(cv["summary"]),
+                       "hasOccupation": [{"@type": "Occupation", "name": e["title"] if e["title"].startswith("Freelance") else e["detail"]} for e in cv["experience"]]}}],
+    })
+
+    render("contact_sent.html", "contact/sent/", 2, page={
+        "path": "contact/sent/", "current": "contact", "noindex": True,
+        "title": "Message sent | Evan Leuck Photo and Video",
+        "desc": "Your message is on its way to Evan Leuck. He will reply by email with one price for the whole project. Thank you for getting in touch.",
+        "schema": [],
+    })
 
     render("about.html", "about/", 1, page={
         "path": "about/", "current": "about", "og_type": "profile",
@@ -389,7 +450,7 @@ def build(download_to=None):
                 f.unlink()
         if not site["preview"]:
             today = datetime.date.today().isoformat()
-            urls = "\n".join(f"  <url><loc>{u}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages)
+            urls = "\n".join(f"  <url><loc>{u}/{p}</loc><lastmod>{today}</lastmod></url>" for p in listed)
             (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n', encoding="utf-8")
             (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {u}/sitemap.xml\n", encoding="utf-8")
 

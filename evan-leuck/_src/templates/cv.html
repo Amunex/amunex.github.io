@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set cv = data.cv %}
+{% block main %}
+<section class="page-hero cv-top">
+  <div class="wrap">
+    <ol class="crumbs">
+      <li><a href="{{ url('about/') }}">About</a></li>
+      <li aria-current="page">CV</li>
+    </ol>
+    <h1>Evan Leuck's CV</h1>
+    <p class="lede">One page. Read it here, or download it as a PDF or as a Word file you can edit.</p>
+    <div class="actions" style="margin-top:24px">
+      <a class="pill" href="{{ root }}assets/docs/Evan-Leuck-CV.pdf" download>Download CV as PDF {{ m.icon('doc') }}</a>
+      <a class="pill pill--ghost" href="{{ root }}assets/docs/Evan-Leuck-CV.docx" download>Download CV as Word {{ m.icon('doc') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight cv-wrap">
+  <div class="wrap">
+    {# The same CV as the Word and PDF files, set the same way: name, one contact line, ruled section titles, places and dates at the right. #}
+    <div class="sheet">
+      <p class="sheet__name">{{ cv.name }}</p>
+      <p class="sheet__contact">{{ cv.location }} | <a href="mailto:{{ site.email }}">{{ site.email }}</a> | <a href="{{ site.linkedin }}" rel="me noopener">LinkedIn</a> | <a href="{{ url('') }}">Portfolio</a> | {{ cv.tagline }}</p>
+
+      <h2>Executive summary:</h2>
+      <p>{{ cv.summary|rich }}</p>
+
+      <h2>Education:</h2>
+      {% for e in cv.education %}
+      <div class="sheet__row sheet__row--strong"><span class="sheet__caps">{{ e.school }}</span><span>{{ e.place }}</span></div>
+      <div class="sheet__row"><em>{{ e.degree }}</em><span>{{ e.dates }}</span></div>
+      {% endfor %}
+
+      <h2>Professional experience:</h2>
+      {% for e in cv.experience %}
+      <div class="sheet__entry">
+        <div class="sheet__row sheet__row--strong"><h3>{{ e.title }}</h3><span>{{ e.place }}</span></div>
+        <div class="sheet__row"><em>{{ e.detail }}</em><span>{{ e.dates }}</span></div>
+        <ul>
+          {% for pt in e.points %}
+          <li>{{ pt|rich }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+
+      <h2>Skills:</h2>
+      <ul>
+        {% for sk in cv.skills %}
+        <li><strong>{{ sk.label }}:</strong> {{ sk['items'] }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2>Major projects:</h2>
+      <ul>
+        {% for pr in cv.projects %}
+        <li>{{ pr|rich }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2>Other interesting information and hobbies:</h2>
+      <ul>
+        <li>{{ cv.other }}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+{{ m.band("Want to work together?", "Tell me what you need, where and when. I'll reply with one price for the whole project.") }}
+{% endblock %}

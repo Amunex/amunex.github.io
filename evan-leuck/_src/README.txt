@@ -15,10 +15,14 @@ Pages
   index.html                 Home
   video/                     Video portfolio, plus one page per video (video/<name>/)
   photo/                     Photo portfolio, grouped
+  clients/                   Who he has worked with: one write-up per client, with the video or
+                             photos where they can be shown. The logo tiles link here.
   services/                  Services and rates, plus one landing page each for
                              business video, event photography and YouTube editing
-  about/                     Bio, experience, CV downloads
-  contact/                   Form that opens an email addressed to Evan
+  about/                     Bio, experience, CV buttons
+  cv/                        The CV as a web page (same words as the Word and PDF files)
+  contact/                   Form that sends itself to Evan's inbox (see "The contact form")
+  contact/sent/              Thank-you page for visitors without JavaScript
 
 How to change something
 -----------------------
@@ -38,16 +42,19 @@ To add a video: copy one entry in "videos" in data.json, change the YouTube id (
 title, date, length in seconds and text. Order in the list is the order on the site.
 The first video is the featured one.
 
-Logos on the "Worked with" tiles
---------------------------------
-Each tile shows the name until a logo file is listed for it. To add one:
+Logos and client write-ups
+--------------------------
+Each "Worked with" tile shows the name until a logo file is listed for it, and every tile
+opens that client's write-up on the clients page. All logos sit in one box size, so no
+logo is bigger than another. To add a logo:
 
   1. Put the file in assets/img/logos/. SVG is best: it stays sharp at any size and on any phone.
   2. In data.json, under credits > wall, add "logo": "file-name.svg" to that entry.
   3. Rebuild.
 
-Use only logos the owner has agreed to. Optional settings per tile are explained in the
-comment at the top of the wall list in data.json.
+Use only logos the owner has agreed to. The write-up ("about"), the videos and the photos
+shown for a client are in the same entry; the comment at the top of the wall list explains
+each setting.
 
 Where the three current logos came from:
   * the-loft-by-evan-todd.svg and modern-marvels.svg were converted from the supplied
@@ -59,16 +66,42 @@ Photos stay photos (WebP and JPG). Turning a photograph into an SVG makes it big
 worse, not sharper. The share image (og.png) also stays a PNG because social sites do
 not accept SVG.
 
+The photo of Evan
+-----------------
+assets/img/evan-leuck-hero-*.webp is the cut-out behind the film strip (transparent
+background). Three things were retouched on it: the collar at the back of his neck, the
+shoulder the original photo crops off (finished with his own jacket cloth, no fade), and
+the lens that hangs past his face (made clear, so the page shows through it).
+
 The CV
 ------
-  assets/docs/Evan-Leuck-CV.docx and .pdf     European-format CV, two pages, A4
+  assets/docs/Evan-Leuck-CV.docx and .pdf     one page, US Letter, in the layout of Matias's CV
+  cv/                                          the same CV as a web page
   _src/cv/build_cv.js                          the script that writes the Word file
 
-To change it: edit the text in build_cv.js, then
+All three read their words from "cv" in data.json, so they cannot drift apart.
+To change the CV: edit "cv" in data.json, then
+
+  python3 _src/build.py            (updates the web page)
   npm install docx
-  node _src/cv/build_cv.js
+  node _src/cv/build_cv.js         (updates the Word file)
+
 and export the Word file to PDF (Word: Save as PDF, or LibreOffice).
 His home address and phone number are left off on purpose. This is a public website.
+
+The contact form
+----------------
+The form sends itself: no email app opens. It posts to FormSubmit (formsubmit.co), a free
+form-to-email service, which emails the message to the address in data.json > site > form > to.
+
+  * FIRST USE: the first message ever sent makes FormSubmit email that inbox an
+    "Activate form" link. Evan clicks it once. From then on every message arrives.
+    Until he does, visitors see "That did not send" with his address to write to.
+  * After activation FormSubmit gives him a random code. Put it in "to" in place of the
+    address and rebuild: the address is then no longer in the page.
+  * A hidden box catches most spam bots. Replies go to the visitor (reply-to is set).
+  * To use a different service, change "ajax", "post" and "to" in data.json. The form
+    posts plain fields, so most form services accept it.
 
 The download copy
 -----------------
@@ -78,6 +111,11 @@ writes a copy that opens by double-clicking index.html: links name the files, an
 fonts are packed into the stylesheet. Opened from a folder, videos open on YouTube
 (YouTube will not play inside a page that is not on a web address).
 It is still a preview copy (noindex). Do not upload it as the finished site.
+
+The film strip
+--------------
+Four sets of the nine frames run across the home page. The yellow edge print sits under
+every other frame, as on real film, and the loop moves exactly two sets so it never jumps.
 
 Phones
 ------
@@ -101,9 +139,13 @@ Still needed before launch
   * Original photo files. The photos still load from the old Carrd site, where they are
     only 416 pixels tall. Put originals in assets/img/photos/ and set "image_base".
     Until then, do not delete the Carrd site.
+  * Evan's one click on FormSubmit's "Activate form" email (see "The contact form").
   * Logo files for the other tiles, and a real logo file for Panic 911.
   * Numbers for the CV that only Evan has (see the note in build_cv.js): events and
     graduates photographed, videos delivered, turnaround time, repeat clients.
+  * A check of the "Included" lists on the services pages (color correction, color
+    grading, sound mix, titles, captions, social-size exports). They are standard for
+    this work but were not on his old site. Delete any he does not offer.
   * Evan's sign-off on the wording. All facts come from his old site and resume, but the
     sentences are new. Per-video roles (filmed, edited or both) were not stated anywhere.
   * His service area. "the Indianapolis area" is taken from his resume.
@@ -121,7 +163,10 @@ What was built in for search and ads
   * Unique title, description, canonical link and share image on every page.
   * Landing pages per service, with the price, examples and one clear next step.
   * Contact links carry the service (contact/?service=business-video) and pre-select it.
-  * Clicks on email links, video plays, CV downloads and form submits are pushed to
+  * Service pages and the FAQ name what people search for: video editing, color correction,
+    color grading, sound mix, motion graphics, captions.
+  * A clients page with a write-up per client (names people search alongside his).
+  * Clicks on email links, video plays, CV downloads and sent messages are pushed to
     "dataLayer", so Google Tag Manager, GA4 or Google Ads conversion tracking work as soon
     as a tag is added.
   * Speed: one small stylesheet and script, two small self-hosted font files, lazy-loaded

@@ -44,9 +44,9 @@ img = img.convert("RGBA")
 person = Image.open(ASSETS / "img" / "evan-leuck-hero-1100.webp").convert("RGBA")
 ph = 610
 person = person.resize((round(person.width * ph / person.height), ph), Image.LANCZOS)
-px0, py0 = W - person.width - 40, 62
+px0, py0 = W - person.width + 58, 62          # his far shoulder runs off the right edge
 glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-ImageDraw.Draw(glow).ellipse([px0 - 90, py0 - 10, px0 + person.width + 90, py0 + ph - 40], fill=(255, 255, 255, 150))
+ImageDraw.Draw(glow).ellipse([px0 - 90, py0 - 10, px0 + person.width * 0.8, py0 + ph - 40], fill=(255, 255, 255, 150))
 img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(70)))
 img.alpha_composite(person, (px0, py0))
 

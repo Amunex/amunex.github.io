@@ -18,65 +18,154 @@
     "preview": true,
     "_comment_images": "Photos still load from the old Carrd site, where they are only 416px tall. When Evan sends originals, put them in assets/img/photos/ and set image_base to 'assets/img/photos/'.",
     "image_base": "https://leuckafilm.carrd.co/assets/images/",
-    "image_base_is_remote": true
+    "image_base_is_remote": true,
+    "_comment_form": "The contact form sends through FormSubmit (formsubmit.co), a free form-to-email service, so no email app opens. 'to' is the inbox the messages go to. The first message ever sent makes FormSubmit email that inbox an 'Activate form' link: Evan clicks it once and messages start arriving. FormSubmit then gives him a random code; put that code in 'to' in place of the address and the address is no longer in the page.",
+    "form": {
+      "service": "FormSubmit",
+      "ajax": "https://formsubmit.co/ajax/",
+      "post": "https://formsubmit.co/",
+      "to": "evan.leuck@gmail.com"
+    }
   },
   "credits": {
-    "_comment_wall": "The 'Worked with' tiles. To show a logo on a tile, put the file in assets/img/logos/ (SVG is best: it stays sharp at any size) and add \"logo\": \"file-name.svg\" to that entry. Use only logos the owner has agreed to. Optional: logo_alt (what the logo says), logo_show_h (display height in px, default 52), logo_frame (true for a picture with its own dark background, such as a title card).",
+    "_comment_wall": "The 'Worked with' tiles. Each tile opens its write-up on the clients page (clients/#slug). To show a logo on a tile, put the file in assets/img/logos/ (SVG is best: it stays sharp at any size) and add \"logo\": \"file-name.svg\" to that entry. Use only logos the owner has agreed to. Optional: logo_alt (what the logo says), logo_frame (true for a picture with its own dark background, such as a title card). 'about' is the write-up; 'videos' are video slugs from the list above; 'photos' is a photo group id; 'more' is a link to related work.",
     "wall": [
       {
         "name": "Modern Marvels",
         "role": "Production assistant",
-        "logo": "modern-marvels.svg"
+        "logo": "modern-marvels.svg",
+        "slug": "modern-marvels",
+        "group": "television",
+        "about": [
+          "Evan assisted in filming episodes of Modern Marvels, the History series, as a production assistant. It is one of three television series he has worked on since 2019."
+        ]
       },
       {
         "name": "Panic 911",
         "role": "Production assistant",
         "logo": "panic-911.webp",
         "logo_frame": true,
-        "logo_show_h": 50
+        "slug": "panic-911",
+        "group": "television",
+        "about": [
+          "Evan assisted in filming episodes of Panic 911, the A&E series that re-enacts real 911 calls, as a production assistant."
+        ]
       },
       {
         "name": "EvanTodd Salon & Spa",
         "role": "Business videos",
         "logo": "the-loft-by-evan-todd.svg",
         "logo_alt": "The Loft by Evan Todd",
-        "logo_show_h": 74
+        "slug": "evantodd-salon-and-spa",
+        "group": "business",
+        "about": [
+          "Evan made business videos for EvanTodd Salon & Spa in West Lafayette, now The Loft by Evan Todd. They include a two-minute recruitment video built from staff interviews and footage of the team, and the salon's videos led to increased sales.",
+          "He also worked there as guest coordinator from November 2020 to June 2024, so he knew the business from the inside when he filmed it."
+        ],
+        "videos": [
+          "evantodd-salon-recruitment-video",
+          "the-loft-lsg-association"
+        ]
       },
       {
         "name": "Should I Stay or Go?",
-        "role": "Production assistant"
+        "role": "Production assistant",
+        "slug": "should-i-stay-or-go",
+        "group": "television",
+        "about": [
+          "Evan assisted in filming episodes of the television series Should I Stay or Go? as a production assistant."
+        ]
       },
       {
         "name": "Big Ten Network",
-        "role": "Sports promotion, as a Purdue student"
+        "role": "Sports promotion, as a Purdue student",
+        "slug": "big-ten-network",
+        "group": "events",
+        "about": [
+          "As a Purdue student, Evan worked with fellow students and the Big Ten Network to publicize sporting events."
+        ]
       },
       {
         "name": "GradImages",
-        "role": "Graduation photography"
+        "role": "Graduation photography",
+        "slug": "gradimages",
+        "group": "events",
+        "about": [
+          "Evan photographs graduation ceremonies for GradImages: graduates crossing the stage, and posed portraits."
+        ],
+        "photos": "graduations"
       },
       {
         "name": "Long-Sharp Gallery",
-        "role": "Gallery films and artwork photography"
+        "role": "Gallery films and artwork photography",
+        "slug": "long-sharp-gallery",
+        "group": "arts",
+        "about": [
+          "For Long-Sharp Gallery, Evan produced films showcasing the gallery's artwork and photographed historical art pieces, creating a record of work that was otherwise undocumented."
+        ],
+        "more": {
+          "text": "See artwork photography",
+          "href": "photo/#art"
+        }
       },
       {
         "name": "GumaeliusArt",
-        "role": "Arts film"
+        "role": "Arts film",
+        "slug": "gumaeliusart",
+        "group": "arts",
+        "about": [
+          "Evan made Gumaelius: Art as Music, a two-minute film in which percussionists play the artist's sculptures as instruments."
+        ],
+        "videos": [
+          "gumaelius-art-as-music"
+        ]
       },
       {
         "name": "Artists' Own",
-        "role": "Gallery film"
+        "role": "Gallery film",
+        "slug": "artists-own",
+        "group": "arts",
+        "about": [
+          "Evan produced a film showcasing artwork for Artists' Own, one of three galleries he has made films for."
+        ],
+        "more": {
+          "text": "See arts films",
+          "href": "video/#business"
+        }
       },
       {
         "name": "The Sages' Shoppe",
-        "role": "Business video"
+        "role": "Business video",
+        "slug": "the-sages-shoppe",
+        "group": "business",
+        "about": [
+          "Evan produced a business video for The Sages' Shoppe. Like his videos for EvanTodd Salon & Spa, it led to increased sales."
+        ],
+        "more": {
+          "text": "See business videos",
+          "href": "video/#business"
+        }
       },
       {
         "name": "Women Like Us Foundation",
-        "role": "Conference coverage"
+        "role": "Conference coverage",
+        "slug": "women-like-us-foundation",
+        "group": "events",
+        "about": [
+          "Evan filmed conferences for the Women Like Us Foundation, a women's rights organization."
+        ]
       },
       {
         "name": "Magic Thread Cabaret",
-        "role": "Event promo"
+        "role": "Event promo",
+        "slug": "magic-thread-cabaret",
+        "group": "arts",
+        "about": [
+          "Evan made an eight-minute promo for the Magic Thread Cabaret series, built around a Cole Porter tribute night. It mixes title cards with photos of performers and guests."
+        ],
+        "videos": [
+          "magic-thread-cabaret-promo"
+        ]
       }
     ],
     "groups": [
@@ -114,6 +203,28 @@
         "items": [
           "B.A. in Film and Visual Studies, Purdue University"
         ]
+      }
+    ],
+    "wall_groups": [
+      {
+        "id": "television",
+        "name": "Television and commercial sets",
+        "intro": "Since 2019 Evan has worked as a freelance production assistant on television episodes and commercial shoots, including spots for Aaron's Furniture and Tools of America and productions for companies such as VISA. Producers across Indiana have recommended him for later jobs."
+      },
+      {
+        "id": "business",
+        "name": "Businesses",
+        "intro": "Videos that help a small business hire, sell or show what it does."
+      },
+      {
+        "id": "arts",
+        "name": "Galleries and the arts",
+        "intro": "Films and photographs for galleries, artists and performers."
+      },
+      {
+        "id": "events",
+        "name": "Events and organizations",
+        "intro": "Ceremonies, conferences and sport."
       }
     ]
   },
@@ -419,8 +530,8 @@
       "landing": true,
       "landing_h1": "Business video production in the Indianapolis area",
       "landing_title": "Business Video Production near Indianapolis | Evan Leuck",
-      "landing_desc": "Recruitment videos, promos and interviews for small businesses in Central Indiana, filmed and edited by Evan Leuck. Most videos under 10 minutes run $250–$450.",
-      "summary": "Recruitment videos, promos, interviews and social clips for small businesses, galleries and events. I film it and I edit it, so the person you plan it with is the person who cuts it.",
+      "landing_desc": "Recruitment videos, promos and interviews for small businesses in Central Indiana: filmed, edited and color corrected by Evan Leuck. Most run $250–$450.",
+      "summary": "Recruitment videos, promos, interviews and social clips for small businesses, galleries and events. I film it, edit it, color correct it and mix the sound, so the person you plan it with is the person who finishes it.",
       "proof": "Past work includes EvanTodd Salon & Spa, The Sages' Shoppe, Long-Sharp Gallery, GumaeliusArt and the Women Like Us Foundation.",
       "videos": [
         "evantodd-salon-recruitment-video",
@@ -443,6 +554,15 @@
           "title": "I film and edit it",
           "text": "I shoot it and cut it myself, so nothing gets lost between the camera and the edit."
         }
+      ],
+      "includes": [
+        "Filming on location, interviews and b-roll",
+        "Video editing",
+        "Color correction and color grading",
+        "Sound mix and audio cleanup",
+        "Titles and motion graphics",
+        "Captions on request",
+        "Versions sized for YouTube, Instagram, Facebook, LinkedIn and your website"
       ]
     },
     {
@@ -455,8 +575,8 @@
       "landing": true,
       "landing_h1": "Event and portrait photography in the Indianapolis area",
       "landing_title": "Event & Portrait Photographer near Indianapolis | Evan Leuck",
-      "landing_desc": "Graduations, events, portraits and business photos in Central Indiana by Evan Leuck. A one-day photography event runs around $150.",
-      "summary": "Graduations, events, portraits and promotional photos for local businesses. I have photographed graduation ceremonies for GradImages and documented artwork for Long-Sharp Gallery.",
+      "landing_desc": "Graduation, event and portrait photography in Central Indiana by Evan Leuck, with photo editing and color correction. A one-day event runs around $150.",
+      "summary": "Graduations, events, portraits and promotional photos for local businesses, edited and color corrected before delivery. I have photographed graduation ceremonies for GradImages and documented artwork for Long-Sharp Gallery.",
       "proof": "",
       "videos": [],
       "photo_groups": [
@@ -478,6 +598,11 @@
           "title": "I shoot and edit the photos",
           "text": "I photograph the day and edit the photos myself before you get them."
         }
+      ],
+      "includes": [
+        "Event coverage and posed portraits",
+        "Photo editing and color correction",
+        "Files ready for print, web and social media"
       ]
     },
     {
@@ -488,11 +613,17 @@
       "min": 1500,
       "max": 2500,
       "landing": false,
-      "summary": "Your ceremony and reception, filmed and edited by me. Where the price lands depends on how long the day runs and what you want in the finished film.",
+      "summary": "Your ceremony and reception, filmed and edited by me, with color grading and a sound mix. Where the price lands depends on how long the day runs and what you want in the finished film.",
       "proof": "",
       "videos": [],
       "photo_groups": [],
-      "ask": "Ask about a wedding film"
+      "ask": "Ask about a wedding film",
+      "includes": [
+        "Ceremony and reception coverage",
+        "Video editing",
+        "Color correction and color grading",
+        "Sound mix"
+      ]
     },
     {
       "slug": "youtube-editing",
@@ -504,8 +635,8 @@
       "landing": true,
       "landing_h1": "YouTube video editing for long-form channels",
       "landing_title": "YouTube Video Editor for Hire | Evan Leuck",
-      "landing_desc": "Long-form YouTube editing with on-screen graphics by Evan Leuck, who edits trading card game videos and runs his own channel. Quoted per video.",
-      "summary": "Long-form edits with graphics on screen. I work on trading card game videos and run my own channel, so I know the format from both sides of the upload button.",
+      "landing_desc": "Long-form YouTube video editing with on-screen graphics, color correction and audio cleanup by Evan Leuck, who runs his own channel. Quoted per video.",
+      "summary": "Long-form edits with graphics on screen, color correction and clean audio. I work on trading card game videos and run my own channel, so I know the format from both sides of the upload button.",
       "proof": "",
       "videos": [
         "keywords-in-card-games-youtube-edit",
@@ -526,6 +657,13 @@
           "title": "I cut the video",
           "text": "I edit it with graphics on screen to match how your channel already looks."
         }
+      ],
+      "includes": [
+        "Long-form video editing",
+        "On-screen graphics, titles and overlays",
+        "Color correction",
+        "Audio cleanup and leveling",
+        "Exports ready for YouTube"
       ]
     },
     {
@@ -540,13 +678,26 @@
       "proof": "",
       "videos": [],
       "photo_groups": [],
-      "ask": "Ask about a memorial video"
+      "ask": "Ask about a memorial video",
+      "includes": [
+        "Photos and footage edited together",
+        "Color correction",
+        "Titles"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Do you charge by the hour?",
       "a": "No. I quote by the project. Details change the price, so I would rather agree on a number before we start than surprise you halfway through."
+    },
+    {
+      "q": "Is editing and color correction included?",
+      "a": "Yes. A video price covers the whole job: filming, video editing, color correction and color grading, a sound mix, and titles. Photo jobs include editing and color correction of the final images."
+    },
+    {
+      "q": "What do you deliver?",
+      "a": "Finished files sized for where they will be shown: YouTube, Instagram, Facebook, LinkedIn or your own website. Tell me where the video is going and I will export it for that."
     },
     {
       "q": "Do you travel?",
@@ -556,5 +707,92 @@
       "q": "How do I get an exact price?",
       "a": "Email me what you need, where and when. I will reply with a quote for your project."
     }
-  ]
+  ],
+  "cv": {
+    "_comment": "Evan's CV. The web page (cv/), the Word file and the PDF are all made from this. **Two stars** around words make them bold. Every fact comes from his own resume or from the public pages of the videos listed. His home address and phone number are left off on purpose.",
+    "name": "Samuel Evan Leuck",
+    "location": "Indianapolis Area, IN",
+    "tagline": "Photographer, Videographer & Editor",
+    "portfolio_url": "https://leuckafilm.carrd.co/",
+    "summary": "**Freelance Photographer, Videographer and Editor** since 2015 (**10+ years**), with a degree in Film and Visual Studies from Purdue University. Production assistant on **3 television series** and commercial shoots since 2019. Films, photographs and edits for small businesses, galleries, events and YouTube channels.",
+    "education": [
+      {
+        "school": "Purdue University",
+        "place": "West Lafayette, IN",
+        "degree": "Bachelor of Arts in Film and Visual Studies",
+        "dates": "2017"
+      }
+    ],
+    "experience": [
+      {
+        "title": "Freelance Production Assistant",
+        "place": "Indiana, USA",
+        "detail": "Television Series, Commercial Shoots",
+        "dates": "2019 - Present",
+        "points": [
+          "Assisted in filming episodes of **3 television series**: **Modern Marvels**, **Panic 911** and **Should I Stay or Go?**",
+          "Worked on location on commercial shoots, including **Aaron's Furniture** and **Tools of America**.",
+          "Worked on productions for major companies such as **VISA**; recommended by producers across Indiana."
+        ]
+      },
+      {
+        "title": "Freelance Videographer & Editor",
+        "place": "Indianapolis Area, IN",
+        "detail": "Business Video, Arts Films, Event Coverage, YouTube Editing",
+        "dates": "2015 - Present",
+        "points": [
+          "Business videos for **EvanTodd Salon & Spa** and **The Sages' Shoppe** that led to increased sales.",
+          "Films showcasing artwork for **3 galleries**: **Long-Sharp Gallery**, **Artists' Own** and **GumaeliusArt**.",
+          "Filmed conferences for the **Women Like Us Foundation**, a women's rights organization.",
+          "Publicized sporting events with the **Big Ten Network** as a Purdue student; filmed racquetball tournaments.",
+          "Long-form YouTube work: a **26-minute episode** for APS Amplifier passed **19,000 views** in under 3 months."
+        ]
+      },
+      {
+        "title": "Freelance Photographer",
+        "place": "Indianapolis Area, IN",
+        "detail": "Graduations, Events, Artwork Documentation, Promotional Photos",
+        "dates": "2015 - Present",
+        "points": [
+          "Graduation photographer for **GradImages**, covering ceremonies and posed portraits.",
+          "Documented historical art pieces for **Long-Sharp Gallery**, preserving art that was otherwise unrecorded.",
+          "Produced promotional photos for local businesses' social media."
+        ]
+      },
+      {
+        "title": "EvanTodd Salon & Spa",
+        "place": "West Lafayette, IN",
+        "detail": "Guest Coordinator",
+        "dates": "Nov 2020 - Jun 2024",
+        "points": [
+          "Coordinated all guest services for a medium-sized business: scheduling, staff, opening and closing.",
+          "Handled day-to-day operations and worked with the owners on video advertising for the business."
+        ]
+      },
+      {
+        "title": "Bushiroad",
+        "place": "Indianapolis, IN",
+        "detail": "Volunteer Staff",
+        "dates": "Aug 2017 - Present",
+        "points": [
+          "Demonstrated and taught the company's games at conventions, growing the player base and sales."
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "label": "Hard Skills",
+        "items": "Videography | Video Editing | Interview Filming | Event & Graduation Photography | Portraits | Artwork Documentation"
+      },
+      {
+        "label": "Soft Skills",
+        "items": "Scheduling | Staff Coordination | Guest Service | Teaching and Demonstrating | Promotion"
+      }
+    ],
+    "projects": [
+      "**EvanTodd Salon & Spa recruitment video** (2023): two-minute business video of staff interviews.",
+      "**Gumaelius: Art as Music** (2018): an arts film of percussionists playing sculptures as instruments."
+    ],
+    "other": "YouTube channel on competitive Pokémon | Trading card games | Convention volunteer | Will travel"
+  }
 }

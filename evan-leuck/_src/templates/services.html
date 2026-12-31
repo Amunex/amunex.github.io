@@ -27,6 +27,8 @@
         <p class="service__note">{{ s.price_note|capitalize }}.</p>
         <p class="service__summary">{{ s.summary }}</p>
         {% if s.proof %}<p class="service__summary">{{ s.proof }}</p>{% endif %}
+        <h3 class="includes-title">Included</h3>
+        {{ m.includes(s) }}
 
         {% if s.video_items or s.group_items %}
         <div class="service__samples">

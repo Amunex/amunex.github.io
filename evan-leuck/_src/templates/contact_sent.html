@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block main %}
+{# Where the contact form lands when JavaScript is off. With JavaScript on, the confirmation shows in the form itself. #}
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Message sent</h1>
+    <p class="lede">Thank you. Your message is on its way to Evan, and he will reply by email with one price for the whole project.</p>
+    <div class="actions" style="margin-top:28px">
+      <a class="pill" href="{{ url('video/') }}">Watch the work {{ m.icon('play') }}</a>
+      <a class="pill pill--ghost" href="{{ url('') }}">Back to the home page</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
