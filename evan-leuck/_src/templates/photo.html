@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Photography</h1>
+    <p class="lede">Portraits, graduations, interiors and artwork. A one-day photography event runs around $150.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap">
+    {% for g in data.photo_groups %}
+    <div class="photo-group" id="{{ g.id }}">
+      <h2>{{ g.name }}</h2>
+      <p class="photo-group__intro">{{ g.intro }}</p>
+      <div class="rows">
+        {% set first_group = loop.first %}
+        {% for p in g.photos %}
+        {{ m.photo(p, lazy=not first_group) }}
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{{ m.band("Need a photographer?", "Tell me the date, the place and what you need covered. I'll reply with one price for the whole job.", "event-photography") }}
+{% endblock %}

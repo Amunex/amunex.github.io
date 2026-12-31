@@ -1,0 +1,508 @@
+{
+  "site": {
+    "name": "Evan Leuck",
+    "role": "Photographer, videographer and editor",
+    "area": "the Indianapolis area",
+    "area_short": "Central Indiana",
+    "email": "evan.leuck@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/evan-leuck-619564144/",
+    "since": 2015,
+    "_comment_url": "PREVIEW SETTINGS. When the site moves to Evan's own domain: set site_url to that domain (no trailing slash), set preview to false, then run build.py. That turns indexing on and writes sitemap.xml and robots.txt.",
+    "site_url": "https://amunexanimation.com/evan-leuck",
+    "preview": true,
+    "_comment_images": "Photos still load from the old Carrd site, where they are only 416px tall. When Evan sends originals, put them in assets/img/photos/ and set image_base to 'assets/img/photos/'.",
+    "image_base": "https://leuckafilm.carrd.co/assets/images/",
+    "image_base_is_remote": true,
+    "portrait": "image01.jpg",
+    "portrait_w": 573,
+    "portrait_h": 430
+  },
+  "credits": {
+    "strip": [
+      "Modern Marvels",
+      "Panic 911",
+      "Big Ten Network",
+      "GradImages",
+      "Long-Sharp Gallery",
+      "EvanTodd Salon & Spa",
+      "Women Like Us Foundation"
+    ],
+    "groups": [
+      {
+        "role": "Production assistant",
+        "since": "since 2019",
+        "items": [
+          "Episodes of Modern Marvels, Panic 911 and Should I Stay or Go?",
+          "Commercial shoots for Aaron's Furniture and Tools of America"
+        ]
+      },
+      {
+        "role": "Video",
+        "since": "since 2015",
+        "items": [
+          "Business videos for EvanTodd Salon & Spa and The Sages' Shoppe",
+          "Gallery films for Long-Sharp Gallery, Artists' Own and GumaeliusArt",
+          "Conference coverage for the Women Like Us Foundation",
+          "Sports promotion with the Big Ten Network as a Purdue student",
+          "Racquetball tournament coverage"
+        ]
+      },
+      {
+        "role": "Photography",
+        "since": "since 2015",
+        "items": [
+          "Graduation ceremonies for GradImages",
+          "Artwork documentation for Long-Sharp Gallery",
+          "Promotional photos for local businesses"
+        ]
+      },
+      {
+        "role": "Education",
+        "since": "2017",
+        "items": [
+          "B.A. in Film and Visual Studies, Purdue University"
+        ]
+      }
+    ]
+  },
+  "videos": [
+    {
+      "slug": "evantodd-salon-recruitment-video",
+      "yt": "QuC8uKME8lI",
+      "title": "EvanTodd Salon & Spa recruitment video",
+      "kind": "Business video",
+      "client": "EvanTodd Salon & Spa",
+      "place": "West Lafayette, Indiana",
+      "date": "2023-12-17",
+      "seconds": 131,
+      "service": "business-video",
+      "thumb_lg": "maxresdefault.jpg",
+      "thumb_md": "sddefault.jpg",
+      "blurb": "A two-minute recruitment video for a salon in West Lafayette: staff interviews cut with team footage.",
+      "body": [
+        "EvanTodd Salon & Spa needed a video to help them hire. This one runs just over two minutes: staff talk on camera about working there, in front of the salon's logo wall, and the edit cuts between the interviews and footage of the team together.",
+        "A recruitment video does one job. It lets someone who has never walked in the door hear from the people they would be working beside."
+      ]
+    },
+    {
+      "slug": "the-loft-lsg-association",
+      "yt": "urt1_CIePwM",
+      "title": "The Loft LSG Association",
+      "kind": "Business video",
+      "client": "The Loft LSG Association",
+      "place": "Indiana",
+      "date": "2024-09-11",
+      "seconds": 56,
+      "service": "business-video",
+      "thumb_lg": "maxresdefault.jpg",
+      "thumb_md": "sddefault.jpg",
+      "blurb": "Fifty-six seconds built around a sit-down conversation, with cutaways around the space.",
+      "body": [
+        "A short piece for The Loft LSG Association, built around a sit-down conversation with cutaways around the space to break up the interview.",
+        "Under a minute is the right length for a video like this. It is long enough to hear a real voice and short enough to watch on a phone."
+      ]
+    },
+    {
+      "slug": "gumaelius-art-as-music",
+      "yt": "xUUsymhHLu8",
+      "title": "Gumaelius: Art as Music",
+      "kind": "Arts film",
+      "client": "GumaeliusArt",
+      "place": "Indiana",
+      "date": "2018-08-09",
+      "seconds": 136,
+      "service": "business-video",
+      "thumb_lg": "maxresdefault.jpg",
+      "thumb_md": "sddefault.jpg",
+      "blurb": "Percussionists play sculptures as instruments. A two-minute film for a gallery artist.",
+      "body": [
+        "These sculptures are made to be heard as well as seen. Percussionists spent an afternoon playing the pieces, and the film moves between the players and close details of the sculptures.",
+        "It is one of several films made for galleries and artists, alongside work for Long-Sharp Gallery and Artists' Own."
+      ]
+    },
+    {
+      "slug": "magic-thread-cabaret-promo",
+      "yt": "YG1IG-gCBDA",
+      "title": "Magic Thread Cabaret promo",
+      "kind": "Event promo",
+      "client": "Magic Thread Cabaret",
+      "place": "Indiana",
+      "date": "2026-03-09",
+      "seconds": 485,
+      "service": "business-video",
+      "thumb_lg": "hqdefault.jpg",
+      "thumb_md": "hqdefault.jpg",
+      "blurb": "An eight-minute promo for a cabaret series, built around a Cole Porter tribute night.",
+      "body": [
+        "A promo for Magic Thread Cabaret, built around Ann Hampton Callaway's Cole Porter tribute evening. It mixes title cards with photos of performers and guests from the series.",
+        "An event promo like this gives an organizer one link to send to sponsors, press and ticket buyers."
+      ]
+    },
+    {
+      "slug": "keywords-in-card-games-youtube-edit",
+      "yt": "nTivmUuxuuk",
+      "title": "The Slippery Slope of Keywords in Card Games",
+      "kind": "YouTube edit",
+      "client": "APS Amplifier",
+      "place": "",
+      "date": "2026-10-06",
+      "seconds": 1559,
+      "service": "youtube-editing",
+      "thumb_lg": "maxresdefault.jpg",
+      "thumb_md": "sddefault.jpg",
+      "note": "19,000+ views",
+      "blurb": "A 26-minute episode on trading card game design, with card graphics on screen throughout.",
+      "body": [
+        "A long-form episode for the APS Amplifier channel about how keywords shape trading card game design. It is a talking-head video with trading cards and graphics on screen throughout its 26 minutes.",
+        "It passed 19,000 views in under three months on YouTube."
+      ]
+    },
+    {
+      "slug": "pokemon-champions-tournament-recap",
+      "yt": "cjhAiojBvZw",
+      "title": "I Entered the First Pokémon Champions Tournament",
+      "kind": "YouTube video",
+      "client": "My own channel",
+      "place": "Indianapolis, Indiana",
+      "date": "2026-07-24",
+      "seconds": 683,
+      "service": "youtube-editing",
+      "thumb_lg": "sddefault.jpg",
+      "thumb_md": "sddefault.jpg",
+      "blurb": "An eleven-minute tournament recap from my own channel, told with motion graphics.",
+      "body": [
+        "A recap from my own channel about entering the first Pokémon Champions tournament in Indianapolis as a new competitor. The story is told with motion graphics and runs just over eleven minutes."
+      ]
+    }
+  ],
+  "photo_groups": [
+    {
+      "id": "portraits",
+      "name": "Portraits",
+      "intro": "Individuals, families and performers."
+    },
+    {
+      "id": "graduations",
+      "name": "Graduations and events",
+      "intro": "Ceremony coverage and posed portraits, photographed for GradImages."
+    },
+    {
+      "id": "spaces",
+      "name": "Interiors and architecture",
+      "intro": "Rooms and buildings, for businesses that need to show their space."
+    },
+    {
+      "id": "art",
+      "name": "Art and sculpture",
+      "intro": "Sculpture and artwork, including documentation for galleries."
+    }
+  ],
+  "photos": [
+    {
+      "file": "gallery02/1ccb7ba5.jpg",
+      "w": 575,
+      "h": 416,
+      "group": "portraits",
+      "pos": "50% 30%",
+      "alt": "Musician in a white cowboy hat and sunglasses playing an acoustic guitar on a gravel lane, seen from a low angle"
+    },
+    {
+      "file": "gallery02/bd2b1882.jpg",
+      "w": 510,
+      "h": 416,
+      "group": "portraits",
+      "pos": "50% 40%",
+      "alt": "Father and his young daughter smiling cheek to cheek against a white background"
+    },
+    {
+      "file": "gallery02/69c037bd.jpg",
+      "w": 328,
+      "h": 416,
+      "group": "portraits",
+      "pos": "50% 30%",
+      "alt": "Man in a cowboy hat and leather jacket leaning against a black wooden fence"
+    },
+    {
+      "file": "gallery01/710b4d69.jpg",
+      "w": 622,
+      "h": 416,
+      "group": "graduations",
+      "pos": "50% 45%",
+      "alt": "Graduate in a navy gown standing on stage between two faculty members in academic robes"
+    },
+    {
+      "file": "gallery01/9616b33f.jpg",
+      "w": 278,
+      "h": 416,
+      "group": "graduations",
+      "pos": "50% 25%",
+      "alt": "Graduate with long dark hair in a navy cap and gown holding a diploma cover"
+    },
+    {
+      "file": "gallery01/61762c5a.jpg",
+      "w": 278,
+      "h": 416,
+      "group": "graduations",
+      "pos": "50% 25%",
+      "alt": "Graduate in a navy cap and gown with an orange stole holding a diploma cover"
+    },
+    {
+      "file": "gallery01/f80734d9.jpg",
+      "w": 622,
+      "h": 416,
+      "group": "graduations",
+      "pos": "50% 45%",
+      "alt": "Two graduates posing on stage with faculty in academic robes"
+    },
+    {
+      "file": "gallery01/c1e7cfbf.jpg",
+      "w": 278,
+      "h": 416,
+      "group": "graduations",
+      "pos": "50% 25%",
+      "alt": "Smiling graduate in a navy gown and orange stole holding a diploma cover"
+    },
+    {
+      "file": "gallery02/a7cc850a.jpg",
+      "w": 741,
+      "h": 416,
+      "group": "spaces",
+      "pos": "50% 50%",
+      "alt": "Salon interior in dark tones with lit mirrors, styling chairs and tall windows"
+    },
+    {
+      "file": "gallery02/5967635e.jpg",
+      "w": 741,
+      "h": 416,
+      "group": "spaces",
+      "pos": "50% 50%",
+      "alt": "Row of salon dryer hoods glowing green in a dark room"
+    },
+    {
+      "file": "gallery01/20537986.jpg",
+      "w": 555,
+      "h": 416,
+      "group": "spaces",
+      "pos": "30% 60%",
+      "alt": "Empire State Building lit gold at night under moonlit clouds"
+    },
+    {
+      "file": "gallery02/7ba10389.jpg",
+      "w": 231,
+      "h": 416,
+      "group": "spaces",
+      "pos": "50% 50%",
+      "alt": "Glass office tower seen from street level beside an older stone building"
+    },
+    {
+      "file": "gallery01/34cfc76a.jpg",
+      "w": 741,
+      "h": 416,
+      "group": "art",
+      "pos": "50% 50%",
+      "alt": "Wire sculpture of a kneeling figure beside an American flag in a grass field"
+    },
+    {
+      "file": "gallery02/85f7993c.jpg",
+      "w": 291,
+      "h": 416,
+      "group": "art",
+      "pos": "50% 40%",
+      "alt": "Abstract sculpture of a face with a finger raised to its lips"
+    },
+    {
+      "file": "gallery01/bdde6107.jpg",
+      "w": 173,
+      "h": 416,
+      "group": "art",
+      "pos": "50% 30%",
+      "alt": "Bronze figurative sculpture standing on a pedestal in a gallery"
+    },
+    {
+      "file": "gallery02/c15f1ee5.jpg",
+      "w": 243,
+      "h": 416,
+      "group": "art",
+      "pos": "50% 40%",
+      "alt": "Close-up of a large feathered wing against green foliage"
+    }
+  ],
+  "strip": [
+    {
+      "video": "evantodd-salon-recruitment-video"
+    },
+    {
+      "photo": "gallery02/a7cc850a.jpg"
+    },
+    {
+      "video": "the-loft-lsg-association"
+    },
+    {
+      "photo": "gallery02/1ccb7ba5.jpg"
+    },
+    {
+      "video": "gumaelius-art-as-music"
+    },
+    {
+      "photo": "gallery02/5967635e.jpg"
+    },
+    {
+      "photo": "gallery01/710b4d69.jpg"
+    },
+    {
+      "photo": "gallery01/20537986.jpg"
+    },
+    {
+      "photo": "gallery01/34cfc76a.jpg"
+    }
+  ],
+  "services": [
+    {
+      "slug": "business-video",
+      "name": "Business and promo video",
+      "price": "$250–$450",
+      "price_note": "for most videos under 10 minutes, filmed and edited",
+      "min": 250,
+      "max": 450,
+      "landing": true,
+      "landing_h1": "Business video production in the Indianapolis area",
+      "landing_title": "Business Video Production near Indianapolis | Evan Leuck",
+      "landing_desc": "Recruitment videos, promos and interviews for small businesses in Central Indiana, filmed and edited by Evan Leuck. Most videos under 10 minutes run $250–$450.",
+      "summary": "Recruitment videos, promos, interviews and social clips for small businesses, galleries and events. I film it and I edit it, so the person you plan it with is the person who cuts it.",
+      "proof": "Past work includes EvanTodd Salon & Spa, The Sages' Shoppe, Long-Sharp Gallery, GumaeliusArt and the Women Like Us Foundation.",
+      "videos": [
+        "evantodd-salon-recruitment-video",
+        "the-loft-lsg-association",
+        "gumaelius-art-as-music",
+        "magic-thread-cabaret-promo"
+      ],
+      "photo_groups": [],
+      "ask": "Ask about a business video",
+      "steps": [
+        {
+          "title": "Tell me what you need",
+          "text": "Email me what the video is for, where it happens and when you need it. A rough idea is enough to start."
+        },
+        {
+          "title": "Get one price",
+          "text": "I quote the whole project up front. There is no hourly meter running."
+        },
+        {
+          "title": "I film and edit it",
+          "text": "I shoot it and cut it myself, so nothing gets lost between the camera and the edit."
+        }
+      ]
+    },
+    {
+      "slug": "event-photography",
+      "name": "Event and portrait photography",
+      "price": "Around $150",
+      "price_note": "for a one-day event",
+      "min": 150,
+      "max": 150,
+      "landing": true,
+      "landing_h1": "Event and portrait photography in the Indianapolis area",
+      "landing_title": "Event & Portrait Photographer near Indianapolis | Evan Leuck",
+      "landing_desc": "Graduations, events, portraits and business photos in Central Indiana by Evan Leuck. A one-day photography event runs around $150.",
+      "summary": "Graduations, events, portraits and promotional photos for local businesses. I have photographed graduation ceremonies for GradImages and documented artwork for Long-Sharp Gallery.",
+      "proof": "",
+      "videos": [],
+      "photo_groups": [
+        "portraits",
+        "graduations",
+        "spaces"
+      ],
+      "ask": "Ask about photography",
+      "steps": [
+        {
+          "title": "Tell me what you need",
+          "text": "Email me the date, the place and what you need covered."
+        },
+        {
+          "title": "Get one price",
+          "text": "I quote the whole project up front. There is no hourly meter running."
+        },
+        {
+          "title": "I shoot and edit the photos",
+          "text": "I photograph the day and edit the photos myself before you get them."
+        }
+      ]
+    },
+    {
+      "slug": "wedding-films",
+      "name": "Wedding films",
+      "price": "$1,500–$2,500",
+      "price_note": "filmed and edited",
+      "min": 1500,
+      "max": 2500,
+      "landing": false,
+      "summary": "Your ceremony and reception, filmed and edited by me. Where the price lands depends on how long the day runs and what you want in the finished film.",
+      "proof": "",
+      "videos": [],
+      "photo_groups": [],
+      "ask": "Ask about a wedding film"
+    },
+    {
+      "slug": "youtube-editing",
+      "name": "YouTube editing",
+      "price": "Quoted per video",
+      "price_note": "send me a sample of your footage",
+      "min": null,
+      "max": null,
+      "landing": true,
+      "landing_h1": "YouTube video editing for long-form channels",
+      "landing_title": "YouTube Video Editor for Hire | Evan Leuck",
+      "landing_desc": "Long-form YouTube editing with on-screen graphics by Evan Leuck, who edits trading card game videos and runs his own channel. Quoted per video.",
+      "summary": "Long-form edits with graphics on screen. I work on trading card game videos and run my own channel, so I know the format from both sides of the upload button.",
+      "proof": "",
+      "videos": [
+        "keywords-in-card-games-youtube-edit",
+        "pokemon-champions-tournament-recap"
+      ],
+      "photo_groups": [],
+      "ask": "Ask about YouTube editing",
+      "steps": [
+        {
+          "title": "Show me the channel",
+          "text": "Send me a link to your channel and a sample of the footage you want cut."
+        },
+        {
+          "title": "Get one price",
+          "text": "I quote the whole project up front. There is no hourly meter running."
+        },
+        {
+          "title": "I cut the video",
+          "text": "I edit it with graphics on screen to match how your channel already looks."
+        }
+      ]
+    },
+    {
+      "slug": "memorial-videos",
+      "name": "Memorial tribute videos",
+      "price": "Quoted per project",
+      "price_note": "built from your family's photos and footage",
+      "min": null,
+      "max": null,
+      "landing": false,
+      "summary": "A tribute film for a funeral or celebration of life, built from the photos and footage your family provides. The finished video is delivered as a private link. I can share past examples on request when the families have agreed.",
+      "proof": "",
+      "videos": [],
+      "photo_groups": [],
+      "ask": "Ask about a memorial video"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you charge by the hour?",
+      "a": "No. I quote by the project. Details change the price, so I would rather agree on a number before we start than surprise you halfway through."
+    },
+    {
+      "q": "Do you travel?",
+      "a": "Yes. Travel is $0.70 per mile, and I am happy to talk through rates for longer trips."
+    },
+    {
+      "q": "How do I get an exact price?",
+      "a": "Email me what you need, where and when. I will reply with a quote for your project."
+    }
+  ]
+}

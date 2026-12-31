@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block main %}
+<article>
+  <section class="page-hero">
+    <div class="wrap">
+      <ol class="crumbs">
+        <li><a href="{{ root }}video/">Video</a></li>
+        <li aria-current="page">{{ v.title }}</li>
+      </ol>
+      <span class="kind">{{ v.kind }}</span>
+      <h1>{{ v.title }}</h1>
+    </div>
+  </section>
+
+  <div class="wrap">
+    {# The real player sits in the page here (not click-to-load) so search engines can see the video. #}
+    <div class="player watch__player">
+      <iframe src="https://www.youtube-nocookie.com/embed/{{ v.yt }}?rel=0" title="{{ v.title }}" width="1280" height="720" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+
+    <div class="watch__body">
+      <div class="prose">
+        {% for para in v.body %}
+        <p{% if loop.first %} class="lede"{% endif %}>{{ para }}</p>
+        {% endfor %}
+      </div>
+      <aside class="watch__aside">
+        <dl class="facts">
+          <dt>Type</dt><dd>{{ v.kind }}</dd>
+          <dt>For</dt><dd>{{ v.client }}</dd>
+          <dt>Length</dt><dd>{{ v.spoken_length }}</dd>
+          <dt>Year</dt><dd>{{ v.year }}</dd>
+          {% if v.place %}<dt>Where</dt><dd>{{ v.place }}</dd>{% endif %}
+          {% if v.note %}<dt>Reach</dt><dd>{{ v.note }}</dd>{% endif %}
+        </dl>
+        <div class="panel">
+          <h2 style="font-size:1.5rem">Need something like this?</h2>
+          <p style="margin-top:10px"><strong>{{ svc.name }}:</strong> {{ svc.price|lower if svc.min is none else svc.price }}{% if svc.min is not none %}, {{ svc.price_note }}{% endif %}.</p>
+          <div class="actions" style="margin-top:18px">
+            <a class="pill pill--dark" href="{{ root }}contact/?service={{ svc.slug }}">{{ svc.ask }} {{ m.icon('mail') }}</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</article>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>More video work</h2>
+      <p><a class="text-link" href="{{ root }}video/">All video work</a></p>
+    </div>
+    <div class="vgrid">
+      {% for x in more %}
+      {{ m.vcard(x) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

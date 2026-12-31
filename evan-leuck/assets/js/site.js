@@ -1,0 +1,156 @@
+/* Evan Leuck site scripts. No dependencies. Everything here is an enhancement:
+   with JavaScript off, videos open on YouTube, photos open as files, and the form posts to mailto. */
+(function () {
+  'use strict';
+
+  var doc = document;
+
+  /* Marketing hooks: events land in dataLayer, so Google Tag Manager, GA4 or Google Ads
+     conversion tracking can pick them up the day a tag is installed. Nothing is sent anywhere until then. */
+  function track(name, data) {
+    var layer = (window.dataLayer = window.dataLayer || []);
+    var payload = { event: name };
+    for (var k in data) { if (Object.prototype.hasOwnProperty.call(data, k)) payload[k] = data[k]; }
+    layer.push(payload);
+  }
+
+  /* Header: condenses once the page has moved. */
+  var header = doc.querySelector('[data-header]');
+  if (header) {
+    var setStuck = function () { header.classList.toggle('is-stuck', window.scrollY > 8); };
+    setStuck();
+    window.addEventListener('scroll', setStuck, { passive: true });
+  }
+
+  /* Mobile menu. */
+  var menuBtn = doc.querySelector('[data-menu-btn]');
+  var nav = doc.getElementById('nav');
+  if (menuBtn && nav) {
+    var closeMenu = function () { nav.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); };
+    menuBtn.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+    doc.addEventListener('click', function (e) {
+      if (!nav.contains(e.target) && !menuBtn.contains(e.target)) closeMenu();
+    });
+  }
+
+  /* Video: the thumbnail is a link to YouTube. A click swaps in the player, so no YouTube code loads until someone presses play. */
+  doc.addEventListener('click', function (e) {
+    var link = e.target.closest ? e.target.closest('a.player[data-yt]') : null;
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+    e.preventDefault();
+    var id = link.getAttribute('data-yt');
+    var title = link.getAttribute('data-title') || 'Video';
+    var holder = doc.createElement('div');
+    holder.className = link.className;
+    var frame = doc.createElement('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+    frame.title = title;
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    holder.appendChild(frame);
+    link.replaceWith(holder);
+    frame.focus();
+    track('video_play', { video: title });
+  });
+
+  /* Photos: lightbox built on <dialog>. */
+  var shots = Array.prototype.slice.call(doc.querySelectorAll('a[data-lb]'));
+  if (shots.length && typeof HTMLDialogElement === 'function') {
+    var box = doc.createElement('dialog');
+    box.className = 'lightbox';
+    box.setAttribute('aria-label', 'Photo viewer');
+    var icon = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+    box.innerHTML =
+      '<button class="lb-btn lb-btn--close" type="button" aria-label="Close photo viewer">' + icon('M6 6l12 12M18 6L6 18') + '</button>' +
+      '<button class="lb-btn lb-btn--prev" type="button" aria-label="Previous photo">' + icon('M15 5l-7 7 7 7') + '</button>' +
+      '<figure><img alt=""><figcaption></figcaption></figure>' +
+      '<button class="lb-btn lb-btn--next" type="button" aria-label="Next photo">' + icon('M9 5l7 7-7 7') + '</button>';
+    doc.body.appendChild(box);
+    var img = box.querySelector('img');
+    var cap = box.querySelector('figcaption');
+    var at = 0;
+    var show = function (i) {
+      at = (i + shots.length) % shots.length;
+      var a = shots[at];
+      var w = parseInt(a.getAttribute('data-w'), 10) || 0;
+      img.style.width = w ? 'min(100%, ' + Math.round(w * 1.5) + 'px)' : '';
+      img.src = a.href;
+      img.alt = a.getAttribute('data-alt') || '';
+      cap.textContent = (at + 1) + ' of ' + shots.length;
+    };
+    shots.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+        e.preventDefault();
+        show(i);
+        box.showModal();
+        track('photo_open', { photo: a.getAttribute('data-alt') || '' });
+      });
+    });
+    box.querySelector('.lb-btn--close').addEventListener('click', function () { box.close(); });
+    box.querySelector('.lb-btn--prev').addEventListener('click', function () { show(at - 1); });
+    box.querySelector('.lb-btn--next').addEventListener('click', function () { show(at + 1); });
+    box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+    box.addEventListener('close', function () { if (shots[at]) shots[at].focus(); });
+  }
+
+  /* Services page: mark the service in view in the sticky index. */
+  var indexLinks = Array.prototype.slice.call(doc.querySelectorAll('[data-service-index] a'));
+  if (indexLinks.length && 'IntersectionObserver' in window) {
+    var byId = {};
+    indexLinks.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        indexLinks.forEach(function (a) { a.classList.remove('is-current'); });
+        if (byId[en.target.id]) byId[en.target.id].classList.add('is-current');
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    Object.keys(byId).forEach(function (id) { var el = doc.getElementById(id); if (el) seen.observe(el); });
+  }
+
+  /* Contact form: writes the email for the visitor and opens it in their own mail app, addressed to Evan. */
+  var form = doc.querySelector('form[data-inquiry]');
+  if (form) {
+    var want = new URLSearchParams(window.location.search).get('service');
+    if (want) {
+      Array.prototype.forEach.call(form.querySelectorAll('select[name="service"] option'), function (o) {
+        if (o.getAttribute('data-slug') === want) o.selected = true;
+      });
+    }
+    var status = form.querySelector('[data-status]');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = new FormData(form);
+      var get = function (k) { return String(f.get(k) || '').trim(); };
+      var to = form.getAttribute('data-to');
+      var service = get('service');
+      var lines = [
+        'Name: ' + get('name'),
+        'Reply to: ' + get('email'),
+        'Service: ' + service
+      ];
+      if (get('date')) lines.push('Date: ' + get('date'));
+      if (get('place')) lines.push('Location: ' + get('place'));
+      lines.push('', get('details'));
+      var subject = service + ' inquiry from ' + get('name');
+      window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+      if (status) status.textContent = 'Your email app should open with the message written. Press send there. If nothing opened, email ' + to + ' directly.';
+      track('inquiry_submit', { service: service });
+    });
+  }
+
+  doc.addEventListener('click', function (e) {
+    var mail = e.target.closest ? e.target.closest('a[href^="mailto:"]') : null;
+    if (mail) track('email_click', { location: window.location.pathname });
+  });
+})();
