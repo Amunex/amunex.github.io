@@ -91,17 +91,27 @@ His home address and phone number are left off on purpose. This is a public webs
 
 The contact form
 ----------------
-The form sends itself: no email app opens. It posts to FormSubmit (formsubmit.co), a free
-form-to-email service, which emails the message to the address in data.json > site > form > to.
+The form sends itself: no email app opens. It posts to Web3Forms (web3forms.com), a free
+form-to-email service, which emails each message to Evan.
 
-  * FIRST USE: the first message ever sent makes FormSubmit email that inbox an
-    "Activate form" link. Evan clicks it once. From then on every message arrives.
-    Until he does, visitors see "That did not send" with his address to write to.
-  * After activation FormSubmit gives him a random code. Put it in "to" in place of the
-    address and rebuild: the address is then no longer in the page.
-  * A hidden box catches most spam bots. Replies go to the visitor (reply-to is set).
-  * To use a different service, change "ajax", "post" and "to" in data.json. The form
-    posts plain fields, so most form services accept it.
+  * IT NEEDS ONE THING: an access key for Evan's inbox. Until the key is in, the form is
+    switched off: the page says so, gives his email address, and the Send button is greyed.
+      1. Go to https://web3forms.com and press "Create your Form".
+      2. Sign up free with the email address the messages should reach (Google sign-in,
+         or a link it emails). It then gives a form access key, which looks like
+         1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d.
+      3. Paste it in data.json > site > form > access_key, then rebuild and check.
+    The key is made to be public. All it can do is send this form's messages to that inbox.
+    The free plan carries 250 messages a month.
+  * Replies go to the visitor (reply-to is set). The subject names the service and the person.
+  * A hidden box catches simple spam bots, and Web3Forms filters spam on its side.
+  * Web3Forms keeps a copy of each message in Evan's account (3 years unless he shortens
+    it in its settings).
+  * If the service is down or slow, the visitor is told the message did not send, keeps what
+    they typed, and is given Evan's address. The form gives up after 25 seconds.
+  * check.py prints a note while the key is missing on a preview, and FAILS on the live site.
+  * Why not FormSubmit, which needs no key: when this was built (31 December 2026) its
+    address, formsubmit.co, no longer resolved, after weeks of reported outages.
 
 The download copy
 -----------------
@@ -139,7 +149,7 @@ Still needed before launch
   * Original photo files. The photos still load from the old Carrd site, where they are
     only 416 pixels tall. Put originals in assets/img/photos/ and set "image_base".
     Until then, do not delete the Carrd site.
-  * Evan's one click on FormSubmit's "Activate form" email (see "The contact form").
+  * The Web3Forms access key for Evan's inbox (see "The contact form"). The form is off until then.
   * Logo files for the other tiles, and a real logo file for Panic 911.
   * Numbers for the CV that only Evan has (see the note in build_cv.js): events and
     graduates photographed, videos delivered, turnaround time, repeat clients.

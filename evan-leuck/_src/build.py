@@ -15,6 +15,7 @@ import base64
 import datetime
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -161,9 +162,14 @@ def load():
     for g in data["credits"]["wall_groups"]:
         g["clients"] = [w for w in data["credits"]["wall"] if w["group"] == g["id"]]
 
+    # The contact form needs a Web3Forms access key. Without one it is switched off and the page says so.
     form = site["form"]
-    site["form_ajax"] = form["ajax"] + form["to"]
-    site["form_post"] = form["post"] + form["to"]
+    form["access_key"] = (os.environ.get("EVAN_FORM_KEY") or form.get("access_key") or "").strip()
+    site["form_ready"] = bool(form["access_key"])
+    if not site["form_ready"]:
+        print("  NOTE: the contact form is switched OFF. Put the Web3Forms access key in data.json (site > form > access_key) and rebuild.")
+    elif not re.fullmatch(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", form["access_key"]):
+        print("  note: the form access key does not look like a Web3Forms key (8-4-4-4-12 letters and digits). Check it was pasted whole.")
 
     frames = []
     for f in data["strip"]:

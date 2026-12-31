@@ -12,11 +12,19 @@
   <div class="wrap contact">
     <div class="panel">
       {# The form sends by itself through {{ site.form.service }} and lands in Evan's inbox: no email app opens.
-         With JavaScript it sends in place and shows the result here. Without JavaScript it posts the same fields and lands on contact/sent/. #}
-      <form class="form" data-inquiry data-endpoint="{{ site.form_ajax }}" data-to="{{ site.email }}" action="{{ site.form_post }}" method="post">
-        <input type="hidden" name="_subject" value="New inquiry from the website">
-        <input type="hidden" name="_next" value="{{ site.site_url }}/contact/sent/">
-        <p class="form__trap" aria-hidden="true"><label>Leave this box empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
+         With JavaScript it sends in place and shows the result here. Without JavaScript it posts the same fields and lands on contact/sent/.
+         It needs the access key from data.json (site > form > access_key). Without the key it is switched off and says so. #}
+      {% if site.form_ready %}
+      <form class="form" data-inquiry data-endpoint="{{ site.form.endpoint }}" data-to="{{ site.email }}" action="{{ site.form.endpoint }}" method="post">
+        <input type="hidden" name="access_key" value="{{ site.form.access_key }}">
+        <input type="hidden" name="subject" value="New inquiry from the website">
+        <input type="hidden" name="from_name" value="{{ site.name }} website">
+        <input type="hidden" name="redirect" value="{{ site.site_url }}/contact/sent/">
+        <p class="form__trap" aria-hidden="true"><label>Leave this box unticked <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></p>
+      {% else %}
+      <form class="form" data-inquiry data-off data-to="{{ site.email }}" method="post">
+        <p class="form__off">This form is not switched on yet, so it cannot send. For now, write to <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+      {% endif %}
         <div class="form__row">
           <div class="field">
             <label for="f-name">Your name</label>
@@ -51,9 +59,11 @@
           <textarea id="f-details" name="details" required placeholder="What it is for, how long it should be, anything else I should know."></textarea>
         </div>
         <div class="actions">
-          <button class="pill" type="submit" data-send>Send message {{ m.icon('send') }}</button>
+          <button class="pill" type="submit" data-send{% if not site.form_ready %} disabled{% endif %}>Send message {{ m.icon('send') }}</button>
         </div>
+        {% if site.form_ready %}
         <p class="form__note">Your message goes straight to Evan's inbox. Nothing to install and no email app to open. Delivered by {{ site.form.service }}.</p>
+        {% endif %}
         <p class="form__status" data-status role="status" aria-live="polite"></p>
       </form>
       <div class="form__done" data-done hidden tabindex="-1">

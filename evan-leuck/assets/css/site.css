@@ -551,7 +551,11 @@ a.rate__name:hover { text-decoration: underline; text-decoration-color: var(--de
 .form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form[aria-busy="true"] { opacity: .7; }
 .pill:disabled { cursor: progress; opacity: .7; transform: none; }
-.form__status a { color: var(--navy); font-weight: 700; text-underline-offset: .2em; }
+.form__status a, .form__off a { color: var(--navy); font-weight: 700; text-underline-offset: .2em; }
+/* No access key yet (see data.json > site > form): the form says it cannot send and gives the address. */
+.form__off { padding: .8em 1em; background: var(--sky); border: 1.5px solid var(--sky-deep); border-radius: 14px; color: var(--navy); font-weight: 600; }
+.form__off a { display: inline-block; padding-block: 9px; margin-block: -9px; }
+.form[data-off] .pill:disabled { cursor: not-allowed; opacity: .45; box-shadow: none; }
 .form__done { display: grid; gap: 14px; outline: none; }
 .form__done h2 { font-size: clamp(2.2rem, 1.8vw + 1.6rem, 3.2rem); }
 .form__done .actions { margin-top: 8px; }
@@ -589,7 +593,7 @@ a.rate__name:hover { text-decoration: underline; text-decoration-color: var(--de
 }
 .sheet p, .sheet li { text-wrap: wrap; }
 .sheet__name { font-size: 1.2em; font-weight: 700; text-transform: uppercase; line-height: 1.15; }
-.sheet__contact a { color: #1155cc; }
+.sheet__contact a { color: #1155cc; display: inline-block; padding-block: 12px; margin-block: -12px; } /* taller to tap, same size on the page */
 .sheet h2 {
   margin-top: .5em; padding-bottom: .12em; margin-bottom: .3em; border-bottom: 1px solid #888;
   font: inherit; font-weight: 700; text-transform: uppercase; letter-spacing: 0; line-height: 1.38; color: #000; text-wrap: wrap;

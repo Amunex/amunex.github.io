@@ -20,7 +20,7 @@
 <link rel="preload" href="../assets/fonts/league-gothic-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="../assets/css/site.css?v=86b366a9">
+<link rel="stylesheet" href="../assets/css/site.css?v=b671786d">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://amunexanimation.com/evan-leuck/", "name": "Home", "position": 1}, {"@type": "ListItem", "item": "https://amunexanimation.com/evan-leuck/contact/", "name": "Contact", "position": 2}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ContactPage", "about": {"@id": "https://amunexanimation.com/evan-leuck/#business"}, "url": "https://amunexanimation.com/evan-leuck/contact/"}</script>
@@ -52,10 +52,8 @@
 <section class="section section--tight">
   <div class="wrap contact">
     <div class="panel">
-      <form class="form" data-inquiry data-endpoint="https://formsubmit.co/ajax/evan.leuck@gmail.com" data-to="evan.leuck@gmail.com" action="https://formsubmit.co/evan.leuck@gmail.com" method="post">
-        <input type="hidden" name="_subject" value="New inquiry from the website">
-        <input type="hidden" name="_next" value="https://amunexanimation.com/evan-leuck/contact/sent/">
-        <p class="form__trap" aria-hidden="true"><label>Leave this box empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
+      <form class="form" data-inquiry data-off data-to="evan.leuck@gmail.com" method="post">
+        <p class="form__off">This form is not switched on yet, so it cannot send. For now, write to <a href="mailto:evan.leuck@gmail.com">evan.leuck@gmail.com</a>.</p>
         <div class="form__row">
           <div class="field">
             <label for="f-name">Your name</label>
@@ -92,9 +90,8 @@
           <textarea id="f-details" name="details" required placeholder="What it is for, how long it should be, anything else I should know."></textarea>
         </div>
         <div class="actions">
-          <button class="pill" type="submit" data-send>Send message <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l19-8L3 4v6l12 2-12 2z"/></svg></button>
+          <button class="pill" type="submit" data-send disabled>Send message <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l19-8L3 4v6l12 2-12 2z"/></svg></button>
         </div>
-        <p class="form__note">Your message goes straight to Evan's inbox. Nothing to install and no email app to open. Delivered by FormSubmit.</p>
         <p class="form__status" data-status role="status" aria-live="polite"></p>
       </form>
       <div class="form__done" data-done hidden tabindex="-1">
@@ -154,6 +151,6 @@
   <p class="site-footer__legal">&copy; Evan Leuck</p>
 </footer>
 
-<script src="../assets/js/site.js?v=b8f2b66b" defer></script>
+<script src="../assets/js/site.js?v=4df2c104" defer></script>
 </body>
 </html>

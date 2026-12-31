@@ -4,7 +4,8 @@
     python3 _src/check.py
 
 Looks at every index.html: one h1, a title and description of sensible length, a canonical link,
-valid structured data, images with alt text and sizes, and internal links that lead somewhere."""
+valid structured data, images with alt text and sizes, and internal links that lead somewhere.
+Also says when the contact form has no access key: a note on a preview, a failure on the live site."""
 import json
 import re
 import sys
@@ -110,6 +111,20 @@ for f in sorted(OUT.rglob("index.html")):
 print(f"{'page':58} title desc imgs ld  robots")
 for r in rows:
     print(f"{r[0]:58} {r[1]:5} {r[2]:4} {r[3]:4} {r[4]:2}  {r[5]}")
+# The contact form cannot send without its access key. That is fine on a preview, not on the live site.
+notes = []
+contact = OUT / "contact" / "index.html"
+home = OUT / "index.html"
+if contact.exists() and re.search(r"<form[^>]*\bdata-off\b", contact.read_text(encoding="utf-8")):
+    live = home.exists() and "noindex" not in home.read_text(encoding="utf-8")
+    msg = "the contact form is switched off. Put the Web3Forms access key in _src/data.json (site > form > access_key) and rebuild."
+    if live:
+        problems.append("contact/index.html: " + msg)
+    else:
+        notes.append("NOTE: " + msg)
+
 print()
 print("\n".join(problems) if problems else f"All {len(rows)} pages pass.")
+if notes:
+    print("\n".join(notes))
 sys.exit(1 if problems else 0)

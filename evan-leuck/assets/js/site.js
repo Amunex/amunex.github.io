@@ -161,35 +161,45 @@
       status.appendChild(a);
       status.appendChild(doc.createTextNode('.'));
     };
+    var keyField = form.querySelector('input[name="access_key"]');
+    var key = keyField ? keyField.value : '';
+    var off = form.hasAttribute('data-off') || !endpoint || !key;
     form.addEventListener('submit', function (e) {
-      if (!window.fetch || !endpoint) return;            // very old browser: let the plain form post go ahead
+      if (off) { e.preventDefault(); return; }           // no access key yet: the page says so and gives the address
+      if (!window.fetch) return;                         // very old browser: let the plain form post go ahead
       e.preventDefault();
       var f = new FormData(form);
       var get = function (k) { return String(f.get(k) || '').trim(); };
-      if (get('_honey')) return;                         // the hidden box was filled in: a bot, not a person
+      if (f.get('botcheck')) return;                     // the hidden box was ticked: a bot, not a person
       var service = get('service');
       var message = {
-        Name: get('name'),
-        Email: get('email'),
+        access_key: key,
+        subject: service + ' inquiry from ' + get('name'),
+        from_name: get('from_name') || 'Website',
+        replyto: get('email'),
+        name: get('name'),
+        email: get('email'),
         Service: service,
         'Date or deadline': get('date') || 'Not given',
         Where: get('place') || 'Not given',
-        Project: get('details'),
-        _subject: service + ' inquiry from ' + get('name'),
-        _replyto: get('email'),
-        _captcha: 'false'
+        Project: get('details')
       };
       sendBtn.disabled = true;
       form.setAttribute('aria-busy', 'true');
       say('Sending your message…');
+      // Give up after 25 seconds instead of leaving the visitor waiting on a service that has stopped answering.
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = ctl ? window.setTimeout(function () { ctl.abort(); }, 25000) : 0;
       fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(message)
+        body: JSON.stringify(message),
+        signal: ctl ? ctl.signal : undefined
       }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (body) { return { ok: r.ok, body: body }; });
+        return r.json().catch(function () { return {}; }).then(function (body) { return { ok: r.ok, body: body || {} }; });
       }).then(function (res) {
-        if (!res.ok || String(res.body.success) !== 'true') throw new Error(res.body.message || 'not sent');
+        window.clearTimeout(timer);
+        if (!res.ok || res.body.success !== true) throw new Error(res.body.message || (res.body.body && res.body.body.message) || 'not sent');
         form.hidden = true;
         if (done) {
           var first = get('name').split(' ')[0];
@@ -201,6 +211,7 @@
         }
         track('inquiry_submit', { service: service });
       }).catch(function (err) {
+        window.clearTimeout(timer);
         sendBtn.disabled = false;
         form.removeAttribute('aria-busy');
         say('That did not send. Nothing you wrote is lost: try again in a moment, or email Evan at', true);
