@@ -15,7 +15,7 @@
 
   <div class="wrap">
     {# The real player sits in the page here (not click-to-load) so search engines can see the video. #}
-    <div class="player watch__player" data-watch data-yt="{{ v.yt }}" data-title="{{ v.title }}" data-thumb="{{ v.img_lg }}">
+    <div class="player watch__player" data-watch data-yt="{{ v.yt }}" data-title="{{ v.title }}" data-thumb="{{ root }}{{ v.still_set[-1][1] }}">
       <iframe src="https://www.youtube-nocookie.com/embed/{{ v.yt }}?rel=0" title="{{ v.title }}" width="1280" height="720" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
 
@@ -36,7 +36,8 @@
         </dl>
         <div class="panel">
           <h2 class="aside-title">Need something like this?</h2>
-          <p><strong>{{ svc.name }}:</strong> {{ svc.price|lower if svc.min is none else svc.price }}{% if svc.min is not none %}, {{ svc.price_note }}{% endif %}.</p>
+          <p><a class="plain-link" href="{{ url(svc.url) }}">{{ svc.name }}</a></p>
+          <p>{{ svc.price }}{{ svc.price_tail }}</p>
           <div class="actions" style="margin-top:18px">
             <a class="pill" href="{{ url('contact/?service=' ~ svc.slug) }}">{{ svc.ask }} {{ m.icon('mail') }}</a>
           </div>

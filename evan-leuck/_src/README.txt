@@ -1,93 +1,129 @@
-EVAN LEUCK - PORTFOLIO SITE (PREVIEW BUILD)
-===========================================
+EVAN LEUCK - PORTFOLIO SITE (TEST COPY)
+=======================================
 
 What this is
 ------------
 A rebuild of Evan Leuck's portfolio (was leuckafilm.carrd.co) as a plain HTML, CSS and
-JavaScript site. It is published here as a preview at /evan-leuck/ and is marked
-"noindex", so search engines ignore it until it moves to Evan's own domain.
+JavaScript site. It is published at /evan-leuck/ as a test copy and is marked "noindex",
+so search engines ignore it until it moves to Evan's own domain (see "Going live").
 
 The look: a photographer's light table. Pale blue field, silver panels, navy lettering,
-a strip of film across the top of the home page with Evan looking over it.
+and a strip of film across the home page with Evan behind it.
 
 Pages
 -----
   index.html                 Home
   video/                     Video portfolio, plus one page per video (video/<name>/)
   photo/                     Photo portfolio, grouped
-  clients/                   Who he has worked with: one write-up per client, with the video or
-                             photos where they can be shown. The logo tiles link here.
-  services/                  Services and rates, plus one landing page each for
-                             business video, event photography and YouTube editing
-  about/                     Bio, experience, CV buttons
-  cv/                        The CV as a web page (same words as the Word and PDF files)
+  clients/                   Who he has worked with, one write-up per client. The logo tiles link here.
+  services/                  Services and rates, plus one page for each of the seven services
+  service-area/              Where he works: the map, drive times, places he has already worked
+  service-area/lafayette-west-lafayette/   The one town page, because he has real work there
+  guides/                    Three guides: what a video costs, color correction vs. grading,
+                             how to prepare for a shoot
+  about/                     Bio, experience, resume and CV buttons
+  resume/  cv/               The resume (one page) and the curriculum vitae (two pages)
   contact/                   Form that sends itself to Evan's inbox (see "The contact form")
   contact/sent/              Thank-you page for visitors without JavaScript
+  404.html                   Shown for addresses that do not exist, once the site has its own domain
 
 How to change something
 -----------------------
 Do not edit the generated HTML by hand. Everything comes from this folder:
 
-  _src/data.json             All content: videos, photos, services, prices, credits, FAQ
-  _src/templates/            Page layouts
+  _src/data.json             All content: videos, photos, services, prices, places, FAQ, resume, CV
+  _src/templates/            Page layouts. The guides are written in _src/templates/guides/
+  _src/inline/strip.js       The film strip
   assets/css/site.css        Styles
-  assets/js/site.js          Scripts
+  assets/js/site.js          Everything else that moves
 
 After a change, rebuild and check:
 
   python3 _src/build.py      (needs: pip install jinja2 pillow)
-  python3 _src/check.py      (titles, descriptions, headings, links, image sizes, structured data)
+  python3 _src/check.py      (titles, descriptions, headings, links, images, structured data, PDFs only)
 
-To add a video: copy one entry in "videos" in data.json, change the YouTube id ("yt"),
-title, date, length in seconds and text. Order in the list is the order on the site.
-The first video is the featured one.
+To add a video: copy one entry in "videos" in data.json, change the YouTube id ("yt"), title,
+date, length in seconds and text, then add its still (see "Photos and stills"). Order in the
+list is the order on the site. The first video is the featured one.
 
-Logos and client write-ups
---------------------------
-Each "Worked with" tile shows the name until a logo file is listed for it, and every tile
-opens that client's write-up on the clients page. All logos sit in one box size, so no
-logo is bigger than another. To add a logo:
+Three hours from Indianapolis
+-----------------------------
+How far he drives is in data.json: site > reach, site > radius_miles and "area". The map, the
+drive times, the FAQs and the search data all read from there. The map is to scale: rings at
+60, 112 and 170 miles in a straight line, which is about one, two and three hours of driving.
 
-  1. Put the file in assets/img/logos/. SVG is best: it stays sharp at any size and on any phone.
-  2. In data.json, under credits > wall, add "logo": "file-name.svg" to that entry.
-  3. Rebuild.
+The film strip
+--------------
+The holes and the gaps between photos are really cut out, so Evan shows through them.
+Photos are dealt like a pack of cards: shuffled on every visit, every photo is used before any
+comes round again, and the same photo is never on the strip twice. Upright photos share a
+frame in pairs, paired up differently each time. All 16 photos and 6 video stills take part;
+add a photo or a video and it joins in by itself. The yellow edge print is on every other
+frame, as on real film. It stops when the pointer is on it, when it is off the screen, and
+with the pause button. People who turn motion off on their device see it standing still.
 
-Use only logos the owner has agreed to. The write-up ("about"), the videos and the photos
-shown for a client are in the same entry; the comment at the top of the wall list explains
-each setting.
+Photos and stills
+-----------------
+Every picture is hosted here, named in words, described (alt text) and saved as WebP:
 
-Where the three current logos came from:
-  * the-loft-by-evan-todd.svg and modern-marvels.svg were converted from the supplied
-    picture files by tracing their outlines. Nothing was redrawn by hand.
-  * panic-911.webp is a crop of a video title card. It could not be converted cleanly
-    (the frame is glitched video), so it stays a picture until a real logo file turns up.
+  assets/img/photos/   the photos, and a "-frame" crop of each for the strip
+  assets/img/video/    video stills in three sizes, plus a JPG for search engines and link previews
+  assets/img/color/    the before and after pictures (see below)
 
-Photos stay photos (WebP and JPG). Turning a photograph into an SVG makes it bigger and
-worse, not sharper. The share image (og.png) also stays a PNG because social sites do
-not accept SVG.
+They were copied from the old Carrd page and YouTube at full available size. The Carrd photos
+are only 416 pixels tall, so ORIGINALS FROM EVAN WILL LOOK SHARPER. To swap them in: put PNG or
+JPG files in one folder, named by photo id (the "id" in data.json, for example a7cc850a.png;
+stills go in a "stills" subfolder, named by YouTube id), then
+
+  python3 _src/make_images.py <that folder>
+  python3 _src/build.py
+
+The before and after pictures are one of his own salon photos. The blue cast on the "before"
+was added to show what color correction does, and the pages say so. If Evan has a real
+before and after from a job, it would be stronger: replace the files under the same names.
 
 The photo of Evan
 -----------------
 assets/img/evan-leuck-hero-*.webp is the cut-out behind the film strip (transparent
-background). Three things were retouched on it: the collar at the back of his neck, the
-shoulder the original photo crops off (finished with his own jacket cloth, no fade), and
-the lens that hangs past his face (made clear, so the page shows through it).
+background, taken from the photo supplied on December 31, 2026). Two things were cleaned up:
+stray specks around the outline, and the lens that hangs past his face, which had an opaque
+patch and is now clear so the page shows through it. His face was not touched.
+evan-leuck-portrait-* is the same photo on a pale ground, for the About page and search engines.
 
-The CV
-------
-  assets/docs/Evan-Leuck-CV.docx and .pdf     one page, US Letter, in the layout of Matias's CV
-  cv/                                          the same CV as a web page
-  _src/cv/build_cv.js                          the script that writes the Word file
+After changing the photo, the name or the area, redraw the share image and icons:
+  python3 _src/make_assets.py
 
-All three read their words from "cv" in data.json, so they cannot drift apart.
-To change the CV: edit "cv" in data.json, then
+Resume and CV
+-------------
+Two different documents. The site offers PDFs only; the Word files travel in the zip.
 
-  python3 _src/build.py            (updates the web page)
+  Resume             one page, the short version         resume/   assets/docs/Evan-Leuck-Resume.pdf
+  Curriculum vitae   two pages, every job and credit     cv/       assets/docs/Evan-Leuck-CV.pdf
+
+Both use the layout of Matias's own CV. The web pages, the Word files and the PDFs read the
+same words from "resume" and "cv" in data.json. To change one: edit it there, then
+
+  python3 _src/build.py                               (updates the web pages)
   npm install docx
-  node _src/cv/build_cv.js         (updates the Word file)
+  node _src/cv/build_documents.js <output folder>     (writes both Word files)
 
-and export the Word file to PDF (Word: Save as PDF, or LibreOffice).
-His home address and phone number are left off on purpose. This is a public website.
+export each Word file to PDF (Word: Save as PDF, or LibreOffice), and copy the two PDFs into
+assets/docs/. His home address and phone number are left off on purpose: this is a public site.
+The "Portfolio" link in both documents still goes to the Carrd page. Change portfolio_url
+in data.json when the site has its own domain, and export them again.
+
+Logos and client write-ups
+--------------------------
+Each "Worked with" tile shows the name until a logo file is listed for it, and every tile
+opens that client's write-up. All logos sit in one box size. To add a logo:
+
+  1. Put the file in assets/img/logos/. SVG is best: it stays sharp at any size.
+  2. In data.json, under credits > wall, add "logo": "file-name.svg" to that entry.
+  3. Rebuild.
+
+Use only logos the owner has agreed to. the-loft-by-evan-todd.svg and modern-marvels.svg were
+converted from the supplied picture files by tracing their outlines. panic-911.webp is a crop
+of a title card that could not be converted cleanly; it stays a picture until a logo file turns up.
 
 The contact form
 ----------------
@@ -107,7 +143,6 @@ form-to-email service that needs no account and no key, which emails each messag
   * The address messages go to is in data.json > site > form > endpoint. Change it there.
   * To move to another service, change that same line. The form uses the common Formspree
     field names (_subject, _replyto, _next, _gotcha), so any Formspree-style address works.
-  * Why not FormSubmit: its address, formsubmit.co, stopped working in December 2026.
 
 The download copy
 -----------------
@@ -116,64 +151,49 @@ The download copy
 writes a copy that opens by double-clicking index.html: links name the files, and the
 fonts are packed into the stylesheet. Opened from a folder, videos open on YouTube
 (YouTube will not play inside a page that is not on a web address).
-It is still a preview copy (noindex). Do not upload it as the finished site.
-
-The film strip
---------------
-Four sets of the nine frames run across the home page. The yellow edge print sits under
-every other frame, as on real film, and the loop moves exactly two sets so it never jumps.
-
-Phones
-------
-  * Every page is checked at 320, 360, 390 and 430 pixels wide: nothing scrolls sideways,
-    and every link and button is at least 40 pixels tall.
-  * Photos: on wide screens each set is one row. On phones build.py cuts each set into
-    full-width rows of one to three photos (see phone_shares in build.py).
-  * The home headline is three set lines on wide screens ("headline_lines" in data.json)
-    and re-wraps on phones.
+It is still a test copy (noindex). Do not upload it as the finished site.
 
 Going live on Evan's domain
 ---------------------------
   1. In data.json set "site_url" to the domain (no trailing slash) and "preview" to false.
-  2. Run build.py. It turns indexing on and writes sitemap.xml and robots.txt.
-  3. Run make_assets.py if the name, role or area changed (it redraws the share image).
-  4. Move the contents of this folder to the root of the new site.
-  5. Add the domain to Google Search Console and submit sitemap.xml.
+  2. Run build.py. It turns indexing on and writes sitemap.xml (with every photo and video)
+     and robots.txt.
+  3. Upload the contents of this folder, without _src, to the root of the new site.
+  4. Add the domain to Google Search Console and submit sitemap.xml.
+  5. Evan makes a Google Business Profile as a service-area business (no address shown), with
+     the same name, the same services and the site's address. Only he can do this: Google
+     verifies him. For "videographer near me" searches this matters as much as the site.
+  6. Put the new address on his LinkedIn, YouTube and the old Carrd page.
 
-Still needed before launch
---------------------------
-  * Original photo files. The photos still load from the old Carrd site, where they are
-    only 416 pixels tall. Put originals in assets/img/photos/ and set "image_base".
-    Until then, do not delete the Carrd site.
-  * Evan's one click on the "Confirm form submissions" email (see "The contact form").
-  * Logo files for the other tiles, and a real logo file for Panic 911.
-  * Numbers for the CV that only Evan has (see the note in build_cv.js): events and
-    graduates photographed, videos delivered, turnaround time, repeat clients.
-  * A check of the "Included" lists on the services pages (color correction, color
-    grading, sound mix, titles, captions, social-size exports). They are standard for
-    this work but were not on his old site. Delete any he does not offer.
-  * Evan's sign-off on the wording. All facts come from his old site and resume, but the
-    sentences are new. Per-video roles (filmed, edited or both) were not stated anywhere.
-  * His service area. "the Indianapolis area" is taken from his resume.
-  * Memorial videos are left off on purpose. They are unlisted on YouTube and made from
-    families' own photos. Add them back only with the families' agreement.
-  * No wedding sample yet. Wedding films have a price but nothing to show.
-  * Client quotes. There are no testimonials on the site.
+Still needed from Evan
+----------------------
+  * His one click on the "Confirm form submissions" email (see "The contact form").
+  * Original photo files (see "Photos and stills").
+  * A read of the new words: the seven service pages, the three guides and the service area
+    page. Facts and prices come from his old site, his resume and public pages, but the
+    sentences are new and speak in his voice.
+  * A check of the "Included" lists (color grading, sound mix, titles, captions, social-size
+    exports). They are standard for this work but were not on his old site.
+  * A check of client details added from public pages: The Loft by EvanTodd is in Zionsville and
+    works with Long-Sharp Gallery; The Sage's Shoppe is spelled this way on its own listings.
+  * Logo files for the other tiles, and a real one for Panic 911.
+  * Numbers only he has: graduates and events photographed, videos delivered, turnaround time.
+  * Client quotes, and a wedding sample. There are none on the site.
+  * Memorial videos are left off on purpose: they are made from families' own photos.
+    Add them only with the families' agreement.
 
 What was built in for search and ads
 ------------------------------------
-  * One page per video with the player in the page and VideoObject data (what Google asks
-    for before it will list a video).
-  * Structured data for the person, the business, services with price ranges, breadcrumbs,
-    the photo gallery (creator credit) and the FAQ.
-  * Unique title, description, canonical link and share image on every page.
-  * Landing pages per service, with the price, examples and one clear next step.
-  * Contact links carry the service (contact/?service=business-video) and pre-select it.
-  * Service pages and the FAQ name what people search for: video editing, color correction,
-    color grading, sound mix, motion graphics, captions.
-  * A clients page with a write-up per client (names people search alongside his).
-  * Clicks on email links, video plays, CV downloads and sent messages are pushed to
-    "dataLayer", so Google Tag Manager, GA4 or Google Ads conversion tracking work as soon
-    as a tag is added.
-  * Speed: one small stylesheet and script, two small self-hosted font files, lazy-loaded
-    images with set sizes, and YouTube only loads when someone presses play.
+  * Its own title, description, address and share image for every page.
+  * A page per service with its own text, price, questions and one clear next step, so ads
+    can point at them. Contact links carry the service (contact/?service=business-video).
+  * The three-hour area as a page, a map, and as data for search engines (a circle around
+    Indianapolis plus 24 towns by name).
+  * Structured data: the business and its services with price ranges, Evan as a person with his
+    profiles, videos, photos with credit and copyright, guides, breadcrumbs and questions.
+  * One page per video with the player in the page (what Google asks for before it lists a video).
+  * Clicks on email links, video plays, PDF downloads and sent messages are pushed to
+    "dataLayer", so Google Tag Manager, GA4 or Google Ads can count them once a tag is added.
+  * Speed: on a phone the home page is about 420 KB, and nothing loads from another site until
+    someone presses play. Lighthouse, December 31, 2026, live-mode build: 99 to 100 for speed
+    and 100 for accessibility and SEO on the pages tested.

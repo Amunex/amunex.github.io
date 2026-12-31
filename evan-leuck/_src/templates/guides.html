@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Guides</h1>
+    <p class="lede">What people ask me before they book a video, answered in full.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="notes notes--links">
+      {% for g in data.guides %}
+      <article class="note">
+        <h2><a href="{{ url(g.url) }}">{{ g.h1 }}</a></h2>
+        <div>
+          <p>{{ g.summary }}</p>
+          <p><a class="text-link" href="{{ url(g.url) }}">Read the guide<span class="sr">: {{ g.name }}</span></a></p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{{ m.band("Something not covered here?", "Ask me. I'll answer by email, whether or not you end up booking.") }}
+{% endblock %}

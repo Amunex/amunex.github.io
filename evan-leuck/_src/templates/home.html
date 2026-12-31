@@ -5,7 +5,7 @@
   <div class="wrap hero__in">
     <div class="hero__text">
       <h1>{% for line in site.headline_lines %}<span>{{ line }}</span>{% if not loop.last %} {% endif %}{% endfor %}</h1>
-      <p class="lede">I'm Evan Leuck. I film and photograph businesses, events and people across {{ site.area_short }}, then edit, color correct and finish everything myself. Most short videos run $250 to $450.</p>
+      <p class="lede">I'm Evan Leuck. I film and photograph businesses, events and people, then edit and color correct it all myself. I'll drive anywhere within three hours of Indianapolis. Most short videos run $250 to $450.</p>
       <div class="actions">
         <a class="pill" href="{{ url('video/') }}">Watch the work {{ m.icon('play') }}</a>
         <a class="pill pill--ghost" href="{{ url('services/') }}">See rates {{ m.icon('tag') }}</a>
@@ -13,7 +13,7 @@
       </div>
     </div>
     <div class="hero__person">
-      <img src="{{ root }}assets/img/evan-leuck-hero-760.webp" srcset="{{ root }}assets/img/evan-leuck-hero-480.webp 480w, {{ root }}assets/img/evan-leuck-hero-760.webp 760w, {{ root }}assets/img/evan-leuck-hero-1100.webp 1100w" sizes="(max-width: 860px) 100vw, 600px" alt="Evan Leuck" width="2254" height="2380" fetchpriority="high" decoding="async">
+      <img src="{{ root }}assets/img/evan-leuck-hero-760.webp" srcset="{{ root }}assets/img/evan-leuck-hero-480.webp 480w, {{ root }}assets/img/evan-leuck-hero-760.webp 760w, {{ root }}assets/img/evan-leuck-hero-1100.webp 1100w, {{ root }}assets/img/evan-leuck-hero-1500.webp 1500w" sizes="(max-width: 620px) 88vw, (max-width: 860px) 60vw, 720px" alt="Evan Leuck" width="2254" height="2380" fetchpriority="high" decoding="async">
     </div>
   </div>
 </section>
@@ -53,8 +53,21 @@
       <h2>Photography</h2>
       <p>Portraits, graduations, interiors and artwork.</p>
     </div>
-    {{ m.photo_rows([data.photo_by_file['gallery02/1ccb7ba5.jpg'], data.photo_by_file['gallery02/a7cc850a.jpg'], data.photo_by_file['gallery02/bd2b1882.jpg'], data.photo_by_file['gallery01/710b4d69.jpg']]) }}
+    {{ m.photo_rows([data.photo_by_id['1ccb7ba5'], data.photo_by_id['a7cc850a'], data.photo_by_id['bd2b1882'], data.photo_by_id['710b4d69']]) }}
     <p class="more"><a class="text-link" href="{{ url('photo/') }}">All photography</a></p>
+  </div>
+</section>
+
+<section class="section" id="area">
+  <div class="wrap reach">
+    <div class="prose">
+      <h2>Three hours in any direction</h2>
+      <p class="muted">I'm based in {{ site.area }} and I'll drive anywhere within about three hours. That is all of Indiana, plus Chicago, Louisville, Cincinnati, Dayton and Columbus, Ohio.</p>
+      <p class="muted">Travel is $0.70 per mile and goes in the quote, so there is no surprise at the end.</p>
+      <p><a class="text-link" href="{{ url('service-area/') }}">Drive times and places I've worked</a></p>
+    </div>
+    {# The words beside it link to the same page, so the map is a shortcut for the mouse and the finger only. #}
+    <a class="reach__map" href="{{ url('service-area/') }}" tabindex="-1" aria-hidden="true">{{ m.lens_map('home-map') }}</a>
   </div>
 </section>
 
@@ -65,10 +78,10 @@
       <p>I quote by the project, not by the hour, so you know the number before we start. Editing, color correction and a sound mix are part of every video price.</p>
     </div>
     <div class="panel">
-      {{ m.rate_card() }}
+      {{ m.rate_card(main_only=true) }}
       <div class="rates-foot">
-        <p>Travel is $0.70 per mile.</p>
-        <a class="pill" href="{{ url('services/') }}">Services and rates {{ m.icon('tag') }}</a>
+        <p>I also do <a href="{{ url('services/video-editing/') }}">video editing and color correction</a> on your own footage, <a href="{{ url('services/memorial-videos/') }}">memorial videos</a>, and <a href="{{ url('services/production-assistant/') }}">production assistant</a> work.</p>
+        <a class="pill" href="{{ url('services/') }}">All services and rates {{ m.icon('tag') }}</a>
       </div>
     </div>
   </div>

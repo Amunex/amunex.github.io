@@ -16,15 +16,22 @@
     "_comment_url": "PREVIEW SETTINGS. When the site moves to Evan's own domain: set site_url to that domain (no trailing slash), set preview to false, then run build.py. That turns indexing on and writes sitemap.xml and robots.txt.",
     "site_url": "https://amunexanimation.com/evan-leuck",
     "preview": true,
-    "_comment_images": "Photos still load from the old Carrd site, where they are only 416px tall. When Evan sends originals, put them in assets/img/photos/ and set image_base to 'assets/img/photos/'.",
-    "image_base": "https://leuckafilm.carrd.co/assets/images/",
-    "image_base_is_remote": true,
     "_comment_form": "The contact form sends itself through sendm8 (sendm8.com), a free, open-source form-to-email service: no account, no key, and no email app opens. The address messages go to is the end of 'endpoint'. The first time a new address is used, sendm8 emails it one 'Confirm form submissions' message: whoever owns the inbox clicks 'Confirm and deliver' once, and everything sent before that arrives too. To change service, change 'endpoint': any Formspree-style address works with this form as it is (it uses the same _subject, _replyto, _next and _gotcha fields).",
     "form": {
       "service": "sendm8",
       "service_url": "https://sendm8.com/",
       "endpoint": "https://sendm8.com/f/evan.leuck@gmail.com"
-    }
+    },
+    "youtube": "https://www.youtube.com/@IblisStarEvan",
+    "youtube_portfolio": "https://www.youtube.com/@IblisTheEvSta",
+    "travel_rate": "$0.70 per mile",
+    "reach": "anywhere within about three hours of Indianapolis",
+    "_comment_area": "How far Evan will drive. The service area page, the map, the FAQs and the search data all use this. geo is the middle of Indianapolis; radius_miles is the outer ring on the map and the circle given to search engines.",
+    "geo": {
+      "lat": 39.7684,
+      "lon": -86.1581
+    },
+    "radius_miles": 170
   },
   "credits": {
     "_comment_wall": "The 'Worked with' tiles. Each tile opens its write-up on the clients page (clients/#slug). To show a logo on a tile, put the file in assets/img/logos/ (SVG is best: it stays sharp at any size) and add \"logo\": \"file-name.svg\" to that entry. Use only logos the owner has agreed to. Optional: logo_alt (what the logo says), logo_frame (true for a picture with its own dark background, such as a title card). 'about' is the write-up; 'videos' are video slugs from the list above; 'photos' is a photo group id; 'more' is a link to related work.",
@@ -58,8 +65,9 @@
         "slug": "evantodd-salon-and-spa",
         "group": "business",
         "about": [
-          "Evan made business videos for EvanTodd Salon & Spa in West Lafayette, now The Loft by Evan Todd. They include a two-minute recruitment video built from staff interviews and footage of the team, and the salon's videos led to increased sales.",
-          "He also worked there as guest coordinator from November 2020 to June 2024, so he knew the business from the inside when he filmed it."
+          "Evan made business videos for EvanTodd Salon & Spa in West Lafayette and for The Loft by EvanTodd, its salon and spa in Zionsville. They include a two-minute recruitment video built from staff interviews and footage of the team, and the salon's videos led to increased sales.",
+          "The video for The Loft announces its association with Long-Sharp Gallery, which curates the art on show there.",
+          "He also worked at EvanTodd as guest coordinator from November 2020 to June 2024, so he knew the business from the inside when he filmed it."
         ],
         "videos": [
           "evantodd-salon-recruitment-video",
@@ -100,12 +108,15 @@
         "slug": "long-sharp-gallery",
         "group": "arts",
         "about": [
-          "For Long-Sharp Gallery, Evan produced films showcasing the gallery's artwork and photographed historical art pieces, creating a record of work that was otherwise undocumented."
+          "For Long-Sharp Gallery in downtown Indianapolis, Evan produced films showcasing the gallery's artwork and photographed historical art pieces, creating a record of work that was otherwise undocumented."
         ],
         "more": {
           "text": "See artwork photography",
           "href": "photo/#art"
-        }
+        },
+        "videos": [
+          "the-loft-lsg-association"
+        ]
       },
       {
         "name": "GumaeliusArt",
@@ -125,7 +136,7 @@
         "slug": "artists-own",
         "group": "arts",
         "about": [
-          "Evan produced a film showcasing artwork for Artists' Own, one of three galleries he has made films for."
+          "Evan produced a film showcasing artwork for Artists' Own, a cooperative gallery run by its artists in downtown Lafayette, Indiana."
         ],
         "more": {
           "text": "See arts films",
@@ -133,12 +144,12 @@
         }
       },
       {
-        "name": "The Sages' Shoppe",
+        "name": "The Sage's Shoppe",
         "role": "Business video",
         "slug": "the-sages-shoppe",
         "group": "business",
         "about": [
-          "Evan produced a business video for The Sages' Shoppe. Like his videos for EvanTodd Salon & Spa, it led to increased sales."
+          "Evan produced a business video for The Sage's Shoppe, a game store in West Lafayette, Indiana. Like his videos for EvanTodd Salon & Spa, it led to increased sales."
         ],
         "more": {
           "text": "See business videos",
@@ -151,7 +162,7 @@
         "slug": "women-like-us-foundation",
         "group": "events",
         "about": [
-          "Evan filmed conferences for the Women Like Us Foundation, a women's rights organization."
+          "Evan filmed conferences for the Women Like Us Foundation, a women's rights organization based in Indianapolis."
         ]
       },
       {
@@ -160,7 +171,7 @@
         "slug": "magic-thread-cabaret",
         "group": "arts",
         "about": [
-          "Evan made an eight-minute promo for the Magic Thread Cabaret series, built around a Cole Porter tribute night. It mixes title cards with photos of performers and guests."
+          "Evan made an eight-minute promo for Magic Thread Cabaret, a nonprofit cabaret company in Indianapolis. It is built around Ann Hampton Callaway's Cole Porter tribute at The Cabaret downtown in March 2026, and mixes title cards with photos of performers and guests."
         ],
         "videos": [
           "magic-thread-cabaret-promo"
@@ -180,7 +191,7 @@
         "role": "Video",
         "since": "since 2015",
         "items": [
-          "Business videos for EvanTodd Salon & Spa and The Sages' Shoppe",
+          "Business videos for EvanTodd Salon & Spa and The Sage's Shoppe",
           "Gallery films for Long-Sharp Gallery, Artists' Own and GumaeliusArt",
           "Conference coverage for the Women Like Us Foundation",
           "Sports promotion with the Big Ten Network as a Purdue student",
@@ -238,12 +249,18 @@
       "date": "2023-12-17",
       "seconds": 131,
       "service": "business-video",
-      "thumb_lg": "maxresdefault.jpg",
-      "thumb_md": "sddefault.jpg",
-      "blurb": "A two-minute recruitment video for a salon in West Lafayette: staff interviews cut with team footage.",
+      "blurb": "A two-minute recruitment video for a salon in West Lafayette, Indiana: staff interviews cut with team footage.",
       "body": [
         "EvanTodd Salon & Spa needed a video to help them hire. This one runs just over two minutes: staff talk on camera about working there, in front of the salon's logo wall, and the edit cuts between the interviews and footage of the team together.",
         "A recruitment video does one job. It lets someone who has never walked in the door hear from the people they would be working beside."
+      ],
+      "still_alt": "Staff member speaking to camera in front of the EvanTodd salon logo",
+      "still_w": 1280,
+      "still_h": 720,
+      "still_sizes": [
+        360,
+        640,
+        1280
       ]
     },
     {
@@ -251,17 +268,23 @@
       "yt": "urt1_CIePwM",
       "title": "The Loft LSG Association",
       "kind": "Business video",
-      "client": "The Loft LSG Association",
-      "place": "Indiana",
+      "client": "The Loft by EvanTodd",
+      "place": "Zionsville, Indiana",
       "date": "2024-09-11",
       "seconds": 56,
       "service": "business-video",
-      "thumb_lg": "maxresdefault.jpg",
-      "thumb_md": "sddefault.jpg",
-      "blurb": "Fifty-six seconds built around a sit-down conversation, with cutaways around the space.",
+      "blurb": "Fifty-six seconds on The Loft, a salon and spa in Zionsville, and the gallery that curates the art on its walls.",
       "body": [
-        "A short piece for The Loft LSG Association, built around a sit-down conversation with cutaways around the space to break up the interview.",
-        "Under a minute is the right length for a video like this. It is long enough to hear a real voice and short enough to watch on a phone."
+        "The Loft by EvanTodd is a salon and spa in Zionsville, Indiana. Long-Sharp Gallery, LSG for short, curates the art on show there, and this short piece announces the association.",
+        "It is built around a sit-down conversation, with cutaways around the space to break up the interview. Under a minute is the right length for a video like this: long enough to hear a real voice and short enough to watch on a phone."
+      ],
+      "still_alt": "Woman in blue glasses talking with papers in her hand while a man listens",
+      "still_w": 1280,
+      "still_h": 720,
+      "still_sizes": [
+        360,
+        640,
+        1280
       ]
     },
     {
@@ -270,16 +293,22 @@
       "title": "Gumaelius: Art as Music",
       "kind": "Arts film",
       "client": "GumaeliusArt",
-      "place": "Indiana",
+      "place": "",
       "date": "2018-08-09",
       "seconds": 136,
       "service": "business-video",
-      "thumb_lg": "maxresdefault.jpg",
-      "thumb_md": "sddefault.jpg",
       "blurb": "Percussionists play sculptures as instruments. A two-minute film for a gallery artist.",
       "body": [
         "These sculptures are made to be heard as well as seen. Percussionists spent an afternoon playing the pieces, and the film moves between the players and close details of the sculptures.",
         "It is one of several films made for galleries and artists, alongside work for Long-Sharp Gallery and Artists' Own."
+      ],
+      "still_alt": "Percussionist playing a carved sculpture with mallets under blue light",
+      "still_w": 1280,
+      "still_h": 720,
+      "still_sizes": [
+        360,
+        640,
+        1280
       ]
     },
     {
@@ -288,16 +317,21 @@
       "title": "Magic Thread Cabaret promo",
       "kind": "Event promo",
       "client": "Magic Thread Cabaret",
-      "place": "Indiana",
+      "place": "Indianapolis, Indiana",
       "date": "2026-03-09",
       "seconds": 485,
       "service": "business-video",
-      "thumb_lg": "hqdefault.jpg",
-      "thumb_md": "hqdefault.jpg",
-      "blurb": "An eight-minute promo for a cabaret series, built around a Cole Porter tribute night.",
+      "blurb": "An eight-minute promo for an Indianapolis cabaret company, built around a Cole Porter tribute night.",
       "body": [
-        "A promo for Magic Thread Cabaret, built around Ann Hampton Callaway's Cole Porter tribute evening. It mixes title cards with photos of performers and guests from the series.",
+        "A promo for Magic Thread Cabaret in Indianapolis, built around Ann Hampton Callaway's Cole Porter tribute at The Cabaret downtown. It mixes title cards with photos of performers and guests from the series.",
         "An event promo like this gives an organizer one link to send to sponsors, press and ticket buyers."
+      ],
+      "still_alt": "Title card for Ann Hampton Callaway's Cole Porter tribute, with her portrait",
+      "still_w": 480,
+      "still_h": 270,
+      "still_sizes": [
+        360,
+        480
       ]
     },
     {
@@ -310,13 +344,19 @@
       "date": "2026-10-06",
       "seconds": 1559,
       "service": "youtube-editing",
-      "thumb_lg": "maxresdefault.jpg",
-      "thumb_md": "sddefault.jpg",
       "note": "19,000+ views",
       "blurb": "A 26-minute episode on trading card game design, with card graphics on screen throughout.",
       "body": [
         "A long-form episode for the APS Amplifier channel about how keywords shape trading card game design. It is a talking-head video with trading cards and graphics on screen throughout its 26 minutes.",
         "It passed 19,000 views in under three months on YouTube."
+      ],
+      "still_alt": "Video still: the host thinking, surrounded by card game keywords such as Flying, Rush and Haste",
+      "still_w": 1280,
+      "still_h": 720,
+      "still_sizes": [
+        360,
+        640,
+        1280
       ]
     },
     {
@@ -329,11 +369,16 @@
       "date": "2026-07-24",
       "seconds": 683,
       "service": "youtube-editing",
-      "thumb_lg": "sddefault.jpg",
-      "thumb_md": "sddefault.jpg",
       "blurb": "An eleven-minute tournament recap from my own channel, told with motion graphics.",
       "body": [
         "A recap from my own channel about entering the first Pokémon Champions tournament in Indianapolis as a new competitor. The story is told with motion graphics and runs just over eleven minutes."
+      ],
+      "still_alt": "Video still: illustrated scene from a Pokémon regional championship",
+      "still_w": 640,
+      "still_h": 360,
+      "still_sizes": [
+        360,
+        640
       ]
     }
   ],
@@ -361,87 +406,98 @@
   ],
   "photos": [
     {
-      "file": "gallery02/1ccb7ba5.jpg",
+      "id": "1ccb7ba5",
+      "slug": "musician-acoustic-guitar-white-cowboy-hat",
       "w": 575,
       "h": 416,
       "group": "portraits",
-      "pos": "50% 30%",
-      "alt": "Musician in a white cowboy hat and sunglasses playing an acoustic guitar on a gravel lane, seen from a low angle"
+      "pos": "50% 6%",
+      "alt": "Musician in a white cowboy hat and sunglasses playing an acoustic guitar on a gravel lane"
     },
     {
-      "file": "gallery02/bd2b1882.jpg",
+      "id": "bd2b1882",
+      "slug": "father-and-daughter-family-portrait",
       "w": 510,
       "h": 416,
       "group": "portraits",
       "pos": "50% 40%",
-      "alt": "Father and his young daughter smiling cheek to cheek against a white background"
+      "alt": "Father and young daughter smiling close together in a family portrait"
     },
     {
-      "file": "gallery02/69c037bd.jpg",
+      "id": "69c037bd",
+      "slug": "man-leather-jacket-cowboy-hat-pasture-fence",
       "w": 328,
       "h": 416,
       "group": "portraits",
-      "pos": "50% 30%",
-      "alt": "Man in a cowboy hat and leather jacket leaning against a black wooden fence"
+      "pos": "50% 12%",
+      "alt": "Man in a white cowboy hat and black leather jacket leaning on a pasture fence"
     },
     {
-      "file": "gallery01/710b4d69.jpg",
+      "id": "710b4d69",
+      "slug": "graduate-hooding-on-stage-graduation-ceremony",
       "w": 622,
       "h": 416,
       "group": "graduations",
-      "pos": "50% 45%",
-      "alt": "Graduate in a navy gown standing on stage between two faculty members in academic robes"
+      "pos": "50% 42%",
+      "alt": "Faculty member placing a hood on a graduate in a navy gown on stage at a graduation ceremony"
     },
     {
-      "file": "gallery01/9616b33f.jpg",
+      "id": "9616b33f",
+      "slug": "graduation-portrait-navy-cap-and-gown",
       "w": 278,
       "h": 416,
       "group": "graduations",
-      "pos": "50% 25%",
-      "alt": "Graduate with long dark hair in a navy cap and gown holding a diploma cover"
+      "pos": "50% 22%",
+      "alt": "Graduate with long dark hair in a navy cap and gown, holding a diploma cover"
     },
     {
-      "file": "gallery01/61762c5a.jpg",
+      "id": "61762c5a",
+      "slug": "graduation-portrait-orange-stole",
       "w": 278,
       "h": 416,
       "group": "graduations",
-      "pos": "50% 25%",
-      "alt": "Graduate in a navy cap and gown with an orange stole holding a diploma cover"
+      "pos": "50% 20%",
+      "alt": "Smiling graduate in a navy cap and gown with an orange stole, holding a diploma cover"
     },
     {
-      "file": "gallery01/f80734d9.jpg",
+      "id": "f80734d9",
+      "slug": "two-graduates-diplomas-on-stage",
       "w": 622,
       "h": 416,
       "group": "graduations",
-      "pos": "50% 45%",
-      "alt": "Two graduates posing on stage with faculty in academic robes"
+      "pos": "50% 42%",
+      "alt": "Two graduates holding their diploma covers on stage between faculty in academic robes"
     },
     {
-      "file": "gallery01/c1e7cfbf.jpg",
+      "id": "c1e7cfbf",
+      "slug": "graduation-portrait-shirt-and-tie",
       "w": 278,
       "h": 416,
       "group": "graduations",
-      "pos": "50% 25%",
-      "alt": "Smiling graduate in a navy gown and orange stole holding a diploma cover"
+      "pos": "50% 26%",
+      "alt": "Graduate in a white shirt and tie under a navy gown and orange stole, holding a diploma cover"
     },
     {
-      "file": "gallery02/a7cc850a.jpg",
+      "id": "a7cc850a",
+      "slug": "salon-interior-lit-mirrors-styling-chairs",
       "w": 741,
       "h": 416,
       "group": "spaces",
       "pos": "50% 50%",
-      "alt": "Salon interior in dark tones with lit mirrors, styling chairs and tall windows"
+      "alt": "Dark-walled salon with lit mirrors, styling chairs and a starburst light"
     },
     {
-      "file": "gallery02/5967635e.jpg",
+      "id": "5967635e",
+      "slug": "salon-wash-basins-green-light",
       "w": 741,
       "h": 416,
       "group": "spaces",
       "pos": "50% 50%",
-      "alt": "Row of salon dryer hoods glowing green in a dark room"
+      "alt": "Row of salon wash basins under arched hoods glowing green"
     },
     {
-      "file": "gallery01/20537986.jpg",
+      "id": "20537986",
+      "slug": "empire-state-building-at-night-moonlit-clouds",
       "w": 555,
       "h": 416,
       "group": "spaces",
@@ -449,73 +505,49 @@
       "alt": "Empire State Building lit gold at night under moonlit clouds"
     },
     {
-      "file": "gallery02/7ba10389.jpg",
+      "id": "7ba10389",
+      "slug": "glass-office-tower-street-view",
       "w": 231,
       "h": 416,
       "group": "spaces",
-      "pos": "50% 50%",
-      "alt": "Glass office tower seen from street level beside an older stone building"
+      "pos": "50% 40%",
+      "alt": "Glass office tower rising above an older stone building, seen from the street"
     },
     {
-      "file": "gallery01/34cfc76a.jpg",
+      "id": "34cfc76a",
+      "slug": "wire-sculpture-kneeling-figure-american-flag",
       "w": 741,
       "h": 416,
       "group": "art",
-      "pos": "50% 50%",
-      "alt": "Wire sculpture of a kneeling figure beside an American flag in a grass field"
+      "pos": "50% 45%",
+      "alt": "Wire sculpture of a kneeling figure with a carved fist for a head, beside an American flag in a field"
     },
     {
-      "file": "gallery02/85f7993c.jpg",
+      "id": "85f7993c",
+      "slug": "face-sculpture-finger-to-lips",
       "w": 291,
       "h": 416,
       "group": "art",
-      "pos": "50% 40%",
-      "alt": "Abstract sculpture of a face with a finger raised to its lips"
+      "pos": "50% 30%",
+      "alt": "Sculpture of a fragmented face with a finger raised to its lips"
     },
     {
-      "file": "gallery01/bdde6107.jpg",
+      "id": "bdde6107",
+      "slug": "red-figure-sculpture-in-gallery",
       "w": 173,
       "h": 416,
       "group": "art",
-      "pos": "50% 30%",
-      "alt": "Bronze figurative sculpture standing on a pedestal in a gallery"
+      "pos": "50% 0%",
+      "alt": "Red jointed figure sculpture standing on a metal base in a gallery"
     },
     {
-      "file": "gallery02/c15f1ee5.jpg",
+      "id": "c15f1ee5",
+      "slug": "feathered-wing-close-up",
       "w": 243,
       "h": 416,
       "group": "art",
       "pos": "50% 40%",
-      "alt": "Close-up of a large feathered wing against green foliage"
-    }
-  ],
-  "strip": [
-    {
-      "video": "evantodd-salon-recruitment-video"
-    },
-    {
-      "photo": "gallery02/a7cc850a.jpg"
-    },
-    {
-      "video": "the-loft-lsg-association"
-    },
-    {
-      "photo": "gallery02/1ccb7ba5.jpg"
-    },
-    {
-      "video": "gumaelius-art-as-music"
-    },
-    {
-      "photo": "gallery02/5967635e.jpg"
-    },
-    {
-      "photo": "gallery01/710b4d69.jpg"
-    },
-    {
-      "photo": "gallery01/20537986.jpg"
-    },
-    {
-      "photo": "gallery01/34cfc76a.jpg"
+      "alt": "Close-up of a large feathered wing against green leaves"
     }
   ],
   "services": [
@@ -527,11 +559,11 @@
       "min": 250,
       "max": 450,
       "landing": true,
-      "landing_h1": "Business video production in the Indianapolis area",
-      "landing_title": "Business Video Production near Indianapolis | Evan Leuck",
-      "landing_desc": "Recruitment videos, promos and interviews for small businesses in Central Indiana: filmed, edited and color corrected by Evan Leuck. Most run $250–$450.",
+      "landing_h1": "Business video production in Indianapolis and within three hours",
+      "landing_title": "Business Video Production in Indianapolis | Evan Leuck",
+      "landing_desc": "Recruitment videos, promos and interviews for small businesses near Indianapolis: filmed, edited and color corrected. Most run $250 to $450.",
       "summary": "Recruitment videos, promos, interviews and social clips for small businesses, galleries and events. I film it, edit it, color correct it and mix the sound, so the person you plan it with is the person who finishes it.",
-      "proof": "Past work includes EvanTodd Salon & Spa, The Sages' Shoppe, Long-Sharp Gallery, GumaeliusArt and the Women Like Us Foundation.",
+      "proof": "Past work includes EvanTodd Salon & Spa, The Loft, The Sage's Shoppe, Long-Sharp Gallery, GumaeliusArt and the Women Like Us Foundation.",
       "videos": [
         "evantodd-salon-recruitment-video",
         "the-loft-lsg-association",
@@ -562,6 +594,53 @@
         "Titles and motion graphics",
         "Captions on request",
         "Versions sized for YouTube, Instagram, Facebook, LinkedIn and your website"
+      ],
+      "home": true,
+      "sections": [
+        {
+          "title": "What I make",
+          "text": [
+            "Most of my business work is short: recruitment videos that help a shop hire, promos for a salon or a game store, films for galleries and artists, and promos for a show. I also film interviews and conferences."
+          ]
+        },
+        {
+          "title": "On the day",
+          "text": [
+            "I come to you. I'm one person, not a crew, so I don't take up much room. For interviews, have a quiet corner and a chair ready. Then I film your space and your people at work, and those shots cover the cuts between answers."
+          ],
+          "link": {
+            "text": "How to prepare for a business video shoot",
+            "href": "guides/prepare-for-a-business-video-shoot/"
+          }
+        },
+        {
+          "title": "What changes the price",
+          "text": [
+            "How many places we film, how many people are on camera, how long the finished video is and how many versions you need. Most videos under 10 minutes land between $250 and $450, filmed and edited, and you know the number before we start."
+          ],
+          "link": {
+            "text": "What a videographer costs in Indianapolis",
+            "href": "guides/videographer-cost-indianapolis/"
+          }
+        }
+      ],
+      "faq": [
+        {
+          "q": "How much does a business video cost?",
+          "a": "Most of my videos under 10 minutes cost $250 to $450, filmed and edited. I quote the whole project before we start. Travel is $0.70 per mile."
+        },
+        {
+          "q": "How long should a business video be?",
+          "a": "Short enough that people finish it. The recruitment video I made for EvanTodd Salon & Spa runs just over two minutes, and the one for The Loft runs 56 seconds."
+        },
+        {
+          "q": "Can you film at my business?",
+          "a": "Yes. I come to you, anywhere within about three hours of Indianapolis."
+        },
+        {
+          "q": "Can I get a short version for social media?",
+          "a": "Yes. Tell me where you plan to post it and I will export a version sized for that."
+        }
       ]
     },
     {
@@ -572,16 +651,17 @@
       "min": 150,
       "max": 150,
       "landing": true,
-      "landing_h1": "Event and portrait photography in the Indianapolis area",
-      "landing_title": "Event & Portrait Photographer near Indianapolis | Evan Leuck",
-      "landing_desc": "Graduation, event and portrait photography in Central Indiana by Evan Leuck, with photo editing and color correction. A one-day event runs around $150.",
+      "landing_h1": "Event, graduation and portrait photographer near Indianapolis",
+      "landing_title": "Event & Graduation Photographer, Indianapolis | Evan Leuck",
+      "landing_desc": "Event, graduation and portrait photography near Indianapolis by Evan Leuck, edited and color corrected. A one-day event runs around $150.",
       "summary": "Graduations, events, portraits and promotional photos for local businesses, edited and color corrected before delivery. I have photographed graduation ceremonies for GradImages and documented artwork for Long-Sharp Gallery.",
       "proof": "",
       "videos": [],
       "photo_groups": [
         "portraits",
         "graduations",
-        "spaces"
+        "spaces",
+        "art"
       ],
       "ask": "Ask about photography",
       "steps": [
@@ -602,6 +682,51 @@
         "Event coverage and posed portraits",
         "Photo editing and color correction",
         "Files ready for print, web and social media"
+      ],
+      "home": true,
+      "sections": [
+        {
+          "title": "Graduations",
+          "text": [
+            "I photograph graduation ceremonies for GradImages: graduates crossing the stage, then posed portraits with the diploma cover. The light is low, the line keeps moving and nobody walks twice."
+          ]
+        },
+        {
+          "title": "Events and portraits",
+          "text": [
+            "For an event, tell me the schedule and who has to be in the photos. For portraits I work with individuals, families and performers, indoors or out."
+          ]
+        },
+        {
+          "title": "Interiors, buildings and artwork",
+          "text": [
+            "I also photograph rooms and buildings for businesses that need to show their space, and artwork for galleries. For Long-Sharp Gallery in downtown Indianapolis I documented historical art pieces that had no other record."
+          ]
+        },
+        {
+          "title": "What changes the price",
+          "text": [
+            "A one-day event runs around $150. A longer day or a longer drive changes that, and I will tell you the number before you book."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "How much does an event photographer cost?",
+          "a": "A one-day event runs around $150 with me, plus travel at $0.70 per mile. Send me the date, the place and the hours and I will confirm the price."
+        },
+        {
+          "q": "Are the photos edited?",
+          "a": "Yes. I edit and color correct the photos myself before you get them."
+        },
+        {
+          "q": "Do you photograph graduations?",
+          "a": "Yes. I have photographed graduation ceremonies for GradImages, both on stage and as posed portraits."
+        },
+        {
+          "q": "Can you photograph artwork for a gallery?",
+          "a": "Yes. I have documented historical pieces for Long-Sharp Gallery. Tell me how many pieces there are and where they hang."
+        }
       ]
     },
     {
@@ -611,7 +736,7 @@
       "price_note": "filmed and edited",
       "min": 1500,
       "max": 2500,
-      "landing": false,
+      "landing": true,
       "summary": "Your ceremony and reception, filmed and edited by me, with color grading and a sound mix. Where the price lands depends on how long the day runs and what you want in the finished film.",
       "proof": "",
       "videos": [],
@@ -622,6 +747,69 @@
         "Video editing",
         "Color correction and color grading",
         "Sound mix"
+      ],
+      "home": true,
+      "landing_h1": "Wedding films in Indiana and within three hours of Indianapolis",
+      "landing_title": "Wedding Videographer near Indianapolis | Evan Leuck",
+      "landing_desc": "Wedding videographer near Indianapolis. Ceremony and reception filmed and edited by one person, with color grading and a sound mix. $1,500 to $2,500.",
+      "examples_title": "See how I film",
+      "examples_intro": "Not weddings, but the same camera and the same edit: people talking, music and a room full of detail.",
+      "related_videos": [
+        "gumaelius-art-as-music",
+        "evantodd-salon-recruitment-video",
+        "magic-thread-cabaret-promo"
+      ],
+      "sections": [
+        {
+          "title": "One person, start to finish",
+          "text": [
+            "The person who films your day is the person who edits it. I'll have been in the room, so I'll know which toast got the laugh and where to find it."
+          ]
+        },
+        {
+          "title": "What to send me first",
+          "text": [
+            "The date, the venues for the ceremony and the reception, when the day starts and ends, and the moments you care about most. If your church or venue has rules about cameras, tell me and I will work within them."
+          ]
+        },
+        {
+          "title": "What changes the price",
+          "text": [
+            "How long the day runs, how far apart the venues are and what you want at the end: a short film to share, the full ceremony, or both. Wedding films run $1,500 to $2,500, filmed and edited."
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "title": "Tell me about the day",
+          "text": "Send me the date, the venues and what matters most to you."
+        },
+        {
+          "title": "Get one price",
+          "text": "I quote the whole project up front. There is no hourly meter running."
+        },
+        {
+          "title": "I film it and edit it",
+          "text": "I cover the day and cut the film myself, with color grading and a sound mix."
+        }
+      ],
+      "faq": [
+        {
+          "q": "How much does a wedding videographer cost?",
+          "a": "My wedding films run $1,500 to $2,500, filmed and edited. The length of the day and what you want in the finished film decide where it lands."
+        },
+        {
+          "q": "When should we book?",
+          "a": "As soon as you have a date and a venue. Send me both and I will tell you whether I am free."
+        },
+        {
+          "q": "Do you travel for weddings?",
+          "a": "Yes, anywhere within about three hours of Indianapolis. That covers all of Indiana, plus Chicago, Louisville, Cincinnati and Columbus, Ohio. Travel is $0.70 per mile."
+        },
+        {
+          "q": "Does the price include editing?",
+          "a": "Yes. It covers filming, editing, color correction, color grading and the sound mix."
+        }
       ]
     },
     {
@@ -632,9 +820,9 @@
       "min": null,
       "max": null,
       "landing": true,
-      "landing_h1": "YouTube video editing for long-form channels",
-      "landing_title": "YouTube Video Editor for Hire | Evan Leuck",
-      "landing_desc": "Long-form YouTube video editing with on-screen graphics, color correction and audio cleanup by Evan Leuck, who runs his own channel. Quoted per video.",
+      "landing_h1": "YouTube video editor for long-form channels",
+      "landing_title": "YouTube Video Editor for Long-Form Channels | Evan Leuck",
+      "landing_desc": "Hire a YouTube video editor who runs his own channel: long-form edits with on-screen graphics, color correction and clean audio. Quoted per video.",
       "summary": "Long-form edits with graphics on screen, color correction and clean audio. I work on trading card game videos and run my own channel, so I know the format from both sides of the upload button.",
       "proof": "",
       "videos": [
@@ -663,6 +851,136 @@
         "Color correction",
         "Audio cleanup and leveling",
         "Exports ready for YouTube"
+      ],
+      "home": true,
+      "remote": true,
+      "sections": [
+        {
+          "title": "What I edit",
+          "text": [
+            "Talking-head episodes, video essays, tournament recaps and card game videos. I cut the talking tight, put cards, titles and graphics on screen when they help, correct the color and level the sound."
+          ]
+        },
+        {
+          "title": "I know it from both sides",
+          "text": [
+            "The 26-minute episode I cut for APS Amplifier, on trading card game design, passed 19,000 views in under three months. I also run my own channel about competitive Pokémon, so I know what it takes to get a video finished and out."
+          ]
+        },
+        {
+          "title": "Working together online",
+          "text": [
+            "You do not need to be near Indianapolis for this one. Send a link to your files in whatever cloud folder you already use, with a note on what to keep and what to lose."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "How much does YouTube editing cost?",
+          "a": "I quote per video. The length, how much needs cutting and how many graphics you want all change it, so send me a sample of your footage and a link to your channel."
+        },
+        {
+          "q": "Do I have to be near Indianapolis?",
+          "a": "No. Editing works online, so your channel can be anywhere."
+        },
+        {
+          "q": "Do you edit trading card game videos?",
+          "a": "Yes. It is the format I know best. I put cards on screen as they are mentioned, and I play the games myself."
+        },
+        {
+          "q": "Can you match how my channel looks now?",
+          "a": "Yes. Send me two or three videos you are happy with and I will match the pace, the titles and the graphics."
+        }
+      ]
+    },
+    {
+      "slug": "video-editing",
+      "name": "Video editing and color correction",
+      "price": "Quoted per project",
+      "price_note": "send me a sample of your footage",
+      "min": null,
+      "max": null,
+      "landing": true,
+      "remote": true,
+      "landing_h1": "Video editing and color correction for footage you already have",
+      "landing_title": "Video Editing & Color Correction Services | Evan Leuck",
+      "landing_desc": "Already filmed it? Send the footage. Video editing, color correction, color grading, sound cleanup, titles and captions, quoted per project.",
+      "summary": "Already have the footage? I will cut it into a finished video, correct the color so every shot matches, clean up the sound, add titles and export it for where it will be shown.",
+      "proof": "",
+      "videos": [],
+      "photo_groups": [],
+      "ask": "Ask about editing",
+      "examples_title": "Edited and color corrected",
+      "examples_intro": "Press play, or open a project for the details.",
+      "related_videos": [
+        "evantodd-salon-recruitment-video",
+        "keywords-in-card-games-youtube-edit",
+        "gumaelius-art-as-music"
+      ],
+      "includes": [
+        "Video editing from your footage",
+        "Color correction and color grading",
+        "Matching shots from different cameras",
+        "Sound cleanup and leveling",
+        "Titles and motion graphics",
+        "Captions on request",
+        "Exports for YouTube, social media, your website or a screen at an event"
+      ],
+      "sections": [
+        {
+          "title": "What color correction does",
+          "text": [
+            "It fixes what the camera got wrong: a blue or orange cast, a shot that is too dark, skin that looks off, two cameras that do not match. Color grading comes after that and gives the whole video one look."
+          ],
+          "link": {
+            "text": "Color correction vs. color grading",
+            "href": "guides/color-correction-vs-color-grading/"
+          }
+        },
+        {
+          "title": "What to send",
+          "text": [
+            "The original files from the camera or phone, not copies that went through a messaging app. Add your logo, any music you have the rights to use, and a link to a video you like the look of."
+          ]
+        },
+        {
+          "title": "What I cannot fix",
+          "text": [
+            "Color correction cannot bring back detail that was never recorded, like a window that is pure white. Send me a sample and I will tell you what is possible before you agree to anything."
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "title": "Send a sample",
+          "text": "A link to a few of your clips, and a line on what the video is for."
+        },
+        {
+          "title": "Get one price",
+          "text": "I quote the whole project up front. There is no hourly meter running."
+        },
+        {
+          "title": "I edit it",
+          "text": "I cut it, correct the color, mix the sound and send you the finished files."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Can you fix bad color or lighting?",
+          "a": "Often. A color cast, a dark shot or two cameras that do not match can usually be corrected. Areas that are pure white or pure black hold no detail to bring back. Send me a sample and I will tell you."
+        },
+        {
+          "q": "What is the difference between color correction and color grading?",
+          "a": "Color correction makes footage look right and consistent. Color grading comes after it and gives the video a style. I do both."
+        },
+        {
+          "q": "Can you edit video shot on a phone?",
+          "a": "Yes. Send me the original files rather than copies from a messaging app, which are compressed."
+        },
+        {
+          "q": "How much does video editing cost?",
+          "a": "It depends on how much footage there is and how long the finished video is. Send me a sample and I will quote the whole project."
+        }
       ]
     },
     {
@@ -672,7 +990,7 @@
       "price_note": "built from your family's photos and footage",
       "min": null,
       "max": null,
-      "landing": false,
+      "landing": true,
       "summary": "A tribute film for a funeral or celebration of life, built from the photos and footage your family provides. The finished video is delivered as a private link. I can share past examples on request when the families have agreed.",
       "proof": "",
       "videos": [],
@@ -682,7 +1000,147 @@
         "Photos and footage edited together",
         "Color correction",
         "Titles"
-      ]
+      ],
+      "remote": true,
+      "landing_h1": "Memorial and funeral tribute videos",
+      "landing_title": "Memorial & Funeral Tribute Videos | Evan Leuck",
+      "landing_desc": "A tribute video for a funeral or celebration of life, made from your family's photos and footage and delivered as a private link. Quoted per project.",
+      "sections": [
+        {
+          "title": "If the service is soon",
+          "text": [
+            "Tell me the date in your first message. Before anything else, I will answer whether I can have it ready in time."
+          ]
+        },
+        {
+          "title": "What to send",
+          "text": [
+            "Photos, home video and the songs that mattered to them. Phone photos and scans are fine. If you can, put the pictures in rough order and write down the names and years you want shown."
+          ]
+        },
+        {
+          "title": "Private by default",
+          "text": [
+            "The video belongs to your family. It comes as a private link you can share and play at the service, and I do not show it to anyone as a sample unless you have agreed."
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "title": "Tell me the date",
+          "text": "And a little about the person. A few lines are enough."
+        },
+        {
+          "title": "Get one price",
+          "text": "I quote the whole project up front. There is no hourly meter running."
+        },
+        {
+          "title": "I put it together",
+          "text": "I edit the photos and footage into one film and send you a private link."
+        }
+      ],
+      "faq": [
+        {
+          "q": "How fast can you make a memorial video?",
+          "a": "It depends on the date and on how many photos and clips there are. Tell me the day of the service first and I will tell you honestly whether I can make it."
+        },
+        {
+          "q": "Do we need to meet in person?",
+          "a": "No. You can send everything online, from anywhere."
+        },
+        {
+          "q": "How many photos should we send?",
+          "a": "Send the ones you would be sorry to leave out. I will tell you if there are more than the video can hold without rushing."
+        }
+      ],
+      "band": {
+        "title": "When you are ready",
+        "text": "Tell me the date and a little about them. A few lines are enough. I'll reply by email."
+      }
+    },
+    {
+      "slug": "production-assistant",
+      "name": "Production assistant",
+      "price": "Day rate on request",
+      "price_note": "send me the dates and the location",
+      "min": null,
+      "max": null,
+      "landing": true,
+      "landing_h1": "Production assistant for film and TV shoots in Indiana",
+      "landing_title": "Production Assistant in Indianapolis, Indiana | Evan Leuck",
+      "landing_desc": "Freelance production assistant near Indianapolis with credits on Modern Marvels, Panic 911 and Should I Stay or Go?, plus commercial shoots.",
+      "summary": "Bringing a shoot to Indiana? I have worked as a freelance production assistant since 2019, on episodes of Modern Marvels, Panic 911 and Should I Stay or Go? and on commercial shoots.",
+      "proof": "",
+      "videos": [],
+      "photo_groups": [],
+      "ask": "Ask about dates",
+      "includes": [
+        "Television, commercial and corporate shoots",
+        "Based in the Indianapolis area and happy to drive to set",
+        "Also able to shoot, photograph and edit"
+      ],
+      "sections": [
+        {
+          "title": "Credits",
+          "text": [
+            "Television: episodes of Modern Marvels, Panic 911 and Should I Stay or Go?",
+            "Commercial: shoots for Aaron's Furniture and Tools of America, and productions for companies such as VISA. Producers across Indiana have recommended me for later jobs."
+          ],
+          "link": {
+            "text": "Clients and credits",
+            "href": "clients/#television"
+          }
+        },
+        {
+          "title": "What you can count on",
+          "text": [
+            "Sets like those teach you to be organized, be early and keep going when the day runs long. I also know what the camera and the edit need, because I do both jobs myself."
+          ]
+        },
+        {
+          "title": "Where",
+          "text": [
+            "I will drive to any set within about three hours of Indianapolis, including Chicago, Louisville, Cincinnati and Columbus, Ohio."
+          ],
+          "link": {
+            "text": "See the service area",
+            "href": "service-area/"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": "Send the dates",
+          "text": "Email me the dates, the location and the call times."
+        },
+        {
+          "title": "Agree the rate",
+          "text": "I will reply with whether I am free and a day rate."
+        },
+        {
+          "title": "I show up early",
+          "text": "With whatever you asked me to bring."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Which productions have you worked on?",
+          "a": "Episodes of Modern Marvels, Panic 911 and Should I Stay or Go?, and commercial shoots including Aaron's Furniture and Tools of America."
+        },
+        {
+          "q": "How far will you travel for a shoot?",
+          "a": "Anywhere within about three hours of Indianapolis. For anything farther, ask."
+        },
+        {
+          "q": "Can you also shoot stills or behind-the-scenes video?",
+          "a": "Yes. I am a photographer and videographer as well. Ask when you book and I will quote it."
+        }
+      ],
+      "includes_title": "At a glance",
+      "band": {
+        "title": "Crewing up?",
+        "text": "Send me the dates, the location and the call times. I'll reply with whether I'm free and a day rate."
+      }
     }
   ],
   "faq": [
@@ -699,8 +1157,8 @@
       "a": "Finished files sized for where they will be shown: YouTube, Instagram, Facebook, LinkedIn or your own website. Tell me where the video is going and I will export it for that."
     },
     {
-      "q": "Do you travel?",
-      "a": "Yes. Travel is $0.70 per mile, and I am happy to talk through rates for longer trips."
+      "q": "How far do you travel?",
+      "a": "Anywhere within about three hours of Indianapolis: all of Indiana, plus Chicago, Louisville, Cincinnati, Dayton and Columbus, Ohio. Travel is $0.70 per mile. For anything farther, ask and we will work out a rate."
     },
     {
       "q": "How do I get an exact price?",
@@ -708,7 +1166,533 @@
     }
   ],
   "cv": {
-    "_comment": "Evan's CV. The web page (cv/), the Word file and the PDF are all made from this. **Two stars** around words make them bold. Every fact comes from his own resume or from the public pages of the videos listed. His home address and phone number are left off on purpose.",
+    "_comment": "Evan's curriculum vitae: the full record, two pages (the credits start page two). The web page (cv/), the Word file and the PDF are all made from this. The name, contact line and education come from \"resume\" above. Numbers only Evan can supply (events and graduates photographed, videos delivered, turnaround time) are not in here: add them when he sends them.",
+    "summary": "**Freelance photographer, videographer and editor** in the Indianapolis area since 2015 (**10+ years**), with a degree in Film and Visual Studies from Purdue University. Films, photographs, edits and color corrects for small businesses, galleries, events and YouTube channels. Production assistant on **3 television series** and commercial shoots since 2019. Works anywhere within about three hours of Indianapolis.",
+    "experience": [
+      {
+        "title": "Freelance Videographer & Editor",
+        "place": "Indianapolis Area, IN",
+        "detail": "Business Video, Arts Films, Event Coverage, YouTube Editing",
+        "dates": "2015 - Present",
+        "points": [
+          "Films and edits business videos, including color correction, sound and titles. Work for **EvanTodd Salon & Spa** and **The Sage's Shoppe** led to increased sales.",
+          "Artwork films for **Long-Sharp Gallery** (Indianapolis), **Artists' Own** (Lafayette) and **GumaeliusArt**.",
+          "Filmed conferences for the **Women Like Us Foundation**, an Indianapolis women's rights organization.",
+          "Made an eight-minute promo for **Magic Thread Cabaret**, an Indianapolis nonprofit, in 2026.",
+          "YouTube editing: a **26-minute episode** for APS Amplifier passed **19,000 views** in under 3 months.",
+          "Makes memorial tribute videos for families, shared with them privately.",
+          "Worked with the **Big Ten Network** to publicize sporting events as a Purdue student.",
+          "Filmed racquetball tournaments."
+        ]
+      },
+      {
+        "title": "Freelance Photographer",
+        "place": "Indianapolis Area, IN",
+        "detail": "Graduations, Events, Portraits, Interiors, Artwork Documentation",
+        "dates": "2015 - Present",
+        "points": [
+          "Graduation photographer for **GradImages**: graduates crossing the stage, and posed portraits.",
+          "Documented historical art pieces for **Long-Sharp Gallery**, preserving art that was otherwise unrecorded.",
+          "Photographs portraits, families, performers, interiors and buildings.",
+          "Produced promotional photos for local businesses' social media."
+        ]
+      },
+      {
+        "title": "Freelance Production Assistant",
+        "place": "Indiana, USA",
+        "detail": "Television Series, Commercial Shoots",
+        "dates": "2019 - Present",
+        "points": [
+          "Assisted in filming episodes of **3 television series** and on location on commercial shoots (see credits).",
+          "Worked on productions for major companies such as **VISA**.",
+          "Recommended by producers across Indiana for further work."
+        ]
+      },
+      {
+        "title": "EvanTodd Salon & Spa",
+        "place": "West Lafayette, IN",
+        "detail": "Guest Coordinator",
+        "dates": "Nov 2020 - Jun 2024",
+        "points": [
+          "Coordinated all guest services for a medium-sized business: scheduling, staff, opening and closing.",
+          "Handled day-to-day operations.",
+          "Worked with the owners on video advertising for the business."
+        ]
+      }
+    ],
+    "credits": [
+      {
+        "name": "Modern Marvels",
+        "text": "television series, production assistant on episodes"
+      },
+      {
+        "name": "Panic 911",
+        "text": "television series, production assistant on episodes"
+      },
+      {
+        "name": "Should I Stay or Go?",
+        "text": "television series, production assistant on episodes"
+      },
+      {
+        "name": "Aaron's Furniture",
+        "text": "commercial shoot, production assistant"
+      },
+      {
+        "name": "Tools of America",
+        "text": "commercial shoot, production assistant"
+      }
+    ],
+    "video_work": [
+      {
+        "slug": "keywords-in-card-games-youtube-edit",
+        "text": "YouTube episode for APS Amplifier, 26 minutes"
+      },
+      {
+        "slug": "magic-thread-cabaret-promo",
+        "text": "event promo, 8 minutes"
+      },
+      {
+        "slug": "pokemon-champions-tournament-recap",
+        "text": "tournament recap with motion graphics for his own channel, 11 minutes"
+      },
+      {
+        "slug": "the-loft-lsg-association",
+        "text": "business video for The Loft by EvanTodd, 56 seconds"
+      },
+      {
+        "slug": "evantodd-salon-recruitment-video",
+        "text": "business video of staff interviews, 2 minutes"
+      },
+      {
+        "slug": "gumaelius-art-as-music",
+        "text": "arts film of percussionists playing sculptures as instruments, 2 minutes"
+      }
+    ],
+    "skills": [
+      {
+        "label": "Video",
+        "items": "Videography | Interview Filming | Event and Conference Coverage | Promos"
+      },
+      {
+        "label": "Post-production",
+        "items": "Video Editing | Color Correction | Motion Graphics | Titles"
+      },
+      {
+        "label": "Photography",
+        "items": "Graduations | Events | Portraits | Interiors | Artwork Documentation"
+      },
+      {
+        "label": "People and organization",
+        "items": "Scheduling | Staff Coordination | Guest Service | Teaching and Demonstrating | Promotion"
+      }
+    ],
+    "volunteering": [
+      {
+        "title": "Bushiroad",
+        "place": "Indianapolis, IN",
+        "detail": "Volunteer Staff",
+        "dates": "Aug 2017 - Present",
+        "points": [
+          "Demonstrates and teaches the company's games at conventions, growing the player base and sales."
+        ]
+      }
+    ],
+    "other": "YouTube channel on competitive Pokémon | Trading card games | Will travel",
+    "clients": [
+      {
+        "label": "Businesses",
+        "items": "EvanTodd Salon & Spa | The Loft by EvanTodd | The Sage's Shoppe"
+      },
+      {
+        "label": "Galleries and the arts",
+        "items": "Long-Sharp Gallery | Artists' Own | GumaeliusArt | Magic Thread Cabaret"
+      },
+      {
+        "label": "Events and organizations",
+        "items": "GradImages | Women Like Us Foundation | Big Ten Network (as a student)"
+      },
+      {
+        "label": "YouTube",
+        "items": "APS Amplifier"
+      }
+    ]
+  },
+  "area": {
+    "_comment": "Places on the service area page. ring: 1 = about an hour, 2 = about two, 3 = up to three. Drive times are from Indianapolis in normal traffic, rounded. map: false keeps a place in the list but off the map; side is where its name sits next to its dot; minor names are left off on phones.",
+    "places": [
+      {
+        "name": "Lafayette",
+        "state": "IN",
+        "lat": 40.4167,
+        "lon": -86.8753,
+        "ring": 1,
+        "time": "1 hour",
+        "side": "left"
+      },
+      {
+        "name": "West Lafayette",
+        "state": "IN",
+        "lat": 40.4259,
+        "lon": -86.9081,
+        "ring": 1,
+        "time": "1 hour",
+        "map": false
+      },
+      {
+        "name": "Zionsville",
+        "state": "IN",
+        "lat": 39.9509,
+        "lon": -86.2619,
+        "ring": 1,
+        "time": "30 minutes",
+        "map": false
+      },
+      {
+        "name": "Carmel",
+        "state": "IN",
+        "lat": 39.9784,
+        "lon": -86.118,
+        "ring": 1,
+        "time": "30 minutes",
+        "map": false
+      },
+      {
+        "name": "Fishers",
+        "state": "IN",
+        "lat": 39.9568,
+        "lon": -86.0134,
+        "ring": 1,
+        "time": "30 minutes",
+        "map": false
+      },
+      {
+        "name": "Noblesville",
+        "state": "IN",
+        "lat": 40.0456,
+        "lon": -86.0086,
+        "ring": 1,
+        "time": "40 minutes",
+        "map": false
+      },
+      {
+        "name": "Greenwood",
+        "state": "IN",
+        "lat": 39.6137,
+        "lon": -86.1067,
+        "ring": 1,
+        "time": "25 minutes",
+        "map": false
+      },
+      {
+        "name": "Bloomington",
+        "state": "IN",
+        "lat": 39.1653,
+        "lon": -86.5264,
+        "ring": 1,
+        "time": "1 hour",
+        "side": "left"
+      },
+      {
+        "name": "Kokomo",
+        "state": "IN",
+        "lat": 40.4864,
+        "lon": -86.1336,
+        "ring": 1,
+        "time": "1 hour",
+        "map": false
+      },
+      {
+        "name": "Muncie",
+        "state": "IN",
+        "lat": 40.1934,
+        "lon": -85.3864,
+        "ring": 1,
+        "time": "1 hour",
+        "side": "right",
+        "minor": true
+      },
+      {
+        "name": "Columbus",
+        "state": "IN",
+        "lat": 39.2014,
+        "lon": -85.9214,
+        "ring": 1,
+        "time": "1 hour",
+        "map": false
+      },
+      {
+        "name": "Terre Haute",
+        "state": "IN",
+        "lat": 39.4667,
+        "lon": -87.4139,
+        "ring": 1,
+        "time": "1 hour 15 minutes",
+        "side": "left",
+        "minor": true
+      },
+      {
+        "name": "Fort Wayne",
+        "state": "IN",
+        "lat": 41.0793,
+        "lon": -85.1394,
+        "ring": 2,
+        "time": "2 hours",
+        "side": "right"
+      },
+      {
+        "name": "Louisville",
+        "state": "KY",
+        "lat": 38.2527,
+        "lon": -85.7585,
+        "ring": 2,
+        "time": "2 hours",
+        "side": "left"
+      },
+      {
+        "name": "Cincinnati",
+        "state": "OH",
+        "lat": 39.1031,
+        "lon": -84.512,
+        "ring": 2,
+        "time": "2 hours",
+        "side": "right"
+      },
+      {
+        "name": "Dayton",
+        "state": "OH",
+        "lat": 39.7589,
+        "lon": -84.1916,
+        "ring": 2,
+        "time": "2 hours",
+        "side": "right",
+        "minor": true
+      },
+      {
+        "name": "Champaign",
+        "state": "IL",
+        "lat": 40.1164,
+        "lon": -88.2434,
+        "ring": 2,
+        "time": "2 hours",
+        "side": "right",
+        "minor": true
+      },
+      {
+        "name": "South Bend",
+        "state": "IN",
+        "lat": 41.6764,
+        "lon": -86.252,
+        "ring": 3,
+        "time": "2 hours 30 minutes",
+        "side": "right",
+        "minor": true
+      },
+      {
+        "name": "Gary",
+        "state": "IN",
+        "lat": 41.5934,
+        "lon": -87.3464,
+        "ring": 3,
+        "time": "2 hours 30 minutes",
+        "map": false
+      },
+      {
+        "name": "Evansville",
+        "state": "IN",
+        "lat": 37.9716,
+        "lon": -87.5711,
+        "ring": 3,
+        "time": "2 hours 45 minutes",
+        "side": "right"
+      },
+      {
+        "name": "Columbus",
+        "state": "OH",
+        "lat": 39.9612,
+        "lon": -82.9988,
+        "ring": 3,
+        "time": "2 hours 45 minutes",
+        "side": "over-left",
+        "label": "Columbus, OH"
+      },
+      {
+        "name": "Lexington",
+        "state": "KY",
+        "lat": 38.0406,
+        "lon": -84.5037,
+        "ring": 3,
+        "time": "3 hours",
+        "side": "under"
+      },
+      {
+        "name": "Chicago",
+        "state": "IL",
+        "lat": 41.8781,
+        "lon": -87.6298,
+        "ring": 3,
+        "time": "3 hours",
+        "side": "right"
+      }
+    ],
+    "faq": [
+      {
+        "q": "How far will you drive for a job?",
+        "a": "Anywhere within about three hours of Indianapolis. If you are a little past that, ask anyway."
+      },
+      {
+        "q": "Do you charge for travel?",
+        "a": "Travel is $0.70 per mile. It goes in the quote, so you see it before you agree to anything. For a longer trip I am happy to talk through the rate."
+      },
+      {
+        "q": "Do you work in Chicago?",
+        "a": "Yes. Chicago is about 180 miles from Indianapolis, right at the edge of my range. So are Evansville and Columbus, Ohio."
+      },
+      {
+        "q": "What if I am farther away?",
+        "a": "Editing, color correction and memorial videos do not need me in the room. Send your files online and it makes no difference where you are."
+      }
+    ],
+    "rings": [
+      {
+        "miles": 60,
+        "label": "1 hour",
+        "name": "About an hour"
+      },
+      {
+        "miles": 112,
+        "label": "2 hours",
+        "name": "About two hours"
+      },
+      {
+        "miles": 170,
+        "label": "3 hours",
+        "name": "Up to three hours"
+      }
+    ],
+    "worked": [
+      {
+        "place": "Downtown Indianapolis",
+        "text": "Films and artwork photography for Long-Sharp Gallery, and a promo built around a night at The Cabaret for Magic Thread Cabaret.",
+        "link": {
+          "text": "Galleries and the arts",
+          "href": "clients/#arts"
+        }
+      },
+      {
+        "place": "Lafayette and West Lafayette",
+        "text": "Business videos for EvanTodd Salon & Spa and The Sage's Shoppe, and a gallery film for Artists' Own.",
+        "link": {
+          "text": "My work in Lafayette and West Lafayette",
+          "href": "service-area/lafayette-west-lafayette/"
+        }
+      },
+      {
+        "place": "Zionsville",
+        "text": "A video for The Loft by EvanTodd, on the gallery that curates its art.",
+        "link": {
+          "text": "Watch The Loft LSG Association",
+          "href": "video/the-loft-lsg-association/"
+        }
+      },
+      {
+        "place": "Across Indiana",
+        "text": "Production assistant on television episodes and commercial shoots since 2019.",
+        "link": {
+          "text": "Television and commercial sets",
+          "href": "clients/#television"
+        }
+      }
+    ],
+    "lafayette": {
+      "h1": "Videographer and photographer in Lafayette and West Lafayette",
+      "title": "Lafayette & West Lafayette Videographer | Evan Leuck",
+      "desc": "Video and photography in Lafayette and West Lafayette, Indiana, by a Purdue film graduate: business videos, events, graduations and gallery films.",
+      "lede": "I studied film at Purdue and spent more than three years working at a West Lafayette salon. It is about an hour from where I'm based, and I'll drive over for your shoot.",
+      "work": [
+        {
+          "name": "EvanTodd Salon & Spa",
+          "where": "West Lafayette",
+          "text": "Business videos for the salon, including a two-minute recruitment video built from staff interviews. The salon's videos led to increased sales. I also worked there as guest coordinator from November 2020 to June 2024.",
+          "href": "clients/#evantodd-salon-and-spa"
+        },
+        {
+          "name": "The Sage's Shoppe",
+          "where": "West Lafayette",
+          "text": "A business video for the game store, which also led to increased sales.",
+          "href": "clients/#the-sages-shoppe"
+        },
+        {
+          "name": "Artists' Own",
+          "where": "Downtown Lafayette",
+          "text": "A film showcasing artwork at the cooperative gallery, which is run by its artists.",
+          "href": "clients/#artists-own"
+        },
+        {
+          "name": "Purdue University",
+          "where": "West Lafayette",
+          "text": "I took my degree in Film and Visual Studies here in 2017. As a student I worked with the Big Ten Network to publicize sporting events.",
+          "href": "about/"
+        }
+      ],
+      "faq": [
+        {
+          "q": "Do you travel to Lafayette and West Lafayette?",
+          "a": "Yes. It is about an hour from Indianapolis. Travel is $0.70 per mile and goes in the quote, so you see it before you agree to anything."
+        },
+        {
+          "q": "Can you film at my shop or gallery?",
+          "a": "Yes. I have made videos for a salon and a game store in West Lafayette and for a gallery in downtown Lafayette."
+        },
+        {
+          "q": "Do you take graduation photos near Purdue?",
+          "a": "Yes. I have photographed graduation ceremonies for GradImages. For private portraits around graduation weekend, send me the date and the place early."
+        },
+        {
+          "q": "What does it cost?",
+          "a": "Most videos under 10 minutes run $250 to $450, filmed and edited. A one-day photo event runs around $150. Travel is $0.70 per mile."
+        }
+      ]
+    }
+  },
+  "guides": [
+    {
+      "slug": "videographer-cost-indianapolis",
+      "h1": "How much does a videographer cost in Indianapolis?",
+      "name": "What a videographer costs in Indianapolis",
+      "title": "How Much Does a Videographer Cost in Indianapolis?",
+      "date": "2026-12-31",
+      "service": "business-video",
+      "desc": "What I charge for business video, event photography and wedding films near Indianapolis, what changes the price, and what a quote should spell out.",
+      "summary": "My prices, what moves them up or down, and what to look for in any quote."
+    },
+    {
+      "slug": "color-correction-vs-color-grading",
+      "h1": "Color correction vs. color grading",
+      "name": "Color correction vs. color grading",
+      "title": "Color Correction vs. Color Grading: The Difference",
+      "date": "2026-12-31",
+      "service": "video-editing",
+      "desc": "Color correction fixes your footage. Color grading gives it a look. What each one does, which you need, what cannot be fixed and how to film for it.",
+      "summary": "One fixes the footage, the other gives it a look. What each does and which you need.",
+      "images": [
+        "assets/img/color/color-correction-example-before.webp",
+        "assets/img/color/color-correction-example-corrected.webp",
+        "assets/img/color/color-correction-example-graded.webp"
+      ]
+    },
+    {
+      "slug": "prepare-for-a-business-video-shoot",
+      "h1": "How to prepare for a business video shoot",
+      "name": "How to prepare for a business video shoot",
+      "title": "How to Prepare for a Business Video Shoot: Checklist",
+      "date": "2026-12-31",
+      "service": "business-video",
+      "desc": "A checklist from a videographer: what to decide the week before, how to get the room and your people ready, and what to do while the camera is on.",
+      "summary": "A checklist for the week before, the day before and the day itself."
+    }
+  ],
+  "resume": {
+    "_comment": "Evan's resume: one page. The web page (resume/), the Word file and the PDF are all made from this. **Two stars** around words make them bold. Every fact comes from his own resume or from public pages about the work. His home address and phone number are left off on purpose.",
     "name": "Samuel Evan Leuck",
     "location": "Indianapolis Area, IN",
     "tagline": "Photographer, Videographer & Editor",
@@ -740,7 +1724,7 @@
         "detail": "Business Video, Arts Films, Event Coverage, YouTube Editing",
         "dates": "2015 - Present",
         "points": [
-          "Business videos for **EvanTodd Salon & Spa** and **The Sages' Shoppe** that led to increased sales.",
+          "Business videos for **EvanTodd Salon & Spa** and **The Sage's Shoppe** that led to increased sales.",
           "Films showcasing artwork for **3 galleries**: **Long-Sharp Gallery**, **Artists' Own** and **GumaeliusArt**.",
           "Filmed conferences for the **Women Like Us Foundation**, a women's rights organization.",
           "Publicized sporting events with the **Big Ten Network** as a Purdue student; filmed racquetball tournaments.",

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <h1>That page is not here</h1>
+    <p class="lede">The address may have a typo, or the page may have moved.</p>
+    <div class="actions page-hero__actions">
+      <a class="pill" href="{{ url('') }}">Go to the home page</a>
+      <a class="pill pill--ghost" href="{{ url('video/') }}">Watch the work {{ m.icon('play') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

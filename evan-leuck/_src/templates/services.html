@@ -10,7 +10,7 @@
 
 <section class="section section--tight">
   <div class="wrap services">
-    <nav class="services__index" aria-label="Services" data-service-index>
+    <nav class="services__index" aria-label="On this page" data-service-index>
       {% for s in data.services %}
       <a href="#{{ s.slug }}">{{ s.name }}</a>
       {% endfor %}
@@ -24,7 +24,7 @@
           <h2>{{ s.name }}</h2>
           <p class="service__price">{{ s.price }}</p>
         </div>
-        <p class="service__note">{{ s.price_note|capitalize }}.</p>
+        <p class="service__note">{{ s.price_note[0]|upper }}{{ s.price_note[1:] }}.</p>
         <p class="service__summary">{{ s.summary }}</p>
         {% if s.proof %}<p class="service__summary">{{ s.proof }}</p>{% endif %}
         <h3 class="includes-title">Included</h3>
@@ -34,13 +34,13 @@
         <div class="service__samples">
           {% for v in s.video_items %}
           <a class="sample" href="{{ url(v.url) }}" aria-label="Watch: {{ v.title }}">
-            <img src="{{ v.img_sm }}" alt="" width="320" height="180" loading="lazy" decoding="async">
+            <img src="{{ root }}{{ v.still_set[0][1] }}" alt="{{ v.still_alt }}" width="360" height="203" loading="lazy" decoding="async">
           </a>
           {% endfor %}
           {% for g in s.group_items %}
           {% for p in g.photos[:2] %}
           <a class="sample" href="{{ url('photo/#' ~ g.id) }}" aria-label="See photos: {{ g.name }}">
-            <img src="{{ p.src }}" alt="" width="{{ p.w }}" height="{{ p.h }}" loading="lazy" decoding="async" style="object-position:{{ p.pos }}"{% if site.image_base_is_remote %} referrerpolicy="no-referrer"{% endif %}>
+            <img src="{{ root }}{{ p.frame }}" alt="{{ p.alt }}" width="{{ 154 if p.tall else 316 }}" height="178" loading="lazy" decoding="async">
           </a>
           {% endfor %}
           {% endfor %}
@@ -49,7 +49,7 @@
 
         <div class="service__foot">
           <a class="pill" href="{{ url('contact/?service=' ~ s.slug) }}">{{ s.ask }} {{ m.icon('mail') }}</a>
-          {% if s.landing %}<a class="text-link" href="{{ url('services/' ~ s.slug ~ '/') }}">More about {{ s.name_inline }}</a>{% endif %}
+          <a class="text-link" href="{{ url(s.url) }}">More about {{ s.name_inline }}</a>
         </div>
       </section>
       {% endfor %}
@@ -58,12 +58,14 @@
 </section>
 
 <section class="section" id="questions">
-  <div class="wrap">
-    <div class="section-head">
+  <div class="wrap split">
+    <div>
       <h2>Travel and questions</h2>
-      <p>Based in {{ site.area }}. Travel is $0.70 per mile.</p>
+      <p class="muted">I'm based in {{ site.area }} and I'll drive {{ site.reach }}. Travel is $0.70 per mile.</p>
+      <p><a class="text-link" href="{{ url('service-area/') }}">See where I work</a></p>
+      <p><a class="text-link" href="{{ url('guides/') }}">Guides: cost, color and preparing</a></p>
     </div>
-    {{ m.faq() }}
+    {{ m.faq(data.faq) }}
   </div>
 </section>
 

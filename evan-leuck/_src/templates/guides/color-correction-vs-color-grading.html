@@ -1,0 +1,52 @@
+{% extends "guide.html" %}
+{% import "_macros.html" as m with context %}
+{% block lede %}Color correction fixes what the camera got wrong. Color grading comes after it and gives the video a look. Almost every video needs the first. The second is a choice.{% endblock %}
+{% block guide %}
+<h2>Color correction makes it look right</h2>
+<p>A camera records what its settings tell it to. If it is set for warm bulbs and the room is lit by a window, everything comes out blue. Correction puts that right. Whites look white, skin looks like skin, and dark shots come up to where you can see them.</p>
+{{ m.compare('before', 'corrected', 'Before', 'Corrected', ['A salon interior that is too dark, with a blue cast', 'The same salon with natural color: dark walls, lit mirrors and a warm starburst light'], 'Compare before and after color correction', 'Drag the line. This is one of my own photos. The blue cast was added to show what correction does.') }}
+<p>These are the things I look at, in this order:</p>
+<ul>
+  <li><strong>White balance.</strong> Something in the shot is white or gray. Once that is neutral, the other colors follow.</li>
+  <li><strong>Brightness and contrast.</strong> Dark enough to have depth, bright enough to see a face.</li>
+  <li><strong>Skin.</strong> People notice wrong skin before they notice anything else.</li>
+  <li><strong>Matching.</strong> Two cameras, or morning and afternoon, should look like the same place on the same day.</li>
+</ul>
+
+<h2>Color grading gives it a look</h2>
+<p>Once every shot is neutral, you can push the whole video somewhere on purpose. Warm and soft suits a wedding. Cool and hard suits sport. A gallery film may want almost nothing done to it, so the art keeps its own color.</p>
+{{ m.compare('corrected', 'graded', 'Corrected', 'Graded', ['The salon with natural color', 'The same salon with amber highlights and deep teal shadows'], 'Compare the corrected picture with a graded one', 'The same photo again. On the right it has warm highlights and teal shadows, which is a common film look.') }}
+
+<h2>Side by side</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Color correction and color grading compared">
+<table>
+  <thead><tr><td></td><th scope="col">Color correction</th><th scope="col">Color grading</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">What it does</th><td data-col="Correction">Fixes color and brightness</td><td data-col="Grading">Adds a style</td></tr>
+    <tr><th scope="row">When</th><td data-col="Correction">First</td><td data-col="Grading">After correction</td></tr>
+    <tr><th scope="row">The goal</th><td data-col="Correction">Every shot looks natural and they all match</td><td data-col="Grading">The whole video has one mood</td></tr>
+    <tr><th scope="row">Do you need it?</th><td data-col="Correction">Almost always</td><td data-col="Grading">When the look matters, as it does in a wedding film or an ad</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>What color work cannot fix</h2>
+<ul>
+  <li><strong>Pure white and pure black.</strong> If a window came out solid white, the camera recorded nothing there to bring back.</li>
+  <li><strong>Focus.</strong> A soft shot stays soft.</li>
+  <li><strong>Copies from a messaging app.</strong> They have been squeezed, and the color breaks into blocks when you push it. Send the original files.</li>
+  <li><strong>Two kinds of light on one face.</strong> A window on one side and an orange lamp on the other can be improved, not made perfect.</li>
+</ul>
+
+<h2>Filming it yourself? Do these five things</h2>
+<ol>
+  <li>Use one kind of light. Turn the lamps off, or close the blinds.</li>
+  <li>Do not put anyone in front of a bright window. Turn them to face it instead.</li>
+  <li>Lock the exposure on your phone, usually by pressing and holding on the face, so the brightness does not jump halfway through a sentence.</li>
+  <li>Film a sheet of white paper for two seconds where the person will be. It gives the editor something to set white from.</li>
+  <li>Keep the original files.</li>
+</ol>
+
+<h2>Which one to ask for</h2>
+<p>If you want to say "make it look better", ask for color correction. If you want to say "make it look like this" and send a link, ask for a color grade. Every video I film includes both. I also do them on <a href="{{ url('services/video-editing/') }}">footage you already have</a>.</p>
+{% endblock %}

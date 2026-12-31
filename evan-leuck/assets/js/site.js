@@ -37,6 +37,14 @@
     });
   }
 
+  /* Before and after pictures: the line follows the finger, the mouse or the arrow keys. */
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-compare]'), function (box) {
+    var range = box.querySelector('input[type="range"]');
+    var move = function () { box.style.setProperty('--at', range.value + '%'); };
+    range.addEventListener('input', move);
+    move();
+  });
+
   /* Opened straight from a folder on a computer (not from a web address), YouTube will not play inside the page.
      There, every video opens on YouTube in a new tab instead. */
   var fromFolder = window.location.protocol === 'file:';
@@ -86,11 +94,12 @@
     box.innerHTML =
       '<button class="lb-btn lb-btn--close" type="button" aria-label="Close photo viewer">' + icon('M6 6l12 12M18 6L6 18') + '</button>' +
       '<button class="lb-btn lb-btn--prev" type="button" aria-label="Previous photo">' + icon('M15 5l-7 7 7 7') + '</button>' +
-      '<figure><img alt=""><figcaption></figcaption></figure>' +
+      '<figure><img alt=""><figcaption><span aria-hidden="true"></span> <span class="lb-count"></span></figcaption></figure>' +
       '<button class="lb-btn lb-btn--next" type="button" aria-label="Next photo">' + icon('M9 5l7 7-7 7') + '</button>';
     doc.body.appendChild(box);
     var img = box.querySelector('img');
-    var cap = box.querySelector('figcaption');
+    var cap = box.querySelector('figcaption span');
+    var count = box.querySelector('.lb-count');
     var at = 0;
     var show = function (i) {
       at = (i + shots.length) % shots.length;
@@ -99,7 +108,8 @@
       img.style.width = w ? 'min(100%, ' + Math.round(w * 1.5) + 'px)' : '';
       img.src = a.href;
       img.alt = a.getAttribute('data-alt') || '';
-      cap.textContent = (at + 1) + ' of ' + shots.length;
+      cap.textContent = img.alt;
+      count.textContent = (at + 1) + ' of ' + shots.length;
     };
     shots.forEach(function (a, i) {
       a.addEventListener('click', function (e) {
@@ -117,6 +127,14 @@
     box.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') show(at - 1);
       if (e.key === 'ArrowRight') show(at + 1);
+    });
+    var fromX = null;                                    // phones: swipe left or right for the next photo
+    box.addEventListener('touchstart', function (e) { fromX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (fromX === null) return;
+      var dx = e.changedTouches[0].clientX - fromX;
+      fromX = null;
+      if (Math.abs(dx) > 45) show(at + (dx < 0 ? 1 : -1));
     });
     box.addEventListener('close', function () { if (shots[at]) shots[at].focus(); });
   }

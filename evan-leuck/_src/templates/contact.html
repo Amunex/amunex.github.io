@@ -30,7 +30,8 @@
         </div>
         <div class="field">
           <label for="f-service">What do you need?</label>
-          <select id="f-service" name="Service">
+          <select id="f-service" name="Service" required>
+            <option value="" selected disabled>Choose one</option>
             {% for s in data.services %}
             <option data-slug="{{ s.slug }}">{{ s.name }}</option>
             {% endfor %}
@@ -75,17 +76,17 @@
       </div>
       <div>
         <h2>Where I work</h2>
-        <p>Based in {{ site.area }} and available to travel. Travel is $0.70 per mile.</p>
+        <p>Based in {{ site.area }}. I'll drive {{ site.reach }}. Travel is $0.70 per mile.</p>
+        <p><a class="text-link" href="{{ url('service-area/') }}">See drive times</a></p>
       </div>
       <div>
         <h2>What helps me quote</h2>
         <p>The date, the place, how long the finished piece should be, and your deadline. A rough idea is enough to start.</p>
       </div>
       <div>
-        <h2>CV and profiles</h2>
-        <p><a class="text-link" href="{{ url('cv/') }}">View CV</a></p>
-        <p><a class="text-link" href="{{ root }}assets/docs/Evan-Leuck-CV.pdf" download>CV as PDF</a></p>
-        <p><a class="text-link" href="{{ root }}assets/docs/Evan-Leuck-CV.docx" download>CV as Word</a></p>
+        <h2>Resume and CV</h2>
+        <p><a class="text-link" href="{{ root }}assets/docs/Evan-Leuck-Resume.pdf" download>Resume, one page (PDF)</a></p>
+        <p><a class="text-link" href="{{ root }}assets/docs/Evan-Leuck-CV.pdf" download>Curriculum vitae, two pages (PDF)</a></p>
         <p><a class="text-link" href="{{ site.linkedin }}" rel="me noopener">LinkedIn</a></p>
       </div>
     </aside>

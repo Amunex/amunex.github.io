@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block main %}
+<section class="page-hero cv-top">
+  <div class="wrap">
+    <ol class="crumbs">
+      <li><a href="{{ url('about/') }}">About</a></li>
+      <li aria-current="page">Resume</li>
+    </ol>
+    <h1>Evan Leuck's resume</h1>
+    <p class="lede">One page. For every credit and the full video list, see the curriculum vitae.</p>
+    <div class="actions page-hero__actions">
+      <a class="pill" href="{{ root }}assets/docs/Evan-Leuck-Resume.pdf" download>Download resume PDF {{ m.icon('doc') }}</a>
+      <a class="pill pill--ghost" href="{{ url('cv/') }}">See the CV {{ m.icon('eye') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight cv-wrap">
+  <div class="wrap">
+    {# The same words as the Word and PDF files, set the same way: name, one contact line, ruled section titles, places and dates at the right. #}
+    <div class="sheet">
+      {{ m.sheet_top(doc) }}
+
+      <h2>Executive summary:</h2>
+      <p>{{ doc.summary|rich }}</p>
+
+      <h2>Education:</h2>
+      {{ m.sheet_education(doc) }}
+
+      <h2>Professional experience:</h2>
+      {{ m.sheet_entries(doc.experience) }}
+
+      <h2>Skills:</h2>
+      {{ m.sheet_skills(doc) }}
+
+      <h2>Major projects:</h2>
+      <ul>
+        {% for pr in doc.projects %}
+        <li>{{ pr|rich }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2>Other interesting information and hobbies:</h2>
+      <ul>
+        <li>{{ doc.other }}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+{{ m.band("Want to work together?", "Tell me what you need, where and when. I'll reply with one price for the whole project.") }}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block main %}
+<article>
+  <section class="page-hero">
+    <div class="wrap">
+      <ol class="crumbs">
+        <li><a href="{{ url('guides/') }}">Guides</a></li>
+        <li aria-current="page">{{ g.name }}</li>
+      </ol>
+      <h1>{{ g.h1 }}</h1>
+      <p class="lede">{% block lede %}{% endblock %}</p>
+      <p class="byline">By <a href="{{ url('about/') }}" rel="author">{{ site.name }}</a>, {{ site.role|lower }}. <time datetime="{{ g.date }}">{{ g.day }}</time></p>
+    </div>
+  </section>
+
+  <div class="wrap guide">
+    <div class="guide__text">
+{% block guide %}{% endblock %}
+    </div>
+    <aside class="guide__aside">
+      <div class="panel">
+        <h2 class="aside-title">{{ g.svc.name }}</h2>
+        <p><strong>{{ g.svc.price }}</strong>{{ g.svc.price_tail }}</p>
+        <div class="actions">
+          <a class="pill" href="{{ url('contact/?service=' ~ g.svc.slug) }}">{{ g.svc.ask }} {{ m.icon('mail') }}</a>
+          <a class="text-link" href="{{ url(g.svc.url) }}">What is included</a>
+        </div>
+      </div>
+      <nav aria-label="More guides">
+        <h2 class="aside-title">More guides</h2>
+        <ul class="guide__more">
+          {% for x in data.guides if x.slug != g.slug %}
+          <li><a class="text-link" href="{{ url(x.url) }}">{{ x.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </aside>
+  </div>
+</article>
+{% endblock %}

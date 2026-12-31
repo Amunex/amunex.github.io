@@ -9,12 +9,24 @@
     </ol>
     <h1>{{ svc.landing_h1 }}</h1>
     <p class="lede">{{ svc.summary }}</p>
-    <div class="actions" style="margin-top:28px">
+    <div class="actions page-hero__actions">
       <a class="pill" href="{{ url('contact/?service=' ~ svc.slug) }}">{{ svc.ask }} {{ m.icon('mail') }}</a>
-      <span class="hero__mail" style="flex-basis:auto"><strong style="color:var(--navy)">{{ svc.price }}</strong> {{ svc.price_note }}</span>
+      <p class="price-line"><strong>{{ svc.price }}</strong>{{ svc.price_tail }}</p>
     </div>
   </div>
 </section>
+
+{% if svc.slug == 'video-editing' %}
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Before and after</h2>
+      <p>Drag the line across. The left side is too dark and too blue. The right side is the same picture, corrected.</p>
+    </div>
+    {{ m.compare('before', 'corrected', 'Before', 'Corrected', ['A salon interior that is too dark, with a blue cast', 'The same salon with natural color: dark walls, lit mirrors and a warm starburst light'], 'Compare before and after color correction', 'One of my own photos. The blue cast was added to show what correction does.') }}
+  </div>
+</section>
+{% endif %}
 
 {% if svc.video_items %}
 <section class="section section--tight">
@@ -46,7 +58,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2>Recent examples</h2>
-      <p><a class="text-link" href="{{ url('photo/') }}">All photography</a></p>
+      <p>Pick a photo to see it larger.</p>
     </div>
     {% for g in svc.group_items %}
     <div class="photo-group">
@@ -55,6 +67,7 @@
       {{ m.photo_rows(g.photos, lazy=not loop.first) }}
     </div>
     {% endfor %}
+    <p class="more"><a class="text-link" href="{{ url('photo/') }}">All photography</a></p>
   </div>
 </section>
 {% endif %}
@@ -62,10 +75,19 @@
 <section class="section section--tight">
   <div class="wrap">
     <div class="section-head">
-      <h2>What is included</h2>
-      <p>{{ svc.price }} {{ svc.price_note }}. No extras added later for the edit.</p>
+      <h2>{{ svc.includes_title or 'What is included' }}</h2>
+      {% if svc.video_items or svc.group_items or svc.slug == 'video-editing' %}<p>{{ svc.price }}{{ svc.price_tail }}</p>{% endif %}
     </div>
     {{ m.includes(svc) }}
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Good to know</h2>
+    </div>
+    {{ m.notes(svc.sections) }}
   </div>
 </section>
 
@@ -85,26 +107,53 @@
   </div>
 </section>
 
+{% if svc.related_items %}
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>{{ svc.examples_title }}</h2>
+      <p>{{ svc.examples_intro }}</p>
+    </div>
+    <div class="vgrid">
+      {% for v in svc.related_items %}
+      {{ m.vcard(v) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if svc.proof %}
 <section class="section section--tight">
   <div class="wrap">
     <div class="section-head">
       <h2>Worked with</h2>
-      {% if svc.proof %}<p>{{ svc.proof }}</p>{% endif %}
+      <p>{{ svc.proof }}</p>
     </div>
     {{ m.wall() }}
     <p><a class="text-link" href="{{ url('clients/') }}">All clients and credits</a></p>
   </div>
 </section>
+{% endif %}
 
 <section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Price and travel</h2>
-      <p>{{ svc.price }} {{ svc.price_note }}.</p>
+  <div class="wrap split">
+    <div>
+      <h2>Questions</h2>
+      {% if svc.remote %}
+      <p class="muted">You don't need to be near Indianapolis for this one. It all works online.</p>
+      {% else %}
+      <p class="muted">I'll drive {{ site.reach }}. Travel is $0.70 per mile.</p>
+      <p><a class="text-link" href="{{ url('service-area/') }}">See where I work</a></p>
+      {% endif %}
+      {% for g in svc.guides %}
+      <p><a class="text-link" href="{{ url(g.url) }}">{{ g.name }}</a></p>
+      {% endfor %}
     </div>
-    {{ m.faq() }}
+    {{ m.faq(svc.faq) }}
   </div>
 </section>
 
-{{ m.band("Ready for a quote?", "Tell me what you need, where and when. I'll reply with one price for the whole project.", svc.slug) }}
+{% set b = svc.band or {'title': "Ready for a quote?", 'text': "Tell me what you need, where and when. I'll reply with one price for the whole project."} %}
+{{ m.band(b.title, b.text, svc.slug) }}
 {% endblock %}

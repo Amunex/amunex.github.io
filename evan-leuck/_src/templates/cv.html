@@ -1,68 +1,65 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
-{% set cv = data.cv %}
 {% block main %}
 <section class="page-hero cv-top">
   <div class="wrap">
     <ol class="crumbs">
       <li><a href="{{ url('about/') }}">About</a></li>
-      <li aria-current="page">CV</li>
+      <li aria-current="page">Curriculum vitae</li>
     </ol>
-    <h1>Evan Leuck's CV</h1>
-    <p class="lede">One page. Read it here, or download it as a PDF or as a Word file you can edit.</p>
-    <div class="actions" style="margin-top:24px">
-      <a class="pill" href="{{ root }}assets/docs/Evan-Leuck-CV.pdf" download>Download CV as PDF {{ m.icon('doc') }}</a>
-      <a class="pill pill--ghost" href="{{ root }}assets/docs/Evan-Leuck-CV.docx" download>Download CV as Word {{ m.icon('doc') }}</a>
+    <h1>Evan Leuck's curriculum vitae</h1>
+    <p class="lede">Every job, credit and video in one place. In a hurry? The resume is one page.</p>
+    <div class="actions page-hero__actions">
+      <a class="pill" href="{{ root }}assets/docs/Evan-Leuck-CV.pdf" download>Download CV PDF {{ m.icon('doc') }}</a>
+      <a class="pill pill--ghost" href="{{ url('resume/') }}">See the resume {{ m.icon('eye') }}</a>
     </div>
   </div>
 </section>
 
 <section class="section section--tight cv-wrap">
   <div class="wrap">
-    {# The same CV as the Word and PDF files, set the same way: name, one contact line, ruled section titles, places and dates at the right. #}
     <div class="sheet">
-      <p class="sheet__name">{{ cv.name }}</p>
-      <p class="sheet__contact">{{ cv.location }} | <a href="mailto:{{ site.email }}">{{ site.email }}</a> | <a href="{{ site.linkedin }}" rel="me noopener">LinkedIn</a> | <a href="{{ url('') }}">Portfolio</a> | {{ cv.tagline }}</p>
+      {{ m.sheet_top(doc) }}
 
-      <h2>Executive summary:</h2>
-      <p>{{ cv.summary|rich }}</p>
+      <h2>Profile:</h2>
+      <p>{{ doc.summary|rich }}</p>
 
       <h2>Education:</h2>
-      {% for e in cv.education %}
-      <div class="sheet__row sheet__row--strong"><span class="sheet__caps">{{ e.school }}</span><span>{{ e.place }}</span></div>
-      <div class="sheet__row"><em>{{ e.degree }}</em><span>{{ e.dates }}</span></div>
-      {% endfor %}
+      {{ m.sheet_education(doc) }}
 
       <h2>Professional experience:</h2>
-      {% for e in cv.experience %}
-      <div class="sheet__entry">
-        <div class="sheet__row sheet__row--strong"><h3>{{ e.title }}</h3><span>{{ e.place }}</span></div>
-        <div class="sheet__row"><em>{{ e.detail }}</em><span>{{ e.dates }}</span></div>
-        <ul>
-          {% for pt in e.points %}
-          <li>{{ pt|rich }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endfor %}
+      {{ m.sheet_entries(doc.experience) }}
+
+      <h2>Television and commercial credits:</h2>
+      <ul>
+        {% for c in doc.credits %}
+        <li><strong>{{ c.name }}</strong>: {{ c.text }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2>Selected video work:</h2>
+      <ul>
+        {% for w in doc.video_work %}
+        <li><a class="sheet__link" href="{{ url(w.video.url) }}">{{ w.video.title }}</a> ({{ w.video.year }}): {{ w.text }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2>Clients:</h2>
+      <ul>
+        {% for c in doc.clients %}
+        <li><strong>{{ c.label }}:</strong> {{ c['items'] }}</li>
+        {% endfor %}
+      </ul>
 
       <h2>Skills:</h2>
-      <ul>
-        {% for sk in cv.skills %}
-        <li><strong>{{ sk.label }}:</strong> {{ sk['items'] }}</li>
-        {% endfor %}
-      </ul>
+      {{ m.sheet_skills(doc) }}
 
-      <h2>Major projects:</h2>
-      <ul>
-        {% for pr in cv.projects %}
-        <li>{{ pr|rich }}</li>
-        {% endfor %}
-      </ul>
+      <h2>Volunteering:</h2>
+      {{ m.sheet_entries(doc.volunteering) }}
 
       <h2>Other interesting information and hobbies:</h2>
       <ul>
-        <li>{{ cv.other }}</li>
+        <li>{{ doc.other }}</li>
       </ul>
     </div>
   </div>

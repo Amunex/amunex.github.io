@@ -11,11 +11,11 @@
 
 {# Click-to-play video. The link works without JavaScript (opens YouTube). #}
 {% macro player(v, small=false, feature=false, lazy=true) -%}
-<a class="player{% if small %} player--small{% endif %}" href="https://www.youtube.com/watch?v={{ v.yt }}" data-yt="{{ v.yt }}" data-title="{{ v.title }}" aria-label="Play video: {{ v.title }} ({{ v.spoken_length }})">
+<a class="player{% if small %} player--small{% endif %}" href="https://www.youtube.com/watch?v={{ v.yt }}" data-yt="{{ v.yt }}" data-title="{{ v.title }}" aria-label="Play video: {{ v.title }}, {{ v.length }}">
   {% if feature %}
-  <img src="{{ v.img_lg }}" srcset="{{ v.img_md }} {{ v.img_md_w }}w, {{ v.img_lg }} {{ v.img_lg_w }}w" sizes="(max-width: 820px) 100vw, 720px" alt="" width="1280" height="720"{% if lazy %} loading="lazy"{% else %} fetchpriority="high"{% endif %} decoding="async">
+  <img src="{{ root }}{{ v.still }}" srcset="{% for w, src in v.still_set %}{{ root }}{{ src }} {{ w }}w{% if not loop.last %}, {% endif %}{% endfor %}" sizes="(max-width: 820px) 100vw, 720px" alt="{{ v.still_alt }}" width="1280" height="720"{% if lazy %} loading="lazy"{% else %} fetchpriority="high"{% endif %} decoding="async">
   {% else %}
-  <img src="{{ v.img_md }}" srcset="{{ v.img_sm }} 320w, {{ v.img_md }} {{ v.img_md_w }}w" sizes="(max-width: 700px) 100vw, 380px" alt="" width="640" height="360"{% if lazy %} loading="lazy"{% endif %} decoding="async">
+  <img src="{{ root }}{{ v.still }}" srcset="{% for w, src in v.still_set %}{{ root }}{{ src }} {{ w }}w{% if not loop.last %}, {% endif %}{% endfor %}" sizes="(max-width: 700px) 100vw, 380px" alt="{{ v.still_alt }}" width="640" height="360"{% if lazy %} loading="lazy"{% endif %} decoding="async">
   {% endif %}
   <span class="player__play">{{ icon('play') }}</span>
   <span class="player__time">{{ v.length }}</span>
@@ -55,8 +55,8 @@
 {%- endmacro %}
 
 {% macro photo(p, lazy=true, share=100) -%}
-<a class="ph" href="{{ p.src }}" data-lb data-w="{{ p.w }}" data-alt="{{ p.alt }}" style="--w:{{ p.w }};--h:{{ p.h }};--pw:{{ share }}">
-  <img src="{{ p.src }}" alt="{{ p.alt }}" width="{{ p.w }}" height="{{ p.h }}"{% if lazy %} loading="lazy"{% endif %} decoding="async" style="object-position:{{ p.pos }}"{% if site.image_base_is_remote %} referrerpolicy="no-referrer"{% endif %}>
+<a class="ph" href="{{ root }}{{ p.src }}" data-lb data-w="{{ p.w }}" data-alt="{{ p.alt }}" style="--w:{{ p.w }};--h:{{ p.h }};--pw:{{ share }}">
+  <img src="{{ root }}{{ p.src }}" alt="{{ p.alt }}" width="{{ p.w }}" height="{{ p.h }}"{% if lazy %} loading="lazy"{% endif %} decoding="async">
 </a>
 {%- endmacro %}
 
@@ -69,21 +69,26 @@
 </div>
 {%- endmacro %}
 
+{# The film strip. These sixteen frames go round as they are when JavaScript is off; with it, the script below deals all
+   the photos at random. Everything on the strip is also on the video and photo pages, so screen readers and the Tab key skip it. #}
 {% macro strip() -%}
+{% set n = data.strip_cards|length %}
 <div class="strip-wrap">
-  <div class="strip">
-    <div class="strip__track">
-      {% for copy in range(4) %}
-      {% for f in data.frames %}
-      <a class="frame" href="{{ url(f.href) }}"{% if copy > 0 %} data-dup tabindex="-1" aria-hidden="true"{% endif %}>
-        <img src="{{ f.src }}"{% if f.srcset %} srcset="{{ f.srcset }}" sizes="316px"{% endif %} alt="{% if copy == 0 %}{{ f.label }}{% endif %}" width="320" height="180"{% if copy > 0 %} fetchpriority="low"{% endif %} decoding="async" style="object-position:{{ f.pos }}"{% if f.remote_photo %} referrerpolicy="no-referrer"{% endif %}>
-        <span class="frame__label">{{ f.label }}</span>
-      </a>
+  <div class="strip" data-strip aria-hidden="true" style="--n:{{ n }}">
+    <ul class="strip__reel">
+      {% for card in data.strip_cards %}
+      <li class="frame" style="--i:{{ n - loop.index }}">
+        {% for f in card %}
+        <a class="frame__pic" href="{{ url(f.href) }}" tabindex="-1"><img src="{{ root }}{{ f.src }}" alt="{{ f.alt }}" width="{{ 154 if f.tall else 316 }}" height="178" loading="lazy" decoding="async"><span class="frame__label">{{ f.label }}</span></a>
+        {% endfor %}
+      </li>
       {% endfor %}
-      {% endfor %}
-    </div>
+    </ul>
   </div>
+  <button class="strip-pause" type="button" data-strip-pause aria-label="Pause the film strip" hidden><svg class="is-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg><svg class="is-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg></button>
 </div>
+<script type="application/json" id="strip-photos">[{% for f in data.strip_pool %}{{ {"src": root ~ f.src, "set": (root ~ f.small ~ " 360w, " ~ root ~ f.src ~ " " ~ f.src_w ~ "w") if f.small else "", "alt": f.alt, "label": f.label, "href": url(f.href), "tall": f.tall}|tojson }}{% if not loop.last %},{% endif %}{% endfor %}]</script>
+<script>{{ inline("strip.js") }}</script>
 {%- endmacro %}
 
 {# "Worked with" wall. A tile shows the name until a logo file is listed for it in data.json. Each tile opens its write-up. #}
@@ -113,25 +118,94 @@
 </ul>
 {%- endmacro %}
 
-{% macro rate_card(link_names=true) -%}
+{% macro rate_card(main_only=false) -%}
 <div class="rates">
-  {% for s in data.services %}
+  {% for s in data.services if s.home or not main_only %}
   <div class="rate">
-    {% if link_names %}<a class="rate__name" href="{{ url(s.url) }}">{{ s.name }}</a>{% else %}<span class="rate__name">{{ s.name }}</span>{% endif %}
+    <a class="rate__name" href="{{ url(s.url) }}">{{ s.name }}</a>
     <span class="rate__price">{{ s.price }}</span>
-    <span class="rate__note">{{ s.price_note|capitalize }}</span>
+    <span class="rate__note">{{ s.price_note[0]|upper }}{{ s.price_note[1:] }}</span>
   </div>
   {% endfor %}
 </div>
 {%- endmacro %}
 
-{% macro faq() -%}
+{% macro faq(items) -%}
 <div class="faq">
-  {% for f in data.faq %}
+  {% for f in items %}
   <details>
     <summary>{{ f.q }}</summary>
     <p>{{ f.a }}</p>
   </details>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{# Where he works, drawn as the front of a lens: the glass is the map, the rings are hours of driving, and the
+   lettering round the edge is what a lens has engraved there. To scale; the positions come from area_map() in build.py. #}
+{% macro lens_map(id='map') -%}
+<svg class="lens" viewBox="0 0 800 800" role="img" aria-labelledby="{{ id }}-t {{ id }}-d">
+  <title id="{{ id }}-t">Map of where Evan Leuck works: within about three hours of Indianapolis</title>
+  <desc id="{{ id }}-d">Three rings around Indianapolis mark about one, two and three hours of driving. Lafayette, Bloomington and Muncie are about an hour away; Fort Wayne, Louisville, Cincinnati, Dayton and Champaign about two; Chicago, South Bend, Evansville, Lexington and Columbus, Ohio up to three.</desc>
+  <defs>
+    <radialGradient id="{{ id }}-glass" cx="40%" cy="32%" r="78%"><stop offset="0" stop-color="#3b5c8f"/><stop offset=".45" stop-color="#1f3357"/><stop offset="1" stop-color="#0d1626"/></radialGradient>
+    <linearGradient id="{{ id }}-barrel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4252"/><stop offset=".5" stop-color="#121722"/><stop offset="1" stop-color="#272e3c"/></linearGradient>
+    <path id="{{ id }}-top" d="M42 400a358 358 0 0 1 716 0"/>
+    <path id="{{ id }}-low" d="M31 400a369 369 0 0 0 738 0"/>
+    <clipPath id="{{ id }}-clip"><circle cx="400" cy="400" r="340"/></clipPath>
+  </defs>
+  <circle cx="400" cy="400" r="391" fill="none" stroke="#0b0f18" stroke-width="16" stroke-dasharray="5 3.19"/>
+  <circle cx="400" cy="400" r="386" fill="url(#{{ id }}-barrel)"/>
+  <circle cx="400" cy="400" r="344" fill="#05080e"/>
+  <circle cx="400" cy="400" r="340" fill="url(#{{ id }}-glass)"/>
+  <g clip-path="url(#{{ id }}-clip)">
+    <path d="{{ data.map.outline }}" fill="#9dbbe8" fill-opacity=".17" stroke="#b9d0f3" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="270" cy="190" rx="210" ry="120" fill="#fff" fill-opacity=".05" transform="rotate(-32 270 190)"/>
+  </g>
+  {% for r in data.map.rings %}
+  <circle cx="400" cy="400" r="{{ r.r }}" fill="none" stroke="#e9b54b" stroke-opacity="{{ [0.95, 0.75, 0.6][loop.index0] }}" stroke-width="2.5"/>
+  {% endfor %}
+  <g class="lens__hours" text-anchor="middle">
+    {% for r in data.map.rings %}
+    <text x="400" y="{{ (400 - r.r + 7)|round(1) }}">{{ r.label }}</text>
+    {% endfor %}
+  </g>
+  <g class="lens__places">
+    {% for p in data.map.dots %}
+    <g{% if p.minor %} class="is-minor"{% endif %}><circle cx="{{ p.x }}" cy="{{ p.y }}" r="6"/><text x="{{ p.tx }}" y="{{ p.ty }}" text-anchor="{{ p.anchor }}">{{ p.label }}</text></g>
+    {% endfor %}
+  </g>
+  <g class="lens__home"><circle cx="400" cy="400" r="17" fill="#e9b54b" fill-opacity=".28"/><circle cx="400" cy="400" r="9" fill="#e9b54b"/><text x="400" y="438" text-anchor="middle">Indianapolis</text></g>
+  <g class="lens__engraving" aria-hidden="true"><text><textPath href="#{{ id }}-top" startOffset="50%" text-anchor="middle">EVAN LEUCK&#160;&#160;&#160;PHOTO AND VIDEO</textPath></text><text><textPath href="#{{ id }}-low" startOffset="50%" text-anchor="middle">0&#160;&#160;TO&#160;&#160;3&#160;&#160;HOURS</textPath></text></g>
+</svg>
+{%- endmacro %}
+
+{# Two versions of one picture with a line to drag between them. Without JavaScript the line sits still in the middle. #}
+{% macro compare(before, after, left, right, alt, label, caption='') -%}
+<figure class="compare">
+  <div class="compare__box" data-compare>
+    <img src="{{ root }}assets/img/color/color-correction-example-{{ after }}.webp" srcset="{{ root }}assets/img/color/color-correction-example-{{ after }}-480.webp 480w, {{ root }}assets/img/color/color-correction-example-{{ after }}.webp 960w" sizes="(max-width: 800px) 92vw, 760px" alt="{{ alt[1] }}" width="960" height="539" loading="lazy" decoding="async">
+    <img class="compare__over" src="{{ root }}assets/img/color/color-correction-example-{{ before }}.webp" srcset="{{ root }}assets/img/color/color-correction-example-{{ before }}-480.webp 480w, {{ root }}assets/img/color/color-correction-example-{{ before }}.webp 960w" sizes="(max-width: 800px) 92vw, 760px" alt="{{ alt[0] }}" width="960" height="539" loading="lazy" decoding="async">
+    <span class="compare__tag">{{ left }}</span>
+    <span class="compare__tag compare__tag--right">{{ right }}</span>
+    <span class="compare__line" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+    <input type="range" min="0" max="100" value="50" step="1" aria-label="{{ label }}">
+  </div>
+  {% if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}
+</figure>
+{%- endmacro %}
+
+{# Titled notes: the heading on the left, the words on the right, a line between them. #}
+{% macro notes(items) -%}
+<div class="notes">
+  {% for n in items %}
+  <section class="note">
+    <h3>{{ n.title }}</h3>
+    <div>
+      {% for t in n.text %}<p>{{ t }}</p>{% endfor %}
+      {% if n.link %}<p><a class="text-link" href="{{ url(n.link.href) }}">{{ n.link.text }}</a></p>{% endif %}
+    </div>
+  </section>
   {% endfor %}
 </div>
 {%- endmacro %}
@@ -153,10 +227,59 @@
 </section>
 {%- endmacro %}
 
-{% macro cv_downloads(view=true) -%}
-<div class="actions">
-  {% if view %}<a class="pill" href="{{ url('cv/') }}">View CV {{ icon('eye') }}</a>{% endif %}
-  <a class="pill{% if view %} pill--ghost{% endif %}" href="{{ root }}assets/docs/Evan-Leuck-CV.pdf" download>Download CV as PDF {{ icon('doc') }}</a>
-  <a class="pill pill--ghost" href="{{ root }}assets/docs/Evan-Leuck-CV.docx" download>Download CV as Word {{ icon('doc') }}</a>
+{# Resume and CV: PDF only. The Word versions are in the project's documents folder, not on the site. #}
+{% macro documents() -%}
+<div class="docs">
+  <div class="doc">
+    <h3>Resume</h3>
+    <p>One page: the short version for a quick read.</p>
+    <div class="actions">
+      <a class="pill" href="{{ root }}assets/docs/Evan-Leuck-Resume.pdf" download>Resume PDF {{ icon('doc') }}</a>
+      <a class="text-link" href="{{ url('resume/') }}">Read it here</a>
+    </div>
+  </div>
+  <div class="doc">
+    <h3>Curriculum vitae</h3>
+    <p>Two pages: every credit, the video list and all the jobs.</p>
+    <div class="actions">
+      <a class="pill" href="{{ root }}assets/docs/Evan-Leuck-CV.pdf" download>CV PDF {{ icon('doc') }}</a>
+      <a class="text-link" href="{{ url('cv/') }}">Read it here</a>
+    </div>
+  </div>
 </div>
+{%- endmacro %}
+
+{# The top of the resume and the CV, and one job entry, set the way the Word and PDF files set them. #}
+{% macro sheet_top(d) -%}
+<p class="sheet__name">{{ d.name }}</p>
+<p class="sheet__contact">{{ d.location }} | <a href="mailto:{{ site.email }}">{{ site.email }}</a> | <a href="{{ site.linkedin }}" rel="me noopener">LinkedIn</a> | <a href="{{ url('') }}">Portfolio</a> | {{ d.tagline }}</p>
+{%- endmacro %}
+
+{% macro sheet_education(d) -%}
+{% for e in d.education %}
+<div class="sheet__row sheet__row--strong"><span class="sheet__caps">{{ e.school }}</span><span>{{ e.place }}</span></div>
+<div class="sheet__row"><em>{{ e.degree }}</em><span>{{ e.dates }}</span></div>
+{% endfor %}
+{%- endmacro %}
+
+{% macro sheet_entries(items) -%}
+{% for e in items %}
+<div class="sheet__entry">
+  <div class="sheet__row sheet__row--strong"><h3>{{ e.title }}</h3><span>{{ e.place }}</span></div>
+  <div class="sheet__row"><em>{{ e.detail }}</em><span>{{ e.dates }}</span></div>
+  <ul>
+    {% for pt in e.points %}
+    <li>{{ pt|rich }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endfor %}
+{%- endmacro %}
+
+{% macro sheet_skills(d) -%}
+<ul>
+  {% for sk in d.skills %}
+  <li><strong>{{ sk.label }}:</strong> {{ sk['items'] }}</li>
+  {% endfor %}
+</ul>
 {%- endmacro %}

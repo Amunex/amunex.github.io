@@ -1,0 +1,58 @@
+{% extends "guide.html" %}
+{% import "_macros.html" as m with context %}
+{% macro checks(items, id) %}
+<ul class="checks">
+  {% for i in items %}
+  <li><label><input type="checkbox" id="{{ id }}-{{ loop.index }}"><span>{{ i|rich }}</span></label></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+{% block lede %}A small shoot goes well when the decisions are made before the camera comes out. Tick these off as you go.{% endblock %}
+{% block guide %}
+<h2>The week before</h2>
+{{ checks([
+  "**Decide the one thing the video is for.** Hiring people, selling one service, or showing who you are. Pick one.",
+  "**Decide where people will see it first.** Your website, Instagram or a screen in the lobby. That sets the length and the shape.",
+  "**Pick two or three people to talk.** Choose the ones who are good with customers, not the ones with the biggest titles.",
+  "**Send them the questions, not a script.** People who memorize lines sound like it.",
+  "**Check you are allowed to film there.** Ask the landlord if you rent, and anyone whose face, screen or paperwork will be in the shot.",
+  "**Send me your logo, your colors and a video you like.**",
+], "week") }}
+
+<h2>The day before</h2>
+{{ checks([
+  "Tidy everything the camera will see, including behind the desk.",
+  "Replace dead bulbs, and any that are a different color from the rest.",
+  "Tell staff and customers that filming is happening, and when.",
+  "Ask anyone on camera to skip thin stripes, small checks and other companies' logos.",
+  "Put a quiet room aside for the interviews.",
+], "before") }}
+
+<h2>On the day</h2>
+{{ checks([
+  "Turn off the music, the TV and the phones.",
+  "Leave time to set up before the first interview.",
+  "Talk to me, not to the lens, unless we have agreed you are speaking to the viewer.",
+  "**Put the question in your answer.** \"In 2012\" is hard to use. \"I opened the shop in 2012\" stands on its own.",
+  "If you trip over a word, stop, breathe and start the sentence again. That is what editing is for.",
+  "Let me film people working: hands, tools, and customers who have said yes.",
+], "day") }}
+
+<h2>Questions to start from</h2>
+<p>These five work for most small businesses. Change the words until they sound like you.</p>
+<ol>
+  <li>What do you do here, and who is it for?</li>
+  <li>What happens on someone's first visit?</li>
+  <li>What do people get wrong about this work?</li>
+  <li>Why do you like working here?</li>
+  <li>What should someone do after watching this?</li>
+</ol>
+
+<h2>After the shoot</h2>
+{{ checks([
+  "Decide who has the final say before the first version arrives.",
+  "Send your changes in one list, with the time beside each one: \"0:42, the name is misspelled.\"",
+  "Say which versions you need: wide for a website or YouTube, upright for phones.",
+], "after") }}
+<p>Wondering what it will come to? Read <a href="{{ url('guides/videographer-cost-indianapolis/') }}">what a videographer costs in Indianapolis</a>.</p>
+{% endblock %}
